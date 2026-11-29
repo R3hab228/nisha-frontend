@@ -58,6 +58,16 @@ const MEASUREMENT_PATTERNS = [
     { pattern: 'длинна рукава', key: 'sleeve' },
 
     // Waist & half-waist
+    { pattern: 'обхват талії', key: 'waist_circumference' },
+    { pattern: 'обхват талии', key: 'waist_circumference' },
+    { pattern: "об'єм талії", key: 'waist_circumference' },
+    { pattern: 'об’єм талії', key: 'waist_circumference' },
+    { pattern: 'обєм талії', key: 'waist_circumference' },
+    { pattern: 'объем талии', key: 'waist_circumference' },
+    { pattern: 'обьем талии', key: 'waist_circumference' },
+    { pattern: 'обхват поясу', key: 'waist_circumference' },
+    { pattern: 'обхват пояса', key: 'waist_circumference' },
+    { pattern: 'waist circumference', key: 'waist_circumference' },
     { pattern: 'ширина в талії (найвужче місце)', key: 'waist' },
     { pattern: 'ширина в талии (самое узкое место)', key: 'waist' },
     { pattern: 'талія (напівобхват)', key: 'waist' },
@@ -82,7 +92,7 @@ const MEASUREMENT_PATTERNS = [
     { pattern: 'ширина в талии', key: 'waist' },
     { pattern: 'ширина в талії', key: 'waist' },
 
-    // Chest
+    // Chest & chest circumference
     { pattern: 'а в грудях (напівобхват під пахвами)', key: 'chest' },
     { pattern: 'ширина в грудях (напівобхват під пахвами)', key: 'chest' },
     { pattern: 'ширина (полуобхват груди)', key: 'chest' },
@@ -98,6 +108,19 @@ const MEASUREMENT_PATTERNS = [
     { pattern: 'пів обхват грудей', key: 'chest' },
     { pattern: 'напівобхват грудей', key: 'chest' },
     { pattern: 'напів обхват грудей', key: 'chest' },
+    { pattern: 'обхват у грудях', key: 'chest_circumference' },
+    { pattern: 'обхват в грудях', key: 'chest_circumference' },
+    { pattern: 'обхват в груди', key: 'chest_circumference' },
+    { pattern: 'обхват грудей', key: 'chest_circumference' },
+    { pattern: 'обхват груди', key: 'chest_circumference' },
+    { pattern: 'обхват груді', key: 'chest_circumference' },
+    { pattern: "об'єм грудей", key: 'chest_circumference' },
+    { pattern: 'об’єм грудей', key: 'chest_circumference' },
+    { pattern: 'обєм грудей', key: 'chest_circumference' },
+    { pattern: 'объем груди', key: 'chest_circumference' },
+    { pattern: 'обьем груди', key: 'chest_circumference' },
+    { pattern: 'chest circumference', key: 'chest_circumference' },
+    { pattern: 'bust circumference', key: 'chest_circumference' },
     { pattern: 'груди (півобхват)', key: 'chest' },
     { pattern: 'груди (полуобхват)', key: 'chest' },
     { pattern: 'грудь (полуобхват)', key: 'chest' },
@@ -116,7 +139,18 @@ const MEASUREMENT_PATTERNS = [
     { pattern: 'ширина плечей', key: 'shoulders' },
     { pattern: 'ширина плеч', key: 'shoulders' },
 
-    // Hips
+    // Hips & hips circumference
+    { pattern: 'обхват стегон', key: 'hips_circumference' },
+    { pattern: 'обхват бёдер', key: 'hips_circumference' },
+    { pattern: 'обхват бедер', key: 'hips_circumference' },
+    { pattern: "об'єм стегон", key: 'hips_circumference' },
+    { pattern: 'об’єм стегон', key: 'hips_circumference' },
+    { pattern: 'обєм стегон', key: 'hips_circumference' },
+    { pattern: 'объем бёдер', key: 'hips_circumference' },
+    { pattern: 'объем бедер', key: 'hips_circumference' },
+    { pattern: 'обьем бёдер', key: 'hips_circumference' },
+    { pattern: 'обьем бедер', key: 'hips_circumference' },
+    { pattern: 'hips circumference', key: 'hips_circumference' },
     { pattern: 'полуобхват бёдер', key: 'hips' },
     { pattern: 'полуобхват бедер', key: 'hips' },
     { pattern: 'полу обхват бедер', key: 'hips' },
@@ -243,11 +277,14 @@ const DEFAULT_LABELS = {
     meas_length: 'Длина',
     meas_width: 'Ширина',
     meas_chest: 'Грудь',
+    meas_chest_circumference: 'Обхват груди',
     meas_shoulders: 'Плечи',
     meas_sleeve: 'Рукав',
     meas_waist: 'Талия',
+    meas_waist_circumference: 'Обхват талии',
     meas_half_waist: 'Полупояс',
     meas_hips: 'Бёдра',
+    meas_hips_circumference: 'Обхват бёдер',
     meas_thigh: 'Бедро (ляжка)',
     meas_knee: 'Колено',
     meas_leg_opening: 'Выход штанины',
@@ -386,7 +423,7 @@ export function parseItemMeasurements(rawDescription) {
     const cleanText = rebuilt
         .replace(/(?:основные\s+замеры|основні\s+заміри|замеры|заміри|measurements)\s*:?[ \t]*(?=\r?\n|$)/gi, '')
         .replace(/(?:основные\s+замеры|основні\s+заміри|замеры|заміри|measurements)\s*:\s*/gi, '')
-        .replace(/\(\s*\)/g, '')
+        .replace(/\(\s*[,;—–\-•·\s]*\)/g, '')
         .replace(/[ \t]*[•·]+(?=[ \t]*(?:\r?\n|$|[•·]))/g, '')
         .replace(/[ \t]*[,;—–\-]+(?=[ \t]*(?:\r?\n|$|\.|,))/g, '')
         .replace(/^\s*[,;—–\-•·]+\s*/gm, '')
