@@ -31,6 +31,7 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
         expect(viteCfg).toContain('auth-otp-flow');
         expect(viteCfg).toContain('syncLocalesPlugin()');
         expect(profileBundle).toContain('lazy-profile-modal.css');
+        expect(eagerProfileCss).toContain('.profile-delivery-collapse.collapsed');
         expect(eagerProfileCss).not.toContain('.profile-np-dropdown');
         expect(lazyProfileCss).toContain('.profile-np-dropdown');
     });

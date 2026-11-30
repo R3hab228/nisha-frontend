@@ -200,7 +200,10 @@ const loadCheckoutModule = registerLazyModuleBridge(
 );
 
 const loadProfileModalModule = registerLazyModuleBridge(
-    () => import('../profile/profile-modal-bundle.js'),
+    () => Promise.all([
+        typeof document !== 'undefined' ? import(/** @type {string} */ ('../../css/lazy-profile-modal.css')).catch(() => {}) : Promise.resolve(),
+        import('../profile/profile-modal-bundle.js')
+    ]).then(([, mod]) => mod),
     [
         'renderProfilePhone',
         'renderProfileTg',

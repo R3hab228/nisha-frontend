@@ -1,74 +1,8 @@
 /* ==========================================
-   PROFILE DELIVERY ACCORDION & NOVA POSHTA DROPDOWN (Lazy Chunk)
-   Loaded on demand via js/profile/profile-modal-bundle.js
+   PROFILE DELIVERY FORM & NOVA POSHTA DROPDOWN (Lazy Chunk)
+   Loaded on demand via js/core/lazy-loader.js & js/profile/profile-modal-bundle.js
+   (Collapsed toggle button & accordion shell stay eager in css/08-profile-and-pwa.css)
    ========================================== */
-.profile-delivery-section {
-    margin-top: 14px;
-    border-top: 1px dashed #333;
-    padding-top: 10px;
-    width: 100%;
-    box-sizing: border-box;
-}
-.profile-delivery-btn {
-    width: 100%;
-    background: #0d0d0d;
-    color: var(--accent-green);
-    border: 1px outset #444;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 10px;
-    letter-spacing: 0;
-    padding: 6px 4px;
-    cursor: pointer;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    white-space: nowrap !important;
-    box-sizing: border-box;
-    box-shadow: 1px 1px 0 #000;
-    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-}
-.profile-delivery-btn-text {
-    white-space: nowrap !important;
-    display: inline-block;
-    letter-spacing: 0;
-}
-.profile-delivery-btn:hover {
-    background: #141414;
-    border-color: var(--accent-green);
-    color: #fff;
-    box-shadow: 0 0 10px rgba(0, 255, 102, 0.25);
-}
-.profile-delivery-btn:active {
-    border-style: inset;
-    transform: translateY(1px);
-}
-.profile-delivery-btn.is-open {
-    background: rgba(0, 255, 102, 0.08);
-    border-color: var(--accent-green);
-    color: var(--accent-green);
-}
-.profile-delivery-collapse {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
-    opacity: 1;
-}
-.profile-delivery-collapse.collapsed {
-    grid-template-rows: 0fr;
-    opacity: 0;
-}
-.profile-delivery-collapse > div {
-    min-height: 0;
-    overflow: hidden;
-}
-.profile-delivery-collapse.is-expanded,
-.profile-delivery-collapse.is-expanded > div {
-    overflow: visible;
-}
 .profile-delivery-body {
     padding-top: 10px;
     display: flex;
