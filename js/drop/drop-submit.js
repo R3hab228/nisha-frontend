@@ -19,10 +19,16 @@ import {
     returnToDesiredPriceMode
 } from './drop-bargain.js';
 import {
-    compressImage,
     handleNewProposalFiles,
     renderProposalPreviews
 } from './drop-images.js';
+import {
+    compressProposalFilesWithProgress,
+    enqueueProposalUpload,
+    resetProposalTurnstileWidget,
+    sendProposalFormDataWithRetry,
+    withActiveProposalUpload
+} from './drop-upload.js';
 import {
     syncPropSizeOptionsByCategory,
     refreshCustomPropSelect,
@@ -46,16 +52,14 @@ import {
 export {
     syncPropSizeOptionsByCategory,
     refreshCustomPropSelect,
-    initCustomPropSelect
+    initCustomPropSelect,
+    sendProposalFormDataWithRetry,
+    enqueueProposalUpload
 };
 
 let _propCustomSelectI18nBound = false;
 const globalEnv = /** @type {any} */ (globalThis);
 
-// Очередь фоновой отправки предложки с авто-повтором при сбоях сети
-/** @type {Promise<any>} */
-let proposalUploadChain = Promise.resolve();
-let activeProposalUploads = 0;
 /** @type {string | null} */
 let _lastUsedPropToken = null;
 let _isSubmittingProposal = false;
@@ -102,99 +106,6 @@ function notifyInvalidProposalContact(errorKey, tgUsername = '', options = {}) {
         const contactEl = /** @type {HTMLInputElement | null} */ (document.getElementById('propContact'));
         if (contactEl && typeof contactEl.focus === 'function') contactEl.focus();
     }
-}
-
-/** @param {BeforeUnloadEvent} e */
-function onProposalBeforeUnload(e) {
-    if (activeProposalUploads > 0) {
-        e.preventDefault();
-        e.returnValue = '';
-    }
-}
-
-function updateProposalBeforeUnloadListener() {
-    if (typeof window === 'undefined') return;
-    if (activeProposalUploads > 0) {
-        window.addEventListener('beforeunload', onProposalBeforeUnload);
-    } else {
-        window.removeEventListener('beforeunload', onProposalBeforeUnload);
-    }
-}
-
-function resetProposalTurnstileWidget() {
-    if (typeof window !== 'undefined') {
-        window._turnstilePropToken = null;
-    }
-    const g = /** @type {any} */ (globalThis);
-    const propWidgetId = (typeof g.turnstilePropWidgetId !== 'undefined')
-        ? g.turnstilePropWidgetId
-        : (typeof window !== 'undefined' ? window.turnstilePropWidgetId : null);
-    const tsApi = getTurnstileApi();
-    if (tsApi && propWidgetId !== null && propWidgetId !== undefined && typeof tsApi.reset === 'function') {
-        try { tsApi.reset(propWidgetId); } catch {}
-    }
-}
-
-/**
- * @param {FormData} formData
- * @param {number} [maxAttempts=3]
- */
-export async function sendProposalFormDataWithRetry(formData, maxAttempts = 3) {
-    let lastError = null;
-    const sleepFn = resolveAction('sleep') || ((/** @type {number} */ ms) => new Promise(r => setTimeout(r, ms)));
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        try {
-            const res = await window.apiClient.fetchRaw('/api/propose-files', {
-                method: 'POST',
-                body: formData,
-                timeout: 45000,
-                retries: 0
-            });
-            if (res.ok) {
-                return true;
-            }
-            const errText = await res.text().catch(() => '');
-            lastError = new Error(`HTTP ${res.status}: ${errText}`);
-            console.warn(`[PROPOSAL UPLOAD] Attempt ${attempt}/${maxAttempts} failed:`, lastError.message);
-            // Одноразовый Turnstile-токен и 4xx ошибки клиента не должны повторяться с тем же FormData
-            if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
-                if (res.status === 403) resetProposalTurnstileWidget();
-                throw lastError;
-            }
-        } catch (err) {
-            lastError = err;
-            const errMsg = err instanceof Error ? err.message : String(err || '');
-            if (err && /^HTTP 4\d\d:/.test(errMsg) && !/^HTTP (408|429):/.test(errMsg)) {
-                throw err;
-            }
-            console.warn(`[PROPOSAL UPLOAD] Network error on attempt ${attempt}/${maxAttempts}:`, errMsg);
-        }
-        if (attempt < maxAttempts) {
-            await sleepFn(1500 * attempt);
-        }
-    }
-    throw lastError || new Error('Upload failed');
-}
-
-/** @param {FormData} formData */
-export function enqueueProposalUpload(formData) {
-    activeProposalUploads++;
-    updateProposalBeforeUnloadListener();
-    proposalUploadChain = proposalUploadChain
-        .then(() => sendProposalFormDataWithRetry(formData, 3))
-        .catch((err) => {
-            console.error('[PROPOSAL BACKGROUND UPLOAD FAILED]', err);
-            if (typeof showToast === 'function') {
-                const errMsg = tSafe('propose.err_network', 'Ошибка отправки вещи на сервер. Проверьте интернет и попробуйте еще раз.');
-                showToast(errMsg, 'error');
-            }
-        })
-        .finally(() => {
-            activeProposalUploads = Math.max(0, activeProposalUploads - 1);
-            updateProposalBeforeUnloadListener();
-        });
-    return proposalUploadChain;
 }
 
 export function resetProposalForm() {
@@ -537,39 +448,7 @@ export async function submitProposal() {
     btn.style.opacity = '0.7';
 
     try {
-        let compressedFiles;
-        const allPrecompressed = proposalItems.every(item => Boolean(item.compressedFile));
-        if (allPrecompressed) {
-            compressedFiles = proposalItems.map(item => item.compressedFile);
-        } else {
-            const compressText = tSafe('propose.compressing', { defaultValue: 'СЖАТИЕ ФОТО' });
-            let compressedDone = proposalItems.filter(item => Boolean(item.compressedFile)).length;
-            btn.textContent = `[ ${compressText}: ${compressedDone}/${proposalItems.length} ]`;
-
-            compressedFiles = new Array(proposalItems.length);
-            const COMPRESS_CONCURRENCY = 3;
-            let nextIndex = 0;
-            const compressWorker = async () => {
-                while (nextIndex < proposalItems.length) {
-                    const idx = nextIndex++;
-                    const item = proposalItems.at(idx);
-                    if (item.compressedFile) {
-                        compressedFiles[idx] = item.compressedFile;
-                        continue;
-                    }
-                    const result = item.compressedPromise
-                        ? await item.compressedPromise
-                        : await compressImage(item.file);
-                    item.compressedFile = result;
-                    compressedFiles[idx] = result;
-                    compressedDone++;
-                    btn.textContent = `[ ${compressText}: ${compressedDone}/${proposalItems.length} ]`;
-                }
-            };
-            await Promise.all(
-                Array.from({ length: Math.min(COMPRESS_CONCURRENCY, proposalItems.length) }, compressWorker)
-            );
-        }
+        const compressedFiles = await compressProposalFilesWithProgress(proposalItems, btn);
 
         const activeUser = getRuntimeUser();
         const activeFp = getRuntimeFingerprint();
@@ -617,14 +496,7 @@ export async function submitProposal() {
         const uploadingText = tSafe('propose.uploading', { defaultValue: 'ОТПРАВКА НА СЕРВЕР...' });
         btn.textContent = `[ ${uploadingText} ]`;
 
-        activeProposalUploads++;
-        updateProposalBeforeUnloadListener();
-        try {
-            await sendProposalFormDataWithRetry(formData, 3);
-        } finally {
-            activeProposalUploads = Math.max(0, activeProposalUploads - 1);
-            updateProposalBeforeUnloadListener();
-        }
+        await withActiveProposalUpload(() => sendProposalFormDataWithRetry(formData, 3));
 
         if (window.analytics && typeof window.analytics.trackProposalSubmitted === 'function') {
             window.analytics.trackProposalSubmitted({

@@ -6,7 +6,7 @@
 import { apiClient, showToast } from '../../src/modules/index.js';
 import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
 
-const _apiClient = /** @type {any} */ (apiClient);
+const _apiClient = /** @type {import('../core/types.js').NishaApiClient} */ (apiClient);
 
 /** @type {ReturnType<typeof setInterval> | null} */
 let otpInterval = null;
@@ -189,14 +189,19 @@ export async function runGenerateAndSendOTP(ctx) {
     const activeUser = ctx.getActiveUser();
     let tgLink = '';
     try {
-        if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
-            const tokenRes = await window.apiClient.post('/api/auth/telegram-link-token', {
+        const client = (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function')
+            ? window.apiClient
+            : _apiClient;
+        if (client && typeof client.post === 'function') {
+            const tokenRes = await client.post('/api/auth/telegram-link-token', {
                 type: 'otp',
                 phone: cleanPhone
             }, { timeout: 8000, retries: 1 });
             if (tokenRes && tokenRes.botUrl) tgLink = tokenRes.botUrl;
         }
-    } catch {}
+    } catch (tokenErr) {
+        console.warn('[OTP] telegram-link-token fallback:', tokenErr);
+    }
 
     if (!tgLink) {
         if (!activeUser || !activeUser.id) {

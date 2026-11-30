@@ -273,7 +273,9 @@ export function renderModalSlider(item) {
         if (playPromise !== undefined && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
                 if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
-                    console.log('Ожидание клика (политика браузера)');
+                    if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
+                        console.log('Ожидание клика (политика браузера)');
+                    }
                 }
             });
         }

@@ -210,6 +210,9 @@ export default defineConfig({
           if (id.includes('/js/core/sound-effects') || id.includes('\\js\\core\\sound-effects')) {
             return 'app-sound';
           }
+          if (id.includes('/js/core/measurements-core') || id.includes('\\js\\core\\measurements-core')) {
+            return 'app-measurements';
+          }
           if (
             id.includes('/js/core/analytics') || id.includes('\\js\\core\\analytics') ||
             id.includes('/js/core/rum') || id.includes('\\js\\core\\rum')

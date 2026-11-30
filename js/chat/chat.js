@@ -577,7 +577,7 @@ async function submitSupportTicket() {
         topic: selectedTopic,
         lang: getRuntimeSiteLang(),
         ...(bugMeta ? { meta: bugMeta } : {})
-    }, { timeout: 10000, retries: 2 }).catch((/** @type {any} */ e) => console.log('Фоновая отправка в саппорт не удалась: ', e));
+    }, { timeout: 10000, retries: 2 }).catch((/** @type {any} */ e) => console.warn('[SUPPORT] Фоновая отправка не удалась:', e));
 
     // Моментальный отклик интерфейса
     if (typeof triggerHaptic === 'function') triggerHaptic('success');

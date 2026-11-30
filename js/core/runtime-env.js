@@ -18,33 +18,33 @@ function readRuntimeProp(name) {
     return undefined;
 }
 
-/** @returns {any} */
+/** @returns {import('./types.js').NishaSupabaseClient | null} */
 export function getRuntimeSupabase() {
     return readRuntimeProp('_supabase') || null;
 }
 
-/** @returns {any} */
+/** @returns {import('./types.js').NishaUser | null} */
 export function getRuntimeUser() {
     return readRuntimeProp('currentUser') || null;
 }
 
-/** @returns {any} */
+/** @returns {import('./types.js').NishaUserProfile | null} */
 export function getRuntimeProfile() {
     return readRuntimeProp('userProfile') || null;
 }
 
-/** @returns {Array<any>} */
+/** @returns {Array<import('./types.js').NishaItem>} */
 export function getRuntimeCatalog() {
     const items = readRuntimeProp('allItems');
     return Array.isArray(items) ? items : [];
 }
 
-/** @returns {any} */
+/** @returns {import('./types.js').NishaItem | null} */
 export function getRuntimeOpenedItem() {
     return readRuntimeProp('currentOpenedItem') || null;
 }
 
-/** @returns {Array<any>} */
+/** @returns {Array<string | number>} */
 export function getRuntimeFavorites() {
     const favs = readRuntimeProp('favorites');
     return Array.isArray(favs) ? favs : [];
@@ -55,9 +55,14 @@ export function getRuntimeFingerprint() {
     return readRuntimeProp('clientFingerprint') || null;
 }
 
-/** @returns {any} */
+/** @returns {import('./types.js').NishaStorageApi | null} */
 export function getRuntimeStorage() {
     return readRuntimeProp('storage') || null;
+}
+
+/** @returns {import('./types.js').NishaApiClient | null} */
+export function getRuntimeApiClient() {
+    return readRuntimeProp('apiClient') || null;
 }
 
 /** @returns {boolean} */

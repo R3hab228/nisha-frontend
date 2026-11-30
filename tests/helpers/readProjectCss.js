@@ -12,7 +12,8 @@ const LAZY_MODAL_STYLESHEETS = [
     'css/lazy-product-checkout-modal.css',
     'css/lazy-reviews-modal.css',
     'css/lazy-driver-tour.css',
-    'css/lazy-support-modal.css'
+    'css/lazy-support-modal.css',
+    'css/lazy-profile-modal.css'
 ];
 
 export function readProjectCss(entryRelativePath = 'style.css') {

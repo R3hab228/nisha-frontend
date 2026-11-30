@@ -25,5 +25,6 @@ export function initProfileModalBundle() {
 }
 
 if (typeof document !== 'undefined') {
+    import(/** @type {string} */ ('../../css/lazy-profile-modal.css')).catch(() => {});
     initProfileModalBundle();
 }

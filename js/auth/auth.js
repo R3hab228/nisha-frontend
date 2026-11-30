@@ -26,8 +26,8 @@ const TURNSTILE_SITE_KEY = isLocalhost
     ? '1x00000000000000000000AA' 
     : '0x4AAAAAAFPA7MSg5EklX3ye';
 
-const _store = /** @type {any} */ (store);
-const _storage = /** @type {any} */ (storage);
+const _store = /** @type {import('../core/types.js').NishaStoreApi} */ (store);
+const _storage = /** @type {import('../core/types.js').NishaStorageApi} */ (storage);
 
 /** @type {any} */
 let turnstileOtpWidgetId = null;

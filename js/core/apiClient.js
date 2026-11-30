@@ -44,7 +44,7 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
 
     /**
      * Проверяет, истёк ли JWT-токен (или истечёт в ближайшие leewaySec секунд).
-     * @param {any} session
+     * @param {import('./types.js').NishaSupabaseSession | null} session
      * @param {string} token
      * @param {number} [leewaySec=30]
      * @returns {boolean}
@@ -60,7 +60,7 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     /**
      * Возвращает актуальный Bearer-токен Supabase: если кэшированный истёк/истекает —
      * тихо обновляет сессию (с дедупликацией параллельных запросов) и не шлёт протухший JWT.
-     * @param {any} sb
+     * @param {import('./types.js').NishaSupabaseClient | null} sb
      * @param {boolean} [forceRefresh=false]
      * @returns {Promise<string>}
      */
@@ -76,11 +76,12 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 return tok;
             }
 
-            if (typeof sb.auth.refreshSession === 'function') {
+            const refreshSession = sb.auth.refreshSession;
+            if (typeof refreshSession === 'function') {
                 if (!inFlightSessionRefresh) {
                     inFlightSessionRefresh = Promise.race([
                         Promise.resolve()
-                            .then(() => sb.auth.refreshSession())
+                            .then(() => refreshSession.call(sb.auth))
                             .then((refreshed) => {
                                 const nextSess = refreshed?.data?.session || null;
                                 const nextTok = String(nextSess?.access_token || '').trim();

@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+
+function collectJsFiles(dir) {
+    /** @type {string[]} */
+    const out = [];
+    if (!fs.existsSync(dir)) return out;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            out.push(...collectJsFiles(full));
+        } else if (entry.isFile() && entry.name.endsWith('.js')) {
+            out.push(full);
+        }
+    }
+    return out;
+}
+
+describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => {
+    it('routes measurements-core and auth-otp-flow out of eager startup chunks in vite.config.mjs', () => {
+        const viteCfg = fs.readFileSync(path.join(ROOT, 'vite.config.mjs'), 'utf8');
+        const profileBundle = fs.readFileSync(path.join(ROOT, 'js', 'profile', 'profile-modal-bundle.js'), 'utf8');
+        const eagerProfileCss = fs.readFileSync(path.join(ROOT, 'css', '08-profile-and-pwa.css'), 'utf8');
+        const lazyProfileCss = fs.readFileSync(path.join(ROOT, 'css', 'lazy-profile-modal.css'), 'utf8');
+
+        expect(viteCfg).toContain("return 'app-measurements'");
+        expect(viteCfg).toContain('auth-otp-flow');
+        expect(viteCfg).toContain('syncLocalesPlugin()');
+        expect(profileBundle).toContain('lazy-profile-modal.css');
+        expect(eagerProfileCss).not.toContain('.profile-np-dropdown');
+        expect(lazyProfileCss).toContain('.profile-np-dropdown');
+    });
+
+    it('contains zero unguarded console.log calls in production js/** modules', () => {
+        const jsFiles = collectJsFiles(path.join(ROOT, 'js'));
+        const violations = [];
+
+        for (const file of jsFiles) {
+            const rel = path.relative(ROOT, file).replaceAll('\\', '/');
+            const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+            lines.forEach((line, idx) => {
+                if (!/\bconsole\.log\(/.test(line)) return;
+                const contextWindow = lines.slice(Math.max(0, idx - 3), idx + 1).join('\n');
+                const isDebugGuarded = /__NISHA_DEBUG__|debugLog|isDev|DEBUG/.test(contextWindow);
+                if (!isDebugGuarded) {
+                    violations.push(`${rel}:${idx + 1}: ${line.trim()}`);
+                }
+            });
+        }
+
+        expect(violations).toEqual([]);
+    });
+
+    it('enforces startup bundle budgets on dist/assets when a production build is present', () => {
+        const assetsDir = path.join(ROOT, 'dist', 'assets');
+        if (!fs.existsSync(assetsDir)) return;
+
+        const files = fs.readdirSync(assetsDir);
+        const findChunk = (prefix, ext) => files.find((f) => f.startsWith(prefix) && f.endsWith(ext));
+
+        const appCore = findChunk('app-core-', '.js');
+        const appProfile = findChunk('app-profile-', '.js');
+        const appCatalog = findChunk('app-catalog-', '.js');
+        const mainCss = findChunk('main-', '.css');
+        const lazyProfileCss = findChunk('lazy-profile-modal-', '.css');
+
+        expect(appCore).toBeTruthy();
+        expect(appProfile).toBeTruthy();
+        expect(appCatalog).toBeTruthy();
+        expect(mainCss).toBeTruthy();
+        expect(lazyProfileCss).toBeTruthy();
+
+        const measure = (filename) => {
+            const buf = fs.readFileSync(path.join(assetsDir, filename));
+            return {
+                rawKb: buf.length / 1024,
+                gzipKb: zlib.gzipSync(buf).length / 1024
+            };
+        };
+
+        const coreSize = measure(appCore);
+        const profileSize = measure(appProfile);
+        const catalogSize = measure(appCatalog);
+        const cssSize = measure(mainCss);
+
+        expect(coreSize.rawKb).toBeLessThanOrEqual(132);
+        expect(coreSize.gzipKb).toBeLessThanOrEqual(41);
+        expect(profileSize.rawKb).toBeLessThanOrEqual(50);
+        expect(profileSize.gzipKb).toBeLessThanOrEqual(16);
+        expect(catalogSize.rawKb).toBeLessThanOrEqual(142);
+        expect(catalogSize.gzipKb).toBeLessThanOrEqual(42);
+        expect(cssSize.rawKb).toBeLessThanOrEqual(110);
+        expect(cssSize.gzipKb).toBeLessThanOrEqual(21);
+    });
+});
