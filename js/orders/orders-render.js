@@ -431,7 +431,7 @@ export function renderFilteredOrders() {
             const safeName = String(firstItem.name || '');
             const isDeliveredLive = rawTtns.some((t) => resolveTrackingDisplayState(t, order.status).stage === 'delivered');
             const isDeliveredOrder = (order.status || '').toLowerCase() === 'завершен' || isDeliveredLive;
-            const starIcon = `<svg class="order-review-star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+            const commentIcon = `<svg class="order-review-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 4h18v13h-6.5L12 20l-2.5-3H3V4z"></path><line x1="7" y1="8.2" x2="17" y2="8.2"></line><line x1="7" y1="11.2" x2="17" y2="11.2"></line><line x1="7" y1="14.2" x2="13.5" y2="14.2"></line></svg>`;
 
             if (isDeliveredOrder) {
                 if (!reviewedOrders.includes(order.id)) {
@@ -440,7 +440,7 @@ export function renderFilteredOrders() {
                             <button type="button" class="order-review-cta"
                                 data-action="prompt-order-review" data-hover-action="review-link-hover"
                                 data-order-id="${escAttr(order.id)}" data-item-name="${escAttr(safeName)}" data-item-img="${escAttr(firstItemImg)}" data-item-id="${escAttr(firstItem.id)}">
-                                ${starIcon}
+                                ${commentIcon}
                                 <span>${escHtml(tSafe('orders_modal.leave_review', 'Оставить отзыв'))}</span>
                             </button>
                         </div>

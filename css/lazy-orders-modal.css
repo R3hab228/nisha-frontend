@@ -831,8 +831,9 @@
     outline: none;
 }
 
-.order-review-star {
+.order-review-icon {
     flex-shrink: 0;
+    display: block;
 }
 
 .order-review-done {

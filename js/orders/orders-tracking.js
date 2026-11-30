@@ -508,12 +508,12 @@ function applyTrackingStateToDom(trackerEl, ttn, liveDoc) {
                 const itemImg = reviewSlot.getAttribute('data-item-img') || '';
                 const itemId = reviewSlot.getAttribute('data-item-id') || '';
                 const leaveReviewLabel = tSafe('orders_modal.leave_review', 'Оставить отзыв');
-                const starIcon = `<svg class="order-review-star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+                const commentIcon = `<svg class="order-review-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 4h18v13h-6.5L12 20l-2.5-3H3V4z"></path><line x1="7" y1="8.2" x2="17" y2="8.2"></line><line x1="7" y1="11.2" x2="17" y2="11.2"></line><line x1="7" y1="14.2" x2="13.5" y2="14.2"></line></svg>`;
                 reviewSlot.innerHTML = `
                     <button type="button" class="order-review-cta"
                         data-action="prompt-order-review" data-hover-action="review-link-hover"
                         data-order-id="${escAttr(orderId)}" data-item-name="${escAttr(itemName)}" data-item-img="${escAttr(itemImg)}" data-item-id="${escAttr(itemId)}">
-                        ${starIcon}
+                        ${commentIcon}
                         <span>${escHtml(leaveReviewLabel)}</span>
                     </button>
                 `;
