@@ -66,7 +66,7 @@ describe('Drop Payout Calculator, Draft Autosave & Orders Delivered Review Highl
 
         globalThis.document = /** @type {any} */ ({
             getElementById: (/** @type {string} */ id) => els[id] || null,
-            createElement: () => ({ className: '', textContent: '' })
+            createElement: () => ({ className: '', textContent: '', append: vi.fn() })
         });
 
         saveProposalDraftNow();

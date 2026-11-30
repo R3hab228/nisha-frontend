@@ -69,6 +69,9 @@ export function updateProposalPayoutHint() {
     });
     const feeText = String(feeTemplate).replaceAll('{{fee}}', `${formatUahInt(calc.commission)} ${uahUnit}`);
 
+    const leftSpan = document.createElement('span');
+    leftSpan.className = 'prop-payout-main';
+
     const prefixSpan = document.createElement('span');
     prefixSpan.className = 'prop-payout-label';
     prefixSpan.textContent = labelPrefix;
@@ -77,11 +80,13 @@ export function updateProposalPayoutHint() {
     amountStrong.className = 'prop-payout-amount';
     amountStrong.textContent = ` ${formatUahInt(calc.payout)} ${uahUnit}`;
 
+    leftSpan.append(prefixSpan, amountStrong);
+
     const feeSpan = document.createElement('span');
     feeSpan.className = 'prop-payout-fee';
-    feeSpan.textContent = ` ${feeText}`;
+    feeSpan.textContent = feeText;
 
-    hintEl.replaceChildren(prefixSpan, amountStrong, feeSpan);
+    hintEl.replaceChildren(leftSpan, feeSpan);
     hintEl.hidden = false;
 }
 
