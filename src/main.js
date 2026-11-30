@@ -30,7 +30,7 @@ import '../js/auth/auth.js';
 import '../js/core/lazy-loader.js';
 
 // 7. Основные модули витрины и оркестратор приложения
-import '../js/catalog/catalog.js';
+import '../js/catalog/catalog-core.js';
 import '../js/cart/cart-core.js';
 import '../js/profile/profile-core.js';
 import '../app.js';

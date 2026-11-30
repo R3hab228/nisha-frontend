@@ -11,9 +11,6 @@ import {
     cancelPrefetchItemImages
 } from './media-prefetch.js';
 import {
-    isItemMeasurementsTooltipVisible
-} from './measurements.js';
-import {
     buildStatusBadgeHtml,
     buildCardPriceHtml,
     buildCardDOM,
@@ -265,13 +262,17 @@ export function initGridEventDelegation() {
             }
         }
 
+        const isTooltipOpen = () => Boolean(
+            hasAction('isItemMeasurementsTooltipVisible') && invokeAction('isItemMeasurementsTooltipVisible')
+        );
+
         const isCartBtn = !!(e.target && typeof e.target.closest === 'function' && e.target.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
         if (isCartBtn) {
             invokeAction('hideItemMeasurementsTooltip');
             return;
         }
 
-        if (!isItemMeasurementsTooltipVisible()) {
+        if (!isTooltipOpen()) {
             const id = card.getAttribute('data-id');
             const item = window.allItems && window.allItems.find(i => String(i.id) === String(id));
             if (item) {
@@ -282,16 +283,19 @@ export function initGridEventDelegation() {
 
     grid.addEventListener('mousemove', (e) => {
         if (!currentTooltipCard) return;
+        const isTooltipOpen = () => Boolean(
+            hasAction('isItemMeasurementsTooltipVisible') && invokeAction('isItemMeasurementsTooltipVisible')
+        );
         const targetEl = /** @type {Element | null} */ (e.target);
         const isCartBtn = !!(targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
         if (isCartBtn) {
-            if (isItemMeasurementsTooltipVisible()) {
+            if (isTooltipOpen()) {
                 invokeAction('hideItemMeasurementsTooltip');
             }
             return;
         }
 
-        if (!isItemMeasurementsTooltipVisible()) {
+        if (!isTooltipOpen()) {
             const id = currentTooltipCard.getAttribute('data-id');
             const item = window.allItems && window.allItems.find(i => String(i.id) === String(id));
             if (item) {

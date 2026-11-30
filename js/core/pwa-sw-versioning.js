@@ -12,6 +12,7 @@ import { getRuntimeStorage } from './runtime-env.js';
  */
 export function debugPwaLog(...args) {
     if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
+        /* eslint-disable-next-line no-console */
         console.log(...args);
     }
 }

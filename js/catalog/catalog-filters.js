@@ -359,18 +359,19 @@ export function applyFilters(immediate = false, preserveViewport = false) {
 
             // 3. Сортировка (кэшированные _ts / _priceNum через WeakMap без повторных Date.parse)
             const now = Date.now();
-            const isItemTop = (/** @type {any} */ item) => item && item.is_top === true && getItemSortMeta(item).topUntilTs > now;
+            /** @param {import('../core/types.js').NishaItem} item */
+            const isItemTop = (item) => item && item.is_top === true && getItemSortMeta(item).topUntilTs > now;
             const sortCheap = typeof document !== 'undefined' ? document.getElementById('sort-cheap') : null;
 
             const comparator = (sortCheap && sortCheap.classList.contains('active-sort'))
-                ? (/** @type {any} */ a, /** @type {any} */ b) => {
+                ? (/** @type {import('../core/types.js').NishaItem} */ a, /** @type {import('../core/types.js').NishaItem} */ b) => {
                     const topA = isItemTop(a);
                     const topB = isItemTop(b);
                     if (topA && !topB) return -1;
                     if (!topA && topB) return 1;
                     return getItemSortMeta(a).priceNum - getItemSortMeta(b).priceNum;
                 }
-                : (/** @type {any} */ a, /** @type {any} */ b) => {
+                : (/** @type {import('../core/types.js').NishaItem} */ a, /** @type {import('../core/types.js').NishaItem} */ b) => {
                     const topA = isItemTop(a);
                     const topB = isItemTop(b);
                     if (topA && !topB) return -1;
@@ -379,7 +380,7 @@ export function applyFilters(immediate = false, preserveViewport = false) {
                 };
 
             const preSortItems = window.filteredItems || [];
-            /** @type {any[]} */
+            /** @type {import('../core/types.js').NishaItem[]} */
             const sortedItems = hasAction('toSorted')
                 ? invokeAction('toSorted', preSortItems, comparator)
                 : (preSortItems.toSorted ? preSortItems.toSorted(comparator) : [...preSortItems].sort(comparator));
@@ -423,7 +424,7 @@ export function applyFilters(immediate = false, preserveViewport = false) {
 
             const countEl = typeof document !== 'undefined' ? document.getElementById('itemCount') : null;
             if (countEl) {
-                /** @type {any} */ (countEl).textContent = sortedItems.length;
+                /** @type {{ textContent: string | number }} */ (/** @type {unknown} */ (countEl)).textContent = sortedItems.length;
             }
 
             if (sortedItems.length === 0) {
@@ -617,7 +618,8 @@ export function sortItems(type) {
         await applyFilters(true, false);
     };
 
-    const scrollGridIntoView = (/** @type {any} */ tr) => {
+    /** @param {{ finished?: Promise<unknown> } | null | undefined} tr */
+    const scrollGridIntoView = (tr) => {
         const onFinish = () => {
             const grid = document.getElementById('itemsGrid');
             if (grid) {

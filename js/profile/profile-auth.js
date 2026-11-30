@@ -578,11 +578,13 @@ export function initAuthListener() {
 
     sb.auth.onAuthStateChange(async (/** @type {string} */ event, /** @type {any} */ session) => {
         if (event === 'TOKEN_REFRESHED') {
+            /* eslint-disable-next-line no-console */
             if (window.__NISHA_DEBUG__) console.log('[AUTH] Токен безопасности успешно продлен (Refresh Token).');
             if (session?.user) {
                 profileState.currentUser = session.user;
             }
         } else if (event === 'SIGNED_OUT') {
+            /* eslint-disable-next-line no-console */
             if (window.__NISHA_DEBUG__) console.log('[AUTH] Выполнен выход из аккаунта.');
             clearPendingPasswordRecoveryFlag();
             profileState.globalOrdersData = [];

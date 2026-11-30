@@ -285,6 +285,47 @@ const loadSoundModule = registerLazyModuleBridge(
     ]
 );
 
+// Lightweight no-op stubs so mobile taps/scrolls never trigger downloading app-measurements
+const isMeasurementsTooltipVisibleLite = () => false;
+const noopMeasurementsTooltip = () => {};
+registerAction('isItemMeasurementsTooltipVisible', isMeasurementsTooltipVisibleLite, { compatName: 'isItemMeasurementsTooltipVisible', isLazyStub: true });
+registerAction('hideItemMeasurementsTooltip', noopMeasurementsTooltip, { compatName: 'hideItemMeasurementsTooltip', isLazyStub: true });
+registerAction('moveItemMeasurementsTooltip', noopMeasurementsTooltip, { compatName: 'moveItemMeasurementsTooltip', isLazyStub: true });
+if (typeof window !== 'undefined') {
+    if (typeof window.isItemMeasurementsTooltipVisible !== 'function') {
+        window.isItemMeasurementsTooltipVisible = isMeasurementsTooltipVisibleLite;
+    }
+    if (typeof window.hideItemMeasurementsTooltip !== 'function') {
+        window.hideItemMeasurementsTooltip = noopMeasurementsTooltip;
+    }
+}
+
+const loadMeasurementsModule = registerLazyModuleBridge(
+    () => import('../catalog/measurements.js'),
+    [
+        'showItemMeasurementsTooltip',
+        'extractItemMeasurements',
+        'normalizeMeasurementUnits'
+    ]
+);
+
+// Desktop-only idle pre-warm so first mouse hover over a card has 0ms tooltip latency
+// while coarse-pointer mobile devices never download app-measurements on the catalog page.
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const warmDesktopMeasurements = () => {
+        try {
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                loadMeasurementsModule();
+            }
+        } catch {}
+    };
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(warmDesktopMeasurements, { timeout: 2200 });
+    } else {
+        setTimeout(warmDesktopMeasurements, 1400);
+    }
+}
+
 const loadLiveSearchModule = registerLazyModuleBridge(
     () => import('../catalog/live-search.js'),
     [

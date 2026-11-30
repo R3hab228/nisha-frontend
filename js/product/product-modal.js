@@ -68,13 +68,13 @@ function renderModalDescriptionContent(item, qaPart = '') {
     ` + qaPart;
 }
 
-/** @param {any} item */
+/** @param {import('../core/types.js').NishaItem} item */
 function renderTrustBadges(item) {
     const badgesContainer = document.querySelector('.trust-badges');
     if (!badgesContainer) return;
 
     const normalizedTags = Array.isArray(item.tags)
-        ? item.tags.map((/** @type {any} */ t) => String(t).toLowerCase())
+        ? item.tags.map((t) => String(t).toLowerCase())
         : (typeof item.tags === 'string' ? item.tags.split(',').map((/** @type {string} */ t) => t.trim().toLowerCase()) : []);
     const isDropItem = item.is_drop === true || normalizedTags.includes('drop');
     const isReturnable = item.is_returnable === true;
@@ -407,12 +407,12 @@ export function openProductModal(item) {
     }
 
     const viewCount = document.getElementById('modalItemViews');
-    const sb = /** @type {any} */ (getSupabaseClient());
+    const sb = getSupabaseClient();
     if (viewCount) {
-        viewCount.textContent = item.views_count || 0;
+        viewCount.textContent = String(item.views_count || 0);
 
         if (sb) {
-            const store = /** @type {any} */ (getStore());
+            const store = getStore();
             const viewedItems = store ? store.getJSON('nisha_added_views', []) : [];
 
             if (!viewedItems.includes(item.id)) {
@@ -420,17 +420,17 @@ export function openProductModal(item) {
                 if (!visitorId || visitorId.startsWith('guest_')) {
                     visitorId = (store ? store.get('nisha_visitor_id') : null) || ('user_' + (hasAction('generateShortId') ? invokeAction('generateShortId', 9) : (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID().replaceAll('-', '').slice(0, 9) : Date.now().toString(36))));
                 }
-                const currentUser = /** @type {any} */ (getUser());
+                const currentUser = getUser();
                 const viewerId = currentUser ? currentUser.id : visitorId;
 
                 sb.rpc('increment_item_views', {
                     p_item_uuid: item.id,
                     p_viewer_id: viewerId
-                }).then((/** @type {any} */ { data, error }) => {
+                }).then((/** @type {{ data?: any, error?: any }} */ { data, error }) => {
                     if (!error && data !== null) {
-                        const stillOpened = /** @type {any} */ (getActiveOpenedItem());
+                        const stillOpened = getActiveOpenedItem();
                         if (stillOpened && String(stillOpened.id) === String(item.id)) {
-                            viewCount.textContent = data;
+                            /** @type {{ textContent: string | number }} */ (/** @type {unknown} */ (viewCount)).textContent = data;
                         }
                         item.views_count = data;
                         if (typeof window !== 'undefined' && Array.isArray(window.allItems)) {
@@ -552,7 +552,7 @@ export function openProductModal(item) {
         Promise.resolve().then(() => addToHistory(item));
     }
 
-    const modalWin = /** @type {any} */ (document.querySelector('#productModal .modal-window'));
+    const modalWin = /** @type {(HTMLElement & { _similarPreloadBound?: boolean }) | null} */ (document.querySelector('#productModal .modal-window'));
     if (modalWin) {
         modalWin.style.pointerEvents = '';
         if (typeof modalWin.setAttribute === 'function') modalWin.setAttribute('data-lenis-prevent', 'true');
@@ -599,7 +599,7 @@ export function openProductModal(item) {
     }
 
     const runDeferredModalWork = () => {
-        const activeNow = /** @type {any} */ (getActiveOpenedItem());
+        const activeNow = getActiveOpenedItem();
         // Если карточку уже быстро закрыли (activeNow === null) или переключили на другую — мгновенно отменяем тяжёлую работу!
         if (!activeNow || String(activeNow.id) !== String(item.id)) return;
         if (sb) loadItemQuestions(item.id);

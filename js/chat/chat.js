@@ -25,7 +25,7 @@ let _supportRepliesInitialized = false;
 let _supportInitRetries = 0;
 const MAX_SUPPORT_INIT_RETRIES = 6;
 
-/** @param {any} key */
+/** @param {string | number} key */
 function hasSeenBargainPopup(key) {
     if (!key) return false;
     try {
@@ -38,7 +38,7 @@ function hasSeenBargainPopup(key) {
     }
 }
 
-/** @param {any} key */
+/** @param {string | number} key */
 function markBargainPopupAsSeen(key) {
     if (!key) return;
     try {
@@ -52,7 +52,7 @@ function markBargainPopupAsSeen(key) {
     } catch {}
 }
 
-/** @param {any} id */
+/** @param {string | number} id */
 function isSupportReplySeen(id) {
     if (!id) return false;
     if (_shownSupportReplyIds.has(String(id))) return true;
@@ -66,7 +66,7 @@ function isSupportReplySeen(id) {
     return false;
 }
 
-/** @param {any} id */
+/** @param {string | number} id */
 function markSupportReplyAsSeen(id) {
     if (!id) return;
     _shownSupportReplyIds.add(String(id));
@@ -83,7 +83,7 @@ function markSupportReplyAsSeen(id) {
 
 
 // --- МОДАЛЬНОЕ ОКНО ПРИНЯТОГО ТОРГА С ПРЯМЫМ ДОБАВЛЕНИЕМ В КОРЗИНУ ---
-/** @param {any} bargainData @param {any} [onDismiss] */
+/** @param {import('../core/types.js').NishaBargainPayload} bargainData @param {(() => void) | undefined} [onDismiss] */
 function showBargainAcceptedModal(bargainData, onDismiss) {
     if (!bargainData) return;
 
@@ -113,9 +113,9 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
 
     document.querySelectorAll('.bargain-broadcast-overlay, .terminal-modal-overlay').forEach(el => el.remove());
 
-    const t = (/** @type {string} */ k, /** @type {any} */ def) => tSafe(k, def);
-    const escHtml = (/** @type {any} */ s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-    const safeUrl = (/** @type {any} */ u) => {
+    const t = (/** @type {string} */ k, /** @type {string | Record<string, any>} */ def) => tSafe(k, def);
+    const escHtml = (/** @type {unknown} */ s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+    const safeUrl = (/** @type {unknown} */ u) => {
         const str = String(u || '').trim();
         return /^https?:\/\/|^\/(?!\/)/i.test(str) ? escHtml(str) : '';
     };
@@ -126,7 +126,9 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
     const currencyText = (typeof getCurrency === 'function' ? getCurrency() : tSafe('currency', 'грн')).trim();
 
     // 1. Сохраняем состояние принятого торга для текущего товара
-    setAcceptedBargain(bargainData.itemId, bargainData);
+    if (bargainData.itemId !== undefined && bargainData.itemId !== null) {
+        setAcceptedBargain(bargainData.itemId, bargainData);
+    }
 
     // 2. Обновляем кнопку предложения цены и цену на карточке товара, если открыт именно этот товар
     const activeItem = getRuntimeOpenedItem();
@@ -603,6 +605,7 @@ async function submitSupportTicket() {
 /** @param {...any} args */
 function debugChatLog(...args) {
     if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
+        /* eslint-disable-next-line no-console */
         console.log(...args);
     }
 }
@@ -614,11 +617,11 @@ function checkUnreadSupportReplies() {
     if (!activeSb || (!activeFp && !currentUid)) return;
 
 
-    /** @param {any[]} replies */
+    /** @param {import('../core/types.js').NishaSupportReply[] | null} replies */
     const processReplies = (replies) => {
         if (replies && replies.length > 0) {
             debugChatLog(`[СИСТЕМА ОТВЕТОВ] Найдено ${replies.length} новых сообщений!`);
-            replies.forEach((/** @type {any} */ r) => handleIncomingSupportReply(r, activeSb));
+            replies.forEach((r) => handleIncomingSupportReply(r, activeSb));
         }
     };
 
@@ -643,7 +646,7 @@ function checkUnreadSupportReplies() {
     }
 }
 
-/** @param {any} userId */
+/** @param {string | number} userId */
 function subscribeUserRealtime(userId) {
     const activeSb = getRuntimeSupabase();
     if (!userId || !activeSb) return;

@@ -89,7 +89,13 @@ export default [
         },
     },
     {
-        files: ['vite.config.mjs', 'eslint.config.mjs'],
+        files: ['js/**/*.js', 'src/**/*.js'],
+        rules: {
+            'no-console': ['error', { allow: ['warn', 'error', 'info', 'debug'] }],
+        },
+    },
+    {
+        files: ['vite.config.mjs', 'eslint.config.mjs', 'scripts/**/*.mjs'],
         languageOptions: {
             globals: {
                 ...globals.node,

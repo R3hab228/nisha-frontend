@@ -274,6 +274,7 @@ export function renderModalSlider(item) {
             playPromise.catch(() => {
                 if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
                     if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
+                        /* eslint-disable-next-line no-console */
                         console.log('Ожидание клика (политика браузера)');
                     }
                 }

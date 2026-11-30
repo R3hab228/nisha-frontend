@@ -27,7 +27,40 @@
  * @property {string[]} [thumbnails]
  * @property {string[]} [thumbhashes]
  * @property {string} [seller_contact]
+ * @property {number} [views_count]
+ * @property {boolean} [is_top]
+ * @property {string | null} [top_until]
  * @property {string} [created_at]
+ */
+
+/**
+ * @typedef {Object} NishaBargainPayload
+ * @property {string | number} [bargainId]
+ * @property {string | number} [itemId]
+ * @property {string} [itemName]
+ * @property {string} [itemImage]
+ * @property {number} [originalPrice]
+ * @property {number} [acceptedPrice]
+ * @property {number} [offeredPrice]
+ * @property {string | null} [expiresAt]
+ * @property {boolean} [seen_popup]
+ */
+
+/**
+ * @typedef {Object} NishaSupportReply
+ * @property {string | number} [id]
+ * @property {string} [client_id]
+ * @property {string} [answer_text]
+ * @property {boolean} [is_read]
+ * @property {string} [created_at]
+ */
+
+/**
+ * @typedef {Object} NishaNetworkInformation
+ * @property {boolean} [saveData]
+ * @property {string} [effectiveType]
+ * @property {(type: string, listener: EventListenerOrEventListenerObject, options?: AddEventListenerOptions | boolean) => void} [addEventListener]
+ * @property {boolean} [_hasSaveDataListener]
  */
 
 /**

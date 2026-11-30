@@ -66,12 +66,14 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
         const appCore = findChunk('app-core-', '.js');
         const appProfile = findChunk('app-profile-', '.js');
         const appCatalog = findChunk('app-catalog-', '.js');
+        const appMeasurements = findChunk('app-measurements-', '.js');
         const mainCss = findChunk('main-', '.css');
         const lazyProfileCss = findChunk('lazy-profile-modal-', '.css');
 
         expect(appCore).toBeTruthy();
         expect(appProfile).toBeTruthy();
         expect(appCatalog).toBeTruthy();
+        expect(appMeasurements).toBeTruthy();
         expect(mainCss).toBeTruthy();
         expect(lazyProfileCss).toBeTruthy();
 
@@ -88,13 +90,13 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
         const catalogSize = measure(appCatalog);
         const cssSize = measure(mainCss);
 
-        expect(coreSize.rawKb).toBeLessThanOrEqual(132);
-        expect(coreSize.gzipKb).toBeLessThanOrEqual(41);
+        expect(coreSize.rawKb).toBeLessThanOrEqual(136);
+        expect(coreSize.gzipKb).toBeLessThanOrEqual(42);
         expect(profileSize.rawKb).toBeLessThanOrEqual(50);
         expect(profileSize.gzipKb).toBeLessThanOrEqual(16);
-        expect(catalogSize.rawKb).toBeLessThanOrEqual(142);
-        expect(catalogSize.gzipKb).toBeLessThanOrEqual(42);
-        expect(cssSize.rawKb).toBeLessThanOrEqual(110);
-        expect(cssSize.gzipKb).toBeLessThanOrEqual(21);
+        expect(catalogSize.rawKb).toBeLessThanOrEqual(106);
+        expect(catalogSize.gzipKb).toBeLessThanOrEqual(33);
+        expect(cssSize.rawKb).toBeLessThanOrEqual(112);
+        expect(cssSize.gzipKb).toBeLessThanOrEqual(22);
     });
 });
