@@ -9,6 +9,7 @@
     "test": "vitest run --pool=threads",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "sync:locales": "node scripts/sync-locales.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p jsconfig.json --noEmit",

@@ -82,7 +82,24 @@ export function toWellFormed(str) {
     if (typeof s.toWellFormed === 'function') {
         return s.toWellFormed();
     }
-    return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD');
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF) {
+            const next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+            if (next >= 0xDC00 && next <= 0xDFFF) {
+                out += s[i] + s[i + 1];
+                i++;
+            } else {
+                out += '\uFFFD';
+            }
+        } else if (code >= 0xDC00 && code <= 0xDFFF) {
+            out += '\uFFFD';
+        } else {
+            out += s[i];
+        }
+    }
+    return out;
 }
 exposeGlobal('toWellFormed', toWellFormed);
 
@@ -97,7 +114,20 @@ export function isWellFormed(str) {
     if (typeof s.isWellFormed === 'function') {
         return s.isWellFormed();
     }
-    return !(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s));
+    for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF) {
+            const next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+            if (next >= 0xDC00 && next <= 0xDFFF) {
+                i++;
+            } else {
+                return false;
+            }
+        } else if (code >= 0xDC00 && code <= 0xDFFF) {
+            return false;
+        }
+    }
+    return true;
 }
 exposeGlobal('isWellFormed', isWellFormed);
 

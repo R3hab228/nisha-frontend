@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import { syncLocales } from './scripts/sync-locales.mjs';
 
 function resolveCommitHash() {
   if (process.env.VERCEL_GIT_COMMIT_SHA) {
@@ -108,6 +109,32 @@ function minifyHtmlPlugin() {
   };
 }
 
+// Автоматически синхронизирует канонические locales/{ua,ru,en}.json
+// в public/locales/*.json, locales.json и public/locales.json перед сборкой и в dev-режиме
+function syncLocalesPlugin() {
+  const rootDir = import.meta.dirname;
+  const localesDir = resolve(rootDir, 'locales');
+  return {
+    name: 'nisha-sync-locales',
+    buildStart() {
+      syncLocales(rootDir);
+    },
+    configureServer(server) {
+      syncLocales(rootDir);
+      server.watcher.add(localesDir);
+      server.watcher.on('change', (changedPath) => {
+        if (changedPath.startsWith(localesDir) && changedPath.endsWith('.json')) {
+          try {
+            syncLocales(rootDir);
+          } catch (err) {
+            console.warn('[nisha-sync-locales]', err?.message || err);
+          }
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   publicDir: 'public',
   resolve: {
@@ -121,6 +148,7 @@ export default defineConfig({
     __SENTRY_RELEASE__: JSON.stringify(SENTRY_RELEASE),
   },
   plugins: [
+    syncLocalesPlugin(),
     swBuildIdPlugin(),
     minifyHtmlPlugin(),
     ...(process.env.SENTRY_AUTH_TOKEN
@@ -201,7 +229,8 @@ export default defineConfig({
             id.includes('/js/cart/checkout-') || id.includes('\\js\\cart\\checkout-') ||
             id.includes('/js/cart/novaposhta-delivery') || id.includes('\\js\\cart\\novaposhta-delivery') ||
             id.includes('/js/cart/novaposhta-city-detect') || id.includes('\\js\\cart\\novaposhta-city-detect') ||
-            id.includes('/js/cart/npCacheStorage') || id.includes('\\js\\cart\\npCacheStorage')
+            id.includes('/js/cart/npCacheStorage') || id.includes('\\js\\cart\\npCacheStorage') ||
+            id.includes('/js/auth/auth-otp-flow') || id.includes('\\js\\auth\\auth-otp-flow')
           ) {
             return 'app-checkout';
           }

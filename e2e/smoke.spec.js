@@ -336,4 +336,43 @@ test.describe('NISHA STORE — Production Smoke E2E', () => {
         const htmlLang = await page.evaluate(() => document.documentElement.lang);
         expect(htmlLang).toBe('en');
     });
+
+    test('DROP_ITEM.EXE payout readout formats with commas and restores autosaved draft after reload', async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem('nisha_rules_accepted', 'true');
+            localStorage.setItem('nisha_tour_completed', 'true');
+            localStorage.setItem('nisha_lang', 'ua');
+        });
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+        await page.waitForFunction(() => typeof window.openProposeModal === 'function', null, { timeout: 15000 });
+        await page.evaluate(() => window.openProposeModal?.());
+
+        const modal = page.locator('#proposeModal');
+        await expect(modal).toBeVisible({ timeout: 8000 });
+
+        await modal.locator('#propName').fill('Archive Carhartt Detroit Jacket');
+        await modal.locator('#propPrice').fill('1580');
+
+        const payoutHint = modal.locator('#propPayoutHint');
+        await expect(payoutHint).toBeVisible({ timeout: 5000 });
+        await expect(payoutHint).toContainText('1,454');
+        await expect(payoutHint).toContainText('126');
+
+        // Wait for debounced draft autosave to persist into localStorage
+        await page.waitForFunction(
+            () => Boolean(localStorage.getItem('nisha_drop_draft_v1')),
+            null,
+            { timeout: 5000 }
+        );
+
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => typeof window.openProposeModal === 'function', null, { timeout: 15000 });
+        await page.evaluate(() => window.openProposeModal?.());
+
+        await expect(modal).toBeVisible({ timeout: 8000 });
+        await expect(modal.locator('#propName')).toHaveValue('Archive Carhartt Detroit Jacket', { timeout: 5000 });
+        await expect(modal.locator('#propPrice')).toHaveValue('1580', { timeout: 5000 });
+        await expect(modal.locator('#propPayoutHint')).toContainText('1,454', { timeout: 5000 });
+    });
 });

@@ -3,7 +3,7 @@
 // NISHA AUTH & SECURITY MODULE (OTP & Turnstile)
 // ==========================================
 
-import { store, storage, apiClient, showToast } from '../../src/modules/index.js';
+import { store, storage } from '../../src/modules/index.js';
 import { invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
 
@@ -28,7 +28,6 @@ const TURNSTILE_SITE_KEY = isLocalhost
 
 const _store = /** @type {any} */ (store);
 const _storage = /** @type {any} */ (storage);
-const _apiClient = /** @type {any} */ (apiClient);
 
 /** @type {any} */
 let turnstileOtpWidgetId = null;
@@ -38,9 +37,27 @@ let turnstilePropWidgetId = null;
 let _turnstileLoadPromise = null;
 /** @type {string | null} */
 let _turnstileOtpToken = null;
-/** @type {(() => Promise<boolean>) | null} */
-let _checkActiveOtp = null;
+/** @type {typeof import('./auth-otp-flow.js') | null} */
+let _otpFlowMod = null;
+/** @type {Promise<typeof import('./auth-otp-flow.js')> | null} */
+let _otpFlowPromise = null;
 window._turnstilePropToken = null;
+
+function loadOtpFlowModule() {
+    if (_otpFlowMod) return Promise.resolve(_otpFlowMod);
+    if (!_otpFlowPromise) {
+        _otpFlowPromise = import('./auth-otp-flow.js')
+            .then((mod) => {
+                _otpFlowMod = mod;
+                return mod;
+            })
+            .catch((err) => {
+                _otpFlowPromise = null;
+                throw err;
+            });
+    }
+    return _otpFlowPromise;
+}
 
 function ensureTurnstileLoaded() {
     const existingTs = getTurnstileApi();
@@ -361,23 +378,11 @@ function getWin95HourglassHtml(height = 14) {
 // --- OTP ПОДТВЕРЖДЕНИЕ НОМЕРА ТЕЛЕФОНА (ЧЕКАУТ) ---
 let otpVerified = false;
 window.otpVerified = otpVerified;
-/** @type {ReturnType<typeof setInterval> | null} */
-let otpInterval = null;
-let _otpPollSessionToken = 0;
-/** @type {Promise<boolean> | null} */
-let _otpCheckInFlight = null;
-
-function stopOtpCountdown() {
-    if (otpInterval) {
-        clearInterval(otpInterval);
-        otpInterval = null;
-    }
-}
 
 export function stopOtpPolling() {
-    _otpPollSessionToken++;
-    _otpCheckInFlight = null;
-    _checkActiveOtp = null;
+    if (_otpFlowMod && typeof _otpFlowMod.stopOtpPolling === 'function') {
+        _otpFlowMod.stopOtpPolling();
+    }
     if (typeof window !== 'undefined' && window.otpPollInterval) {
         clearTimeout(window.otpPollInterval);
         clearInterval(window.otpPollInterval);
@@ -475,247 +480,27 @@ async function checkPhoneAuth() {
 window.checkPhoneAuth = checkPhoneAuth;
 
 async function generateAndSendOTP() {
-    const sb = getRuntimeSupabase();
-    const rawPhone = (/** @type {HTMLInputElement | null} */ (document.getElementById('orderPhone')))?.value || '';
-    const cleanPhone = rawPhone.replace(/[^\d+]/g, ''); 
-    
-    if (!cleanPhone || cleanPhone.length < 10) {
-        showToast(tSafe('orders_modal.err_phone', 'Введите корректный номер телефона!'), 'error');
-        return;
-    }
-
-    const btnOtp = /** @type {HTMLButtonElement | null} */ (document.getElementById('btnGetOtp'));
-    if (!btnOtp || btnOtp.disabled) return;
-
-    // Проверяем: если уже подтвержден в профиле
-    const uPhone = (typeof getUserPhone === 'function' ? getUserPhone() : '').replace(/[^\d+]/g, '');
-    if (uPhone && isPhoneMatchingVerified(cleanPhone, uPhone)) {
-        checkPhoneAuth();
-        return;
-    }
-
-    // Токен Turnstile из памяти
-    const widgetId = turnstileOtpWidgetId;
-    const tsApi = getTurnstileApi();
-    let turnToken = _turnstileOtpToken || (tsApi && widgetId !== null && widgetId !== undefined ? tsApi.getResponse(widgetId) : null);
-    
-    // Блокируем кнопку от двойных нажатий
-    btnOtp.disabled = true;
-    btnOtp.textContent = tSafe('auth.db_connecting', 'Связь с БД...');
-    btnOtp.style.opacity = '0.5';
-
-    // Верификация капчи на бэкенде
-    if (turnToken) {
-        try {
-            const vData = await _apiClient.post('/api/verify-turnstile', { token: turnToken }, { timeout: 8000 });
-            if (!vData || !vData.success) {
-                showToast(tSafe('auth.turnstile_err', 'Ошибка проверки безопасности Turnstile'), 'error');
-                if (tsApi && widgetId !== null && widgetId !== undefined) {
-                    tsApi.reset(widgetId);
-                }
-                _turnstileOtpToken = null;
-                setOtpButtonDefault(btnOtp);
-                return;
-            }
-        } catch(err) {
-            console.warn('[TURNSTILE VERIFY FAILOVER]', err);
+    const mod = await loadOtpFlowModule();
+    return mod.runGenerateAndSendOTP({
+        getActiveUser,
+        getUserPhone,
+        isPhoneMatchingVerified,
+        setOtpButtonDefault,
+        checkPhoneAuth,
+        getWin95HourglassHtml,
+        getTurnstileOtpToken: () => _turnstileOtpToken,
+        getTurnstileOtpWidgetId: () => turnstileOtpWidgetId,
+        clearTurnstileOtpToken: () => {
+            _turnstileOtpToken = null;
         }
-    }
-
-    if (!sb) {
-        setOtpButtonDefault(btnOtp);
-        return;
-    }
-
-    // 1. Проверяем черный список
-    let blacklisted = null;
-    try {
-        const blRes = await sb.from('blacklist').select('phone').eq('phone', cleanPhone).limit(1);
-        blacklisted = blRes?.data || null;
-    } catch (err) {
-        console.error('[OTP] blacklist check error:', err);
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        setOtpButtonDefault(btnOtp);
-        return;
-    }
-    if (blacklisted && blacklisted.length > 0) {
-        const statusEl = document.getElementById('otpStatus');
-        const secBlockedText = tSafe('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН');
-        if (statusEl) statusEl.innerHTML = `<span class="otp-status-blocked">${secBlockedText}</span>`;
-        showToast(tSafe('auth.access_denied', 'Доступ запрещен'), 'error');
-        setOtpButtonDefault(btnOtp);
-        return; 
-    }
-    
-    // 2. Двойная проверка: вдруг номер уже подтвержден
-    let vResult = null;
-    try {
-        const vRes = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
-        vResult = vRes?.data || null;
-    } catch (err) {
-        console.error('[OTP] check_otp_verified error:', err);
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        setOtpButtonDefault(btnOtp);
-        return;
-    }
-    const existCode = vResult ? [{ is_verified: true }] : [];
-    if (existCode && existCode.length > 0 && existCode[0].is_verified) {
-        checkPhoneAuth();
-        return; 
-    }
-
-    // 3. Таймер ожидания (60 сек) на основе временной метки (не замерзает при сворачивании)
-    const otpEndTime = Date.now() + 60 * 1000;
-    const updateOtpBtnText = () => {
-        const remaining = Math.max(0, Math.ceil((otpEndTime - Date.now()) / 1000));
-        if (remaining > 0) {
-            btnOtp.textContent = tSafe('auth.wait_sec', `Ждите ${remaining}с`, { sec: remaining });
-            return false;
-        } else {
-            if (otpInterval) {
-                clearInterval(otpInterval);
-                otpInterval = null;
-            }
-            setOtpButtonDefault(btnOtp);
-            return true;
-        }
-    };
-
-    updateOtpBtnText();
-    if (otpInterval) clearInterval(otpInterval);
-    otpInterval = setInterval(updateOtpBtnText, 1000);
-
-    // 4. Генерация кода в базе
-    let otpError = null;
-    try {
-        const genRes = await sb.rpc('generate_secure_otp', { p_phone: cleanPhone });
-        otpError = genRes?.error || null;
-    } catch (err) {
-        otpError = err;
-    }
-    if (otpError) {
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        if (otpInterval) {
-            clearInterval(otpInterval);
-            otpInterval = null;
-        }
-        setOtpButtonDefault(btnOtp);
-        return;
-    }
-    
-    // 5. Получаем одноразовый токен и открываем Telegram-бота
-    const payloadPhone = cleanPhone.replace('+', '');
-    const activeUser = _store.user;
-    let tgLink = '';
-    try {
-        if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
-            const tokenRes = await window.apiClient.post('/api/auth/telegram-link-token', {
-                type: 'otp',
-                phone: cleanPhone
-            }, { timeout: 8000, retries: 1 });
-            if (tokenRes && tokenRes.botUrl) tgLink = tokenRes.botUrl;
-        }
-    } catch {}
-
-    if (!tgLink) {
-        if (!activeUser || !activeUser.id) {
-            // Гостевой фоллбэк без UUID (не изменяет profiles)
-            tgLink = `https://t.me/nisha_store1_bot?start=otp_${payloadPhone}`;
-        } else {
-            showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-            clearInterval(otpInterval);
-            setOtpButtonDefault(btnOtp);
-            return;
-        }
-    }
-    
-    if (/android|iphone|ipad|ipod/i.test(navigator.userAgent.toLowerCase())) {
-        window.location.href = tgLink;
-    } else {
-        window.open(tgLink, '_blank', 'noopener,noreferrer');
-    }
-    
-    const statusEl = document.getElementById('otpStatus');
-    if (statusEl) {
-        const botPromptText = tSafe('profile.go_to_bot_phone', "Перейдите в бота и нажмите 'СТАРТ' для подтверждения... ");
-        statusEl.innerHTML = botPromptText + ' ' + getWin95HourglassHtml(14);
-    }
-    
-    // 6. Сериализованный опрос базы данных каждые 2 секунды без наложения запросов (таймаут 2.5 минуты)
-    stopOtpPolling();
-
-    const pollSession = ++_otpPollSessionToken;
-    const pollDeadline = Date.now() + 150 * 1000;
-    const POLL_INTERVAL_MS = 2000;
-
-    const doOtpCheck = () => {
-        if (pollSession !== _otpPollSessionToken || !window.otpPollInterval) {
-            return Promise.resolve(false);
-        }
-        if (_otpCheckInFlight) {
-            return _otpCheckInFlight;
-        }
-
-        _otpCheckInFlight = (async () => {
-            try {
-                const { data: isVerified, error: rpcErr } = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
-                if (pollSession !== _otpPollSessionToken) return false;
-                if (!rpcErr && isVerified) {
-                    stopOtpPolling();
-                    stopOtpCountdown();
-                    checkPhoneAuth();
-                    return true;
-                }
-            } catch (pollErr) {
-                console.warn('[OTP POLL] Ошибка проверки статуса:', pollErr);
-            } finally {
-                _otpCheckInFlight = null;
-            }
-            return false;
-        })();
-
-        return _otpCheckInFlight;
-    };
-    _checkActiveOtp = doOtpCheck;
-
-    const scheduleNextPoll = () => {
-        if (pollSession !== _otpPollSessionToken) return;
-        window.otpPollInterval = setTimeout(async () => {
-            if (pollSession !== _otpPollSessionToken || !window.otpPollInterval) return;
-
-            if (Date.now() >= pollDeadline) {
-                stopOtpPolling();
-                stopOtpCountdown();
-                if (btnOtp) {
-                    setOtpButtonDefault(btnOtp);
-                }
-                if (statusEl) {
-                    const expiredMsg = tSafe('checkout.otp_expired', 'Время ожидания подтверждения истекло. Запросите код снова.');
-                    statusEl.innerHTML = `<span class="otp-status-expired">${expiredMsg}</span>`;
-                }
-                return;
-            }
-
-            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-                scheduleNextPoll();
-                return; // Пропускаем опрос при скрытой вкладке для экономии ресурсов
-            }
-
-            const verified = await doOtpCheck();
-            if (!verified && pollSession === _otpPollSessionToken && window.otpPollInterval) {
-                scheduleNextPoll();
-            }
-        }, POLL_INTERVAL_MS);
-    };
-
-    scheduleNextPoll();
+    });
 }
 
 // Мгновенная проверка OTP и восстановление таймера при возврате пользователя во вкладку
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-        if (typeof _checkActiveOtp === 'function') {
-            _checkActiveOtp();
+        if (_otpFlowMod && typeof _otpFlowMod.checkActiveOtpOnResume === 'function') {
+            _otpFlowMod.checkActiveOtpOnResume();
         }
         if (_storage && _storage.get('nisha_pending_otp_phone')) {
             invokeAction('checkPendingPhoneVerification');
