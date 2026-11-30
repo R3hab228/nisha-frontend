@@ -32,13 +32,13 @@ export function calculateSellerPayout(rawPrice) {
 }
 
 /**
- * Форматирует сумму целым числом с тонкими разделителями тысяч (1 840).
+ * Форматирует сумму целым числом через запятую (1,454), как везде на сайте.
  * @param {number} num
  * @returns {string}
  */
 function formatUahInt(num) {
     try {
-        return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(num);
+        return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(num);
     } catch {
         return String(Math.round(num));
     }
