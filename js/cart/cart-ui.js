@@ -240,7 +240,7 @@ export function updateCartUI() {
             dropdown.classList.remove('active');
             clearDropdownInlineStyles(dropdown);
             if (hasAction('hidePopoverSafe')) invokeAction('hidePopoverSafe', dropdown);
-            else if (typeof dropdown.hidePopover === 'function' && dropdown.matches && dropdown.matches(':popover-open')) { try { dropdown.hidePopover(); } catch {} }
+            else if (typeof dropdown.hidePopover === 'function') { try { if (dropdown.matches && dropdown.matches(':popover-open')) dropdown.hidePopover(); } catch {} }
         }
         if (fab) {
             fab.classList.remove('cart-active');

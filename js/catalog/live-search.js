@@ -8,7 +8,8 @@ import {
     toCDN,
     applyFilters,
     showPopoverSafe,
-    hidePopoverSafe
+    hidePopoverSafe,
+    isPopoverOpenSafe
 } from '../../src/modules/index.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeCatalog, tSafe } from '../core/runtime-env.js';
@@ -359,7 +360,7 @@ function closeSearch(options = {}) {
     const dropdown = document.getElementById('liveSearchDropdown');
     const searchInput = document.getElementById('mainSearch');
     const isDropdownOpen = Boolean(dropdown && (
-        (typeof dropdown.matches === 'function' && dropdown.matches(':popover-open')) ||
+        isPopoverOpenSafe(dropdown) ||
         (dropdown.style && dropdown.style.display === 'block')
     ));
     const wasSearchLocked = Boolean(document.body && document.body.classList && document.body.classList.contains('search-lock'));
@@ -470,7 +471,7 @@ if (typeof window !== 'undefined') {
     const handleReposition = () => {
         const dropdown = document.getElementById('liveSearchDropdown');
         if (dropdown && (
-            (typeof dropdown.matches === 'function' && dropdown.matches(':popover-open')) ||
+            isPopoverOpenSafe(dropdown) ||
             (dropdown.style && dropdown.style.display === 'block')
         )) {
             positionLiveSearchDropdown(dropdown);

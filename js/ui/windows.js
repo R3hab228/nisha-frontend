@@ -590,7 +590,6 @@ document.addEventListener('keydown', (e) => {
         const dropdown = document.getElementById('liveSearchDropdown');
         const searchInput = document.getElementById('mainSearch');
         const isLiveSearchOpen = dropdown && (
-            (typeof dropdown.matches === 'function' && dropdown.matches(':popover-open')) ||
             isPopoverOpenSafe(dropdown) ||
             dropdown.style.display === 'block'
         );

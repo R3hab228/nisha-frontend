@@ -178,8 +178,8 @@ export function clearSearchInput() {
         if (liveDropdown) {
             if (hasAction('hidePopoverSafe')) {
                 invokeAction('hidePopoverSafe', liveDropdown);
-            } else if (typeof liveDropdown.hidePopover === 'function' && liveDropdown.matches && liveDropdown.matches(':popover-open')) {
-                try { liveDropdown.hidePopover(); } catch {}
+            } else if (typeof liveDropdown.hidePopover === 'function') {
+                try { if (liveDropdown.matches && liveDropdown.matches(':popover-open')) liveDropdown.hidePopover(); } catch {}
             }
             liveDropdown.style.display = 'none';
         }

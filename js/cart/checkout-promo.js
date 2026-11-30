@@ -157,8 +157,8 @@ export function closePaymentDropdown() {
     if (arrow) arrow.style.transform = 'rotate(0deg)';
     if (hasAction('hidePopoverSafe')) {
         invokeAction('hidePopoverSafe', pd);
-    } else if (pd && typeof pd.hidePopover === 'function' && pd.matches && pd.matches(':popover-open')) {
-        try { pd.hidePopover(); } catch {}
+    } else if (pd && typeof pd.hidePopover === 'function') {
+        try { if (pd.matches && pd.matches(':popover-open')) pd.hidePopover(); } catch {}
     }
     resetPaymentDropdownStyles(pd);
 }
@@ -223,7 +223,10 @@ export function togglePaymentDropdown() {
     const display = document.getElementById('paymentDisplay');
     const arrow = document.getElementById('paymentArrow');
     if (!pd) return;
-    const isOpen = (pd.matches && pd.matches(':popover-open')) || (pd.style.display === 'block' && pd.style.opacity === '1') || (display && display.classList.contains('is-open'));
+    const isPopoverOpen = hasAction('isPopoverOpenSafe')
+        ? Boolean(invokeAction('isPopoverOpenSafe', pd))
+        : (() => { try { return Boolean(pd.matches && pd.matches(':popover-open')); } catch { return false; } })();
+    const isOpen = isPopoverOpen || (pd.style.display === 'block' && pd.style.opacity === '1') || (display && display.classList.contains('is-open'));
     if (isOpen) {
         closePaymentDropdown();
     } else {
@@ -239,7 +242,10 @@ export function togglePaymentDropdown() {
         } else if (typeof pd.showPopover === 'function') {
             try { pd.showPopover(); } catch {}
         }
-        if (display && pd.matches && pd.matches(':popover-open')) {
+        const isNowOpen = hasAction('isPopoverOpenSafe')
+            ? Boolean(invokeAction('isPopoverOpenSafe', pd))
+            : (() => { try { return Boolean(pd.matches && pd.matches(':popover-open')); } catch { return false; } })();
+        if (display && isNowOpen) {
             const rect = display.getBoundingClientRect();
             pd.style.position = 'fixed';
             pd.style.top = `${Math.round(rect.bottom + 4)}px`;
