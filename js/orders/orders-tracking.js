@@ -367,8 +367,9 @@ export function buildOrderTrackingBarHtml(ttn, orderStatus) {
     const routeHtml = state.routeText
         ? `<span class="np-track-route" title="${escAttr(state.routeText)}">${escHtml(state.routeText)}</span>`
         : '';
+    const dateIconSvg = `<svg class="np-track-date-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
     const dateHtml = state.dateText
-        ? `<span class="np-track-date">${escHtml(state.dateText)}</span>`
+        ? `<span class="np-track-date${state.stage === 'delivered' ? ' is-delivered' : ' is-eta'}">${dateIconSvg}<span>${escHtml(state.dateText)}</span></span>`
         : '';
 
     return `
@@ -484,9 +485,42 @@ function applyTrackingStateToDom(trackerEl, ttn, liveDoc) {
             subEl.className = 'np-track-sub';
             trackerEl.appendChild(subEl);
         }
-        subEl.innerHTML = `<span class="np-track-date">${escHtml(state.dateText)}</span>`;
+        const dateIconSvg = `<svg class="np-track-date-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        subEl.innerHTML = `<span class="np-track-date${state.stage === 'delivered' ? ' is-delivered' : ' is-eta'}">${dateIconSvg}<span>${escHtml(state.dateText)}</span></span>`;
     } else if (subEl) {
         subEl.remove();
+    }
+
+    // Если Новая Почта подтвердила получение посылки — мягко подсвечиваем кнопку «Оставить отзыв» прямо в карточке
+    if (state.stage === 'delivered' && typeof trackerEl.closest === 'function') {
+        const orderCard = trackerEl.closest('.order-card');
+        const reviewSlot = /** @type {HTMLElement | null} */ (orderCard ? orderCard.querySelector('[data-order-review-slot][data-review-pending="1"]') : null);
+        if (reviewSlot) {
+            const orderId = reviewSlot.getAttribute('data-order-review-slot') || '';
+            let alreadyReviewed = false;
+            try {
+                const rawReviewed = typeof localStorage !== 'undefined' ? localStorage.getItem('nisha_reviewed_orders') : null;
+                const parsed = rawReviewed ? JSON.parse(rawReviewed) : [];
+                alreadyReviewed = Array.isArray(parsed) && parsed.includes(orderId);
+            } catch {}
+            if (!alreadyReviewed) {
+                const itemName = reviewSlot.getAttribute('data-item-name') || '';
+                const itemImg = reviewSlot.getAttribute('data-item-img') || '';
+                const itemId = reviewSlot.getAttribute('data-item-id') || '';
+                const leaveReviewLabel = tSafe('orders_modal.leave_review', 'Оставить отзыв');
+                const starIcon = `<svg class="order-review-star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+                reviewSlot.innerHTML = `
+                    <button type="button" class="order-review-cta"
+                        data-action="prompt-order-review" data-hover-action="review-link-hover"
+                        data-order-id="${escAttr(orderId)}" data-item-name="${escAttr(itemName)}" data-item-img="${escAttr(itemImg)}" data-item-id="${escAttr(itemId)}">
+                        ${starIcon}
+                        <span>${escHtml(leaveReviewLabel)}</span>
+                    </button>
+                `;
+                reviewSlot.removeAttribute('data-review-pending');
+                reviewSlot.hidden = false;
+            }
+        }
     }
 }
 

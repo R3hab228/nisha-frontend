@@ -21,7 +21,7 @@ import {
     setCurrentOrderTab
 } from './orders-state.js';
 import { ensureOrderImagesLoaded, fetchMyOrders, getOrderItemImage } from './orders-fetch.js';
-import { buildOrderTrackingBarHtml, hydrateVisibleOrderTracking } from './orders-tracking.js';
+import { buildOrderTrackingBarHtml, hydrateVisibleOrderTracking, resolveTrackingDisplayState } from './orders-tracking.js';
 import {
     bindOrdersLongPressSelection,
     deleteSelectedOrders,
@@ -374,8 +374,10 @@ export function renderFilteredOrders() {
         }).join('');
 
         let ttnHtml = '';
+        /** @type {string[]} */
+        let rawTtns = [];
         if (getOrderTabBucket(order) !== 'cancelled') {
-            const rawTtns = String(order.tracking_number || '')
+            rawTtns = String(order.tracking_number || '')
                 .split(/[,;\n\r/]+/)
                 .map(t => t.trim())
                 .filter(Boolean);
@@ -423,27 +425,38 @@ export function renderFilteredOrders() {
         }
 
         let reviewBtnHtml = '';
-        if ((order.status || '').toLowerCase() === 'завершен' && order.items && order.items.length > 0) {
+        if (getOrderTabBucket(order) !== 'cancelled' && order.items && order.items.length > 0) {
             const firstItem = order.items.at(0);
             const firstItemImg = getOrderItemImage(firstItem);
             const safeName = String(firstItem.name || '');
-            const msgIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; position: relative; top: 2px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>`;
+            const isDeliveredLive = rawTtns.some((t) => resolveTrackingDisplayState(t, order.status).stage === 'delivered');
+            const isDeliveredOrder = (order.status || '').toLowerCase() === 'завершен' || isDeliveredLive;
+            const starIcon = `<svg class="order-review-star" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
 
-            if (!reviewedOrders.includes(order.id)) {
-                reviewBtnHtml = `
-                        <div style="margin-top: 10px; cursor: pointer; color: var(--accent-green); font-size: 12px; font-family: var(--font-main); text-align: center; transition: 0.2s;" 
-                             data-action="prompt-order-review" data-hover-action="review-link-hover" data-order-id="${escAttr(order.id)}" data-item-name="${escAttr(safeName)}" data-item-img="${escAttr(firstItemImg)}" data-item-id="${escAttr(firstItem.id)}"
-                             role="button"
-                             tabindex="0">
-                            ${msgIcon} ${tSafe('orders_modal.leave_review', 'Оставить отзыв')}
+            if (isDeliveredOrder) {
+                if (!reviewedOrders.includes(order.id)) {
+                    reviewBtnHtml = `
+                        <div class="order-review-slot" data-order-review-slot="${escAttr(order.id)}">
+                            <button type="button" class="order-review-cta"
+                                data-action="prompt-order-review" data-hover-action="review-link-hover"
+                                data-order-id="${escAttr(order.id)}" data-item-name="${escAttr(safeName)}" data-item-img="${escAttr(firstItemImg)}" data-item-id="${escAttr(firstItem.id)}">
+                                ${starIcon}
+                                <span>${escHtml(tSafe('orders_modal.leave_review', 'Оставить отзыв'))}</span>
+                            </button>
                         </div>
                     `;
-            } else {
-                reviewBtnHtml = `
-                        <div style="margin-top: 10px; color: #666; font-size: 12px; font-family: var(--font-mono); text-align: center; user-select: none; cursor: default;">
-                            ${tSafe('orders_modal.review_left', '[✔] ОТЗЫВ ОСТАВЛЕН')}
+                } else {
+                    reviewBtnHtml = `
+                        <div class="order-review-slot order-review-done" data-order-review-slot="${escAttr(order.id)}">
+                            ${escHtml(tSafe('orders_modal.review_left', '[✔] ОТЗЫВ ОСТАВЛЕН'))}
                         </div>
                     `;
+                }
+            } else if (!reviewedOrders.includes(order.id)) {
+                reviewBtnHtml = `
+                    <div class="order-review-slot" data-order-review-slot="${escAttr(order.id)}" data-review-pending="1"
+                         data-item-name="${escAttr(safeName)}" data-item-img="${escAttr(firstItemImg)}" data-item-id="${escAttr(firstItem.id)}" hidden></div>
+                `;
             }
         }
 

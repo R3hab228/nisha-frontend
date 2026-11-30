@@ -35,6 +35,13 @@ import {
     validateProposalContactSync,
     verifyProposalContactBeforeSubmit
 } from './drop-contact-validation.js';
+import {
+    clearProposalDraft,
+    restoreProposalDraftIfEmpty,
+    scheduleProposalDraftSave,
+    setProposalDraftBannerVisible,
+    updateProposalPayoutHint
+} from './drop-draft-payout.js';
 
 export {
     syncPropSizeOptionsByCategory,
@@ -193,6 +200,7 @@ export function enqueueProposalUpload(formData) {
 export function resetProposalForm() {
     _lastBlurErrorContactKey = '';
     resetProposalContactValidationState();
+    clearProposalDraft();
     window._propBargainEnabled = false;
     window._propBargainMode = false;
     if (typeof resetPropBargainState === 'function') {
@@ -243,6 +251,7 @@ export function resetProposalForm() {
         contactEl.value = window._lastProposalContact;
     }
     _lastBlurErrorContactKey = '';
+    updateProposalPayoutHint();
     const descLabel = document.getElementById('descLabel');
     if (descLabel) {
         descLabel.textContent = tSafe('propose.desc_label', { defaultValue: 'ОПИСАНИЕ И ДЕФЕКТЫ (ДО 250 СИМВОЛОВ):' });
@@ -283,6 +292,11 @@ export function openProposeModal() {
         contactEl.value = window._lastProposalContact;
     }
     _lastBlurErrorContactKey = '';
+    restoreProposalDraftIfEmpty({
+        syncCategoryFn: syncPropSizeOptionsByCategory,
+        refreshSelectFn: refreshCustomPropSelect
+    });
+    updateProposalPayoutHint();
     if (!isContactHidden && contactEl && contactEl.value.trim()) {
         scheduleBackgroundTelegramCheck(contactEl.value, { delayMs: 250 });
     }
@@ -685,9 +699,39 @@ export function initProposalListeners() {
             setTimeout(() => {
                 refreshCustomPropSelect(/** @type {HTMLSelectElement | null} */ (document.getElementById('propCategory')));
                 refreshCustomPropSelect(/** @type {HTMLSelectElement | null} */ (document.getElementById('propSize')));
+                updateProposalPayoutHint();
             }, 0);
         });
     }
+
+    const priceInput = /** @type {(HTMLInputElement & { _propPayoutBound?: boolean }) | null} */ (document.getElementById('propPrice'));
+    if (priceInput && !priceInput._propPayoutBound) {
+        priceInput._propPayoutBound = true;
+        priceInput.addEventListener('input', () => {
+            updateProposalPayoutHint();
+        }, { passive: true });
+    }
+
+    const clearDraftBtn = /** @type {(HTMLButtonElement & { _propClearDraftBound?: boolean }) | null} */ (document.getElementById('btnClearPropDraft'));
+    if (clearDraftBtn && !clearDraftBtn._propClearDraftBound) {
+        clearDraftBtn._propClearDraftBound = true;
+        clearDraftBtn.addEventListener('click', () => {
+            clearProposalDraft();
+            resetProposalForm();
+        });
+    }
+
+    const draftFieldIds = ['propName', 'propBrand', 'propCategory', 'propSize', 'propDesc', 'propCond', 'propPrice', 'propMinBargainPrice', 'propContact'];
+    draftFieldIds.forEach((fieldId) => {
+        const el = /** @type {(HTMLElement & { _propDraftBound?: boolean }) | null} */ (document.getElementById(fieldId));
+        if (!el || el._propDraftBound) return;
+        el._propDraftBound = true;
+        const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evtName, () => {
+            setProposalDraftBannerVisible(false);
+            scheduleProposalDraftSave(350);
+        }, { passive: true });
+    });
 
     const contactInput = /** @type {(HTMLInputElement & { _propContactBound?: boolean }) | null} */ (document.getElementById('propContact'));
     if (contactInput && !contactInput._propContactBound) {

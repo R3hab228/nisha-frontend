@@ -864,6 +864,10 @@
 <button class=close-btn data-action=close-modal data-modal-id=proposeModal aria-label="Закрыть окно">X</button>
 </div>
 <div class=form-layout>
+<div id="propDraftBanner" class="prop-draft-banner" hidden>
+<span class="prop-draft-text" data-i18n="propose.draft_restored">↺ Черновик восстановлен</span>
+<button type="button" id="btnClearPropDraft" class="prop-draft-clear-btn" data-i18n="propose.draft_clear">[ Очистить ]</button>
+</div>
 <label data-i18n=propose.media_label>ФОТО / ВИДЕО (ДО 5 ШТУК):</label>
 <input type=file id=propFiles class=form-input accept=image/*,video/* multiple style=display:none>
 <div id=propDropzone class=upload-dropzone data-action=trigger-prop-files>
@@ -922,6 +926,7 @@
 <button type="button" class="prop-bargain-toggle-btn btn-target" id="btnTogglePropBargain" data-action="toggle-prop-bargain" data-i18n="propose.btn_bargain">[ ТОРГ ]</button>
 <button type="button" class="prop-bargain-confirm-btn" id="btnConfirmPropBargain" data-action="confirm-prop-bargain" title="Подтвердить торг" aria-label="Подтвердить торг" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green, #00ff66)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>
 </div>
+<div id="propPayoutHint" class="prop-payout-hint" aria-live="polite" hidden></div>
 <div id=propContactWrapper>
 <label data-i18n=propose.contact_label>СВЯЗЬ (@TELEGRAM ИЛИ ТЕЛЕФОН):</label>
 <input id=propContact class=form-input placeholder="@твои_ник или +380..." data-i18n-ph=propose.contact_place>
