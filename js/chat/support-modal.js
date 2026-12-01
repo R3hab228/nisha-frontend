@@ -93,7 +93,6 @@ export function openSupportModalWindow() {
     const triggerTypewriterFn = /** @type {any} */ (globalThis).triggerModalTypewriter;
     if (typeof openModalFn === 'function') {
         openModalFn('supportModal');
-        if (typeof triggerTypewriterFn === 'function') triggerTypewriterFn('supportModal');
     } else {
         const modal = /** @type {HTMLElement | null} */ (document.getElementById('supportModal'));
         if (modal) {
@@ -102,6 +101,7 @@ export function openSupportModalWindow() {
             modal.setAttribute('aria-hidden', 'false');
             modal.style.display = 'flex';
             document.body.style.overflow = 'hidden';
+            if (typeof triggerTypewriterFn === 'function') triggerTypewriterFn('supportModal');
         }
     }
 }

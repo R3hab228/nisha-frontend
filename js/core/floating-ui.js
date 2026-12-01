@@ -73,8 +73,11 @@ function createCursorVirtualElement(clientX, clientY) {
     };
 }
 
+/** @type {WeakMap<HTMLElement, { w: number, h: number }>} */
+const _cursorSizeCache = new WeakMap();
+
 /**
- * Синхронный fallback-расчёт позиции у курсора (для мгновенного первого кадра и сред без layout вроде JSDOM).
+ * Синхронный fallback-расчёт позиции у курсора (используется мгновенно и на повторных кадрах mousemove без forced reflow).
  * @param {HTMLElement} floatingEl
  * @param {number} clientX
  * @param {number} clientY
@@ -86,8 +89,16 @@ function createCursorVirtualElement(clientX, clientY) {
 function applySyncCursorPosition(floatingEl, clientX, clientY, offsetX, offsetY, flipPadding, shiftPadding) {
     const winW = (typeof window !== 'undefined' && window.innerWidth) || 1280;
     const winH = (typeof window !== 'undefined' && window.innerHeight) || 800;
-    const w = floatingEl.offsetWidth || 190;
-    const h = floatingEl.offsetHeight || 120;
+    let cachedSize = _cursorSizeCache.get(floatingEl);
+    if (!cachedSize) {
+        const w = floatingEl.offsetWidth || 190;
+        const h = floatingEl.offsetHeight || 120;
+        cachedSize = { w, h };
+        if (floatingEl.offsetWidth > 0 && floatingEl.offsetHeight > 0) {
+            _cursorSizeCache.set(floatingEl, cachedSize);
+        }
+    }
+    const { w, h } = cachedSize;
 
     let x = clientX + offsetX;
     let y = clientY + offsetY;
@@ -103,6 +114,7 @@ function applySyncCursorPosition(floatingEl, clientX, clientY, offsetX, offsetY,
 
     floatingEl.style.left = `${Math.round(x)}px`;
     floatingEl.style.top = `${Math.round(y)}px`;
+    return { x: Math.round(x), y: Math.round(y) };
 }
 
 /**
@@ -112,11 +124,12 @@ function applySyncCursorPosition(floatingEl, clientX, clientY, offsetX, offsetY,
 export function cancelCursorPosition(floatingEl) {
     if (!floatingEl) return;
     _cursorTokens.set(floatingEl, (_cursorTokens.get(floatingEl) || 0) + 1);
+    _cursorSizeCache.delete(floatingEl);
 }
 
 /**
- * Позиционирует fixed-тултип (например `#measurementsTooltip`) у курсора с помощью `@floating-ui/dom`.
- * Никогда не меняет ширину/высоту/масштаб тултипа — только `left` и `top`.
+ * Позиционирует fixed-тултип (например `#measurementsTooltip`) у курсора с O(1) кэшем размеров
+ * (без forced reflows на повторных кадрах mousemove).
  * @param {HTMLElement | null} floatingEl
  * @param {number} clientX
  * @param {number} clientY
@@ -132,8 +145,12 @@ export async function positionAtCursor(floatingEl, clientX, clientY, options = {
     const flipPadding = Number.isFinite(options.flipPadding) ? Number(options.flipPadding) : 12;
     const shiftPadding = Number.isFinite(options.shiftPadding) ? Number(options.shiftPadding) : 10;
 
-    // 1. Мгновенное синхронное позиционирование, чтобы тултип не прыгал из (-9999, -9999)
-    applySyncCursorPosition(floatingEl, clientX, clientY, offsetX, offsetY, flipPadding, shiftPadding);
+    // Если размеры уже закэшированы в рамках текущего показа — позиционируем мгновенно без computePosition
+    const hadCachedSize = _cursorSizeCache.has(floatingEl);
+    const syncPos = applySyncCursorPosition(floatingEl, clientX, clientY, offsetX, offsetY, flipPadding, shiftPadding);
+    if (hadCachedSize) {
+        return { x: syncPos.x, y: syncPos.y, placement: 'bottom-start' };
+    }
 
     // 2. Уточнение через @floating-ui/dom (если есть реальный DOM layout)
     if (typeof floatingEl.getBoundingClientRect !== 'function') {
@@ -172,6 +189,7 @@ export async function positionAtCursor(floatingEl, clientX, clientY, options = {
             const rect = floatingEl.getBoundingClientRect();
             // В тестовых средах без layout (width=0 & height=0) оставляем синхронный fallback
             if (rect && (rect.width > 0 || rect.height > 0)) {
+                _cursorSizeCache.set(floatingEl, { w: rect.width, h: rect.height });
                 floatingEl.style.left = `${Math.round(result.x)}px`;
                 floatingEl.style.top = `${Math.round(result.y)}px`;
             }

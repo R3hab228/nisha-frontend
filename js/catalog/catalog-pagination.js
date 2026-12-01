@@ -87,7 +87,10 @@ if (typeof document !== 'undefined') {
  * @param {number} step
  */
 export function changePage(step) {
-    window.currentPage += step;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 900;
+    const pageSize = isMobile ? 12 : 15;
+    const totalPages = Math.max(1, Math.ceil((window.filteredItems?.length || 0) / pageSize));
+    window.currentPage = Math.max(1, Math.min(totalPages, (window.currentPage || 1) + step));
     const grid = document.getElementById('itemsGrid');
 
     if (grid) {
@@ -95,8 +98,9 @@ export function changePage(step) {
     }
 
     if (changePageTimeout !== null) clearTimeout(changePageTimeout);
-    changePageTimeout = setTimeout(() => {
-        renderNextBatch();
+    changePageTimeout = setTimeout(async () => {
+        changePageTimeout = null;
+        await renderNextBatch();
 
         const sortingEl = document.querySelector('.sorting');
         if (sortingEl) {

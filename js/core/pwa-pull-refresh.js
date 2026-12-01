@@ -272,15 +272,100 @@ export function initPwaPullToRefresh() {
     if (ptrCtrl) win.__nishaPtrAbort = ptrCtrl;
     const ptrSig = ptrCtrl ? { signal: ptrCtrl.signal } : {};
 
+    /** @type {number | null} */
+    let pullRafId = null;
+    let activeMoveBound = false;
+
+    const applyPullVisuals = () => {
+        pullRafId = null;
+        if (!container || !isPulling) return;
+        const progress = Math.min(1, currentPullDistance / THRESHOLD);
+        const yPercent = -100 + (progress * 100);
+
+        container.classList.add('is-pulling');
+        container.style.transition = 'none';
+        container.style.transform = `translateY(${yPercent}%)`;
+        container.style.opacity = String(Math.min(1, progress * 1.35));
+
+        const deg = progress * 360;
+        if (arrowIcon) {
+            arrowIcon.style.transition = 'none';
+            arrowIcon.style.transform = `rotate(${deg}deg)`;
+        }
+
+        const isReady = currentPullDistance >= THRESHOLD;
+        if (isReady && !hapticDone) {
+            container.classList.add('is-ready');
+            if (typeof triggerHaptic === 'function') triggerHaptic('light');
+            else if (navigator.vibrate) navigator.vibrate(12);
+            hapticDone = true;
+        } else if (!isReady && hapticDone) {
+            container.classList.remove('is-ready');
+            hapticDone = false;
+        }
+    };
+
+    const onActiveTouchMove = (/** @type {TouchEvent} */ e) => {
+        if (!touchActive || isRefreshing || !container) return;
+
+        const touch = e.touches && e.touches[0];
+        if (!touch) return;
+
+        const diffY = touch.clientY - startY;
+        const diffX = touch.clientX - startX;
+
+        if (!isPulling && Math.abs(diffX) > Math.abs(diffY)) {
+            touchActive = false;
+            detachActiveMove();
+            return;
+        }
+
+        const top = window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
+        if (top > 2 && !isPulling) {
+            touchActive = false;
+            detachActiveMove();
+            return;
+        }
+
+        if (diffY > 6) {
+            isPulling = true;
+            if (e.cancelable) e.preventDefault();
+
+            currentPullDistance = Math.min(MAX_PULL, (diffY - 6) * 0.45);
+            if (typeof requestAnimationFrame === 'function') {
+                if (pullRafId === null) pullRafId = requestAnimationFrame(applyPullVisuals);
+            } else {
+                applyPullVisuals();
+            }
+        }
+    };
+
+    const detachActiveMove = () => {
+        if (activeMoveBound) {
+            activeMoveBound = false;
+            try { window.removeEventListener('touchmove', onActiveTouchMove); } catch {}
+        }
+        if (pullRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(pullRafId);
+            pullRafId = null;
+        }
+    };
+
+    if (ptrCtrl) {
+        ptrCtrl.signal.addEventListener('abort', detachActiveMove, { once: true });
+    }
+
     window.addEventListener('touchstart', (e) => {
         if (!isEligibleForPull()) {
             touchActive = false;
+            detachActiveMove();
             return;
         }
 
         const target = e.target;
         if (isRestrictedOrScrollableTarget(target)) {
             touchActive = false;
+            detachActiveMove();
             return;
         }
 
@@ -298,61 +383,16 @@ export function initPwaPullToRefresh() {
         isPulling = false;
         hapticDone = false;
         currentPullDistance = 0;
+
+        // Подключаем non-passive touchmove ТОЛЬКО когда жест реально стартует у самого верха в PWA standalone
+        if (!activeMoveBound) {
+            activeMoveBound = true;
+            window.addEventListener('touchmove', onActiveTouchMove, { passive: false, ...ptrSig });
+        }
     }, { passive: true, ...ptrSig });
 
-    window.addEventListener('touchmove', (e) => {
-        if (!touchActive || isRefreshing || !container) return;
-
-        const touch = e.touches && e.touches[0];
-        if (!touch) return;
-
-        const diffY = touch.clientY - startY;
-        const diffX = touch.clientX - startX;
-
-        if (!isPulling && Math.abs(diffX) > Math.abs(diffY)) {
-            touchActive = false;
-            return;
-        }
-
-        const top = window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
-        if (top > 2 && !isPulling) {
-            touchActive = false;
-            return;
-        }
-
-        if (diffY > 6) {
-            isPulling = true;
-            if (e.cancelable) e.preventDefault();
-
-            currentPullDistance = Math.min(MAX_PULL, (diffY - 6) * 0.45);
-            const progress = Math.min(1, currentPullDistance / THRESHOLD);
-            const yPercent = -100 + (progress * 100);
-
-            container.classList.add('is-pulling');
-            container.style.transition = 'none';
-            container.style.transform = `translateY(${yPercent}%)`;
-            container.style.opacity = String(Math.min(1, progress * 1.35));
-
-            const deg = progress * 360;
-            if (arrowIcon) {
-                arrowIcon.style.transition = 'none';
-                arrowIcon.style.transform = `rotate(${deg}deg)`;
-            }
-
-            const isReady = currentPullDistance >= THRESHOLD;
-            if (isReady && !hapticDone) {
-                container.classList.add('is-ready');
-                if (typeof triggerHaptic === 'function') triggerHaptic('light');
-                else if (navigator.vibrate) navigator.vibrate(12);
-                hapticDone = true;
-            } else if (!isReady && hapticDone) {
-                container.classList.remove('is-ready');
-                hapticDone = false;
-            }
-        }
-    }, { passive: false, ...ptrSig });
-
     const handleTouchEnd = () => {
+        detachActiveMove();
         if (!touchActive) return;
         touchActive = false;
         if (isPulling) {

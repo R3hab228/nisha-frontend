@@ -145,4 +145,45 @@ describe('Rapid Scroll, Fast Open/Close Modal Stability & Instant Cold-Open (Ord
         expect(mod.consumeProductSeoDirty()).toBe(false);
         vi.useRealTimers();
     });
+
+    it('keeps mobile compositor scroll unblocked, prevents proposeModal swipe deadlock, coalesces Realtime/SW/tooltip work', () => {
+        const pwaPullSrc = readFileSync(resolve(rootDir, 'js/core/pwa-pull-refresh.js'), 'utf8');
+        const mobileVpSrc = readFileSync(resolve(rootDir, 'js/ui/windows-mobile-viewport.js'), 'utf8');
+        const realtimeSrc = readFileSync(resolve(rootDir, 'js/catalog/catalog-realtime.js'), 'utf8');
+        const syncSrc = readFileSync(resolve(rootDir, 'js/catalog/catalog-sync.js'), 'utf8');
+        const storeSrc = readFileSync(resolve(rootDir, 'js/core/store.js'), 'utf8');
+        const liveSearchSrc = readFileSync(resolve(rootDir, 'js/catalog/live-search.js'), 'utf8');
+        const floatingUiSrc = readFileSync(resolve(rootDir, 'js/core/floating-ui.js'), 'utf8');
+        const swSrc = readFileSync(resolve(rootDir, 'public/sw.js'), 'utf8');
+        const apiClientSrc = readFileSync(resolve(rootDir, 'js/core/apiClient.js'), 'utf8');
+
+        // 1. Pull-to-refresh dynamically attaches/detaches non-passive touchmove only during eligible pull
+        expect(pwaPullSrc).toContain('detachActiveMove');
+        expect(pwaPullSrc).toContain("window.removeEventListener('touchmove', onActiveTouchMove)");
+
+        // 2. proposeModal swipe cancel restores modal visual state instead of deadlocking invisible
+        expect(windowsSrc).toContain('function resetSwipeCloseVisual(id)');
+        expect(mobileVpSrc).toContain('hasVisibleModal');
+
+        // 3. Realtime ignores view-only updates without HOT threshold cross & coalesces post-sync writes
+        expect(realtimeSrc).toContain('if (!hasMeaningfulChange)');
+        expect(realtimeSrc).toContain('scheduleRealtimePostSync');
+
+        // 4. Catalog sync parallelizes network fetch with IDB & avoids 1000x DOM querySelector in loop
+        expect(syncSrc).toContain('const networkFetchPromise = sb');
+        expect(syncSrc).toContain('const domCardsById = new Map()');
+
+        // 5. store.js no longer eagerly JSON.parses nisha_cached_db on startup
+        expect(storeSrc).not.toContain("cachedDb: { storageKey: 'nisha_cached_db'");
+
+        // 6. Live search early-exits scroll reposition when closed; tooltip caches dimensions; SW caches sounds & fonts
+        expect(liveSearchSrc).toContain('if (!_isLiveSearchOpen || _repositionRafId) return;');
+        expect(floatingUiSrc).toContain('_cursorSizeCache');
+        expect(swSrc).toContain("url.pathname.startsWith('/sounds/')");
+        expect(swSrc).toContain("url.hostname === 'fonts.gstatic.com'");
+        expect(swSrc).toContain('isSlimStatusPoll');
+
+        // 7. apiClient skips JWT auth lookup on public endpoints
+        expect(apiClientSrc).toContain('PUBLIC_NO_AUTH_PATHS');
+    });
 });

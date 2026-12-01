@@ -113,9 +113,12 @@ function positionLiveSearchDropdown(dropdown) {
     dropdown.style.setProperty('margin', '0', 'important');
 }
 
+let _isLiveSearchOpen = false;
+
 /** @param {HTMLElement | null} dropdown */
 function openSearchDropdown(dropdown) {
     if (!dropdown) return;
+    _isLiveSearchOpen = true;
     showPopoverSafe(dropdown);
     dropdown.style.display = 'block';
     positionLiveSearchDropdown(dropdown);
@@ -368,6 +371,7 @@ function closeSearch(options = {}) {
     clearTimeout(searchDebounce);
     currentLiveSearchSeq++;
     const immediate = Boolean(options && options.immediate);
+    _isLiveSearchOpen = false;
     if (!options || !options.fromBackGesture) {
         removeBackLayerFromUI('search:main');
     }
@@ -494,7 +498,7 @@ if (typeof window !== 'undefined') {
         }
     };
     const handleReposition = () => {
-        if (_repositionRafId) return;
+        if (!_isLiveSearchOpen || _repositionRafId) return;
         if (typeof requestAnimationFrame === 'function') {
             _repositionRafId = requestAnimationFrame(runReposition);
         } else {

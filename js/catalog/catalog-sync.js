@@ -74,6 +74,24 @@ export async function loadAllItems() {
     const grid = typeof document !== 'undefined' ? document.getElementById('itemsGrid') : null;
     const sb = getSupabaseClient();
 
+    // Запускаем сетевой запрос к БД СРАЗУ параллельно с чтением IndexedDB (убираем холодный водопад)
+    /** @type {Promise<{ data: any, error: any }> | null} */
+    const networkFetchPromise = sb
+        ? (async () => {
+            try {
+                const res = await queryItemsWithBargainFallback((cols) =>
+                    sb.from('items')
+                        .select(cols)
+                        .limit(1000)
+                        .order('created_at', { ascending: false })
+                );
+                return { data: res?.data || null, error: res?.error || null };
+            } catch (fetchErr) {
+                return { data: null, error: fetchErr || new Error('Network error') };
+            }
+        })()
+        : null;
+
     // 1. МГНОВЕННАЯ ЗАГРУЗКА (Из IndexedDB с жестким лимитом ожидания 850мс, чтобы не тормозить сеть)
     let cachedItems = null;
     if (hasAction('idbGet')) {
@@ -126,24 +144,11 @@ export async function loadAllItems() {
         }
     }
 
-    if (!sb) return;
+    if (!sb || !networkFetchPromise) return;
     initCatalogRealtimeSubscription();
 
-    // 2. ФОНОВЫЙ ЗАПРОС К БД (с защитой от сетевых обрывов и некорректных прокси-ответов)
-    let data = null;
-    let error = null;
-    try {
-        const res = await queryItemsWithBargainFallback((cols) =>
-            sb.from('items')
-                .select(cols)
-                .limit(1000)
-                .order('created_at', { ascending: false })
-        );
-        data = res?.data || null;
-        error = res?.error || null;
-    } catch (fetchErr) {
-        error = fetchErr || new Error('Network error');
-    }
+    // 2. Ожидаем уже запущенный фоновый запрос к БД
+    const { data, error } = await networkFetchPromise;
 
     if (error || !Array.isArray(data)) {
         if (!Array.isArray(window.allItems) || window.allItems.length === 0) {
@@ -241,13 +246,25 @@ export async function loadAllItems() {
         window.allItems.forEach(i => window._notifiedItemIds.add(i.id));
     }
 
+    // O(N) индекс каталога по строковому id для быстрой валидации истории и корзины
+    /** @type {Map<string, any>} */
+    const catalogById = new Map();
+    if (Array.isArray(window.allItems)) {
+        for (let i = 0; i < window.allItems.length; i += 1) {
+            const it = window.allItems[i];
+            if (it && it.id !== undefined && it.id !== null) {
+                catalogById.set(String(it.id).trim(), it);
+            }
+        }
+    }
+
     // 3. ИСТОРИЯ ПРОСМОТРОВ
     const profile = getRuntimeProfile();
     if (profile && profile.viewed_history && profile.viewed_history.length > 0) {
         /** @type {any[]} */
         const dbHistory = [];
         profile.viewed_history.forEach((/** @type {any} */ uuid) => {
-            const histItem = window.allItems.find(i => i.id === uuid);
+            const histItem = catalogById.get(String(uuid).trim());
             if (histItem) {
                 const img = (histItem.images && histItem.images.length > 0) ? histItem.images[0] : '';
                 dbHistory.push({ id: histItem.id, name: histItem.name, price: histItem.price, img: img });
@@ -262,7 +279,7 @@ export async function loadAllItems() {
     const userCart = (typeof cart !== 'undefined') ? cart : (window.cart || (store ? store.getJSON('nisha_cart', []) : []));
     const validCart = userCart.filter(cItem => {
         const cId = String(cItem?.id || cItem?.item_id || cItem).trim();
-        return window.allItems.some(dbItem => String(dbItem.id).trim() === cId);
+        return catalogById.has(cId);
     });
     if (validCart.length !== userCart.length) {
         if (typeof cart !== 'undefined') cart = validCart;
@@ -403,13 +420,23 @@ export async function syncCriticalStatuses() {
             const onlySale = /** @type {HTMLInputElement | null} */ (document.getElementById('onlySaleCb'))?.checked || false;
             const onlyBargain = /** @type {HTMLInputElement | null} */ (document.getElementById('onlyBargainCb'))?.checked || false;
 
+            // Один проход по реально отрендеренным карточкам вместо до 1000× document.querySelector в цикле
+            /** @type {Map<string, Element>} */
+            const domCardsById = new Map();
+            if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+                document.querySelectorAll('#itemsGrid .item-card[data-id]').forEach((cardEl) => {
+                    const cid = cardEl.getAttribute('data-id');
+                    if (cid) domCardsById.set(cid, cardEl);
+                });
+            }
+
             window.allItems.forEach(item => {
                 const fresh = freshMap.get(item.id);
                 if (!fresh) return;
 
                 const wasTop = item.is_top === true && item.top_until && Date.parse(item.top_until) > nowTs;
                 const nowTop = fresh.is_top === true && fresh.top_until && Date.parse(fresh.top_until) > nowTs;
-                const domCard = document.querySelector(`.item-card[data-id="${item.id}"]`);
+                const domCard = domCardsById.get(String(item.id)) || null;
                 const domHasTopBadge = !!(domCard && domCard.querySelector('.status-top'));
                 const topExpiredInDom = domHasTopBadge && !nowTop;
                 const topChanged = wasTop !== nowTop || item.top_until !== fresh.top_until || !!item.is_top !== !!fresh.is_top || topExpiredInDom;

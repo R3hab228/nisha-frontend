@@ -38,7 +38,6 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
         recentSearches: { storageKey: 'nisha_recent_searches', default: () => [], type: 'json' },
         addedViews: { storageKey: 'nisha_added_views', default: () => [], type: 'json' },
         questions: { storageKey: 'nisha_questions', default: () => ({ date: '', count: 0 }), type: 'json' },
-        cachedDb: { storageKey: 'nisha_cached_db', default: null, type: 'json' },
 
         // Настройки сайта и правила
         lang: { storageKey: 'nisha_lang', default: 'ua', type: 'string' },

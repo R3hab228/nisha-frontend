@@ -76,6 +76,16 @@ export function initCartScrollIsolation() {
     }
 }
 
+let _lastRenderedCartSignature = '';
+
+/** @param {any[]} items */
+function computeCartRenderSignature(items) {
+    const lang = (typeof i18next !== 'undefined' && i18next.language) ? i18next.language : '';
+    const curr = (typeof window !== 'undefined' && typeof window.getActiveCurrencyCode === 'function') ? window.getActiveCurrencyCode() : 'UAH';
+    if (!Array.isArray(items) || items.length === 0) return `empty|${lang}|${curr}`;
+    return `${lang}|${curr}|` + items.map(i => `${i?.id ?? ''}:${i?.price ?? ''}:${i?._isSold ? 1 : 0}`).join(',');
+}
+
 /**
  * Гарантия обновления содержимого корзины при наведении курсора на ПК.
  */
@@ -92,7 +102,11 @@ export function initCartHoverDesktop() {
             if (dropdown) clearDropdownInlineStyles(dropdown);
             const currentCart = getActiveCart();
             if (currentCart && currentCart.length > 0) {
-                renderCartItems();
+                const list = document.getElementById('cartDropdownList');
+                const sig = computeCartRenderSignature(currentCart);
+                if (!list || list.children.length === 0 || sig !== _lastRenderedCartSignature) {
+                    renderCartItems();
+                }
             }
         }
     });
@@ -152,6 +166,7 @@ export function renderCartItems() {
     else list.innerHTML = '';
 
     const currentCart = getActiveCart();
+    _lastRenderedCartSignature = computeCartRenderSignature(currentCart);
     if (currentCart.length === 0) {
         list.innerHTML = `
             <div style="text-align:center; padding: 40px 20px; border: 1px dashed #222; background: #000; margin: 15px 5px;">

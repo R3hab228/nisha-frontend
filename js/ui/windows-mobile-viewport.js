@@ -70,12 +70,17 @@ export function attachMobileSwipeToWindow(overlay) {
         isGalleryTouch = Boolean(e.target && e.target.closest && e.target.closest('.modal-gallery'));
         canDrag = isHeaderTouch || (modalWin.scrollTop <= 0);
         isDragging = false;
-
-        // Снимаем forwards-анимацию открытия, чтобы transform следовал за пальцем 1-в-1 без рывков
-        modalWin.style.animation = 'none';
-        modalWin.style.transition = 'none';
-        overlay.style.transition = 'none';
     }, { passive: true });
+
+    /** @type {number | null} */
+    let dragRafId = null;
+    let dragY = 0;
+
+    const flushDragTransform = () => {
+        dragRafId = null;
+        if (!isDragging) return;
+        modalWin.style.transform = `translate3d(0, ${dragY}px, 0)`;
+    };
 
     modalWin.addEventListener('touchmove', (e) => {
         if (window.innerWidth > 900 || !canDrag) return;
@@ -111,18 +116,27 @@ export function attachMobileSwipeToWindow(overlay) {
         const startThreshold = isHeaderTouch ? 4 : 6;
         if (!isDragging && diffY > startThreshold && diffY > diffX * 1.1) {
             isDragging = true;
+            // Снимаем forwards-анимацию открытия ТОЛЬКО при реальном начале свайпа, а не на каждый тап
+            modalWin.style.animation = 'none';
+            modalWin.style.transition = 'none';
         }
 
         if (isDragging) {
             if (e.cancelable && typeof e.preventDefault === 'function') e.preventDefault();
-            const dragY = Math.max(0, diffY);
-            modalWin.style.transform = `translate3d(0, ${dragY}px, 0)`;
-            const progress = Math.min(1, dragY / Math.max(260, window.innerHeight * 0.55));
-            overlay.style.backgroundColor = `rgba(0, 0, 0, ${(0.85 * (1 - progress * 0.8)).toFixed(3)})`;
+            dragY = Math.max(0, diffY);
+            if (typeof requestAnimationFrame === 'function') {
+                if (dragRafId === null) dragRafId = requestAnimationFrame(flushDragTransform);
+            } else {
+                flushDragTransform();
+            }
         }
     }, { passive: false });
 
     const handleTouchFinish = () => {
+        if (dragRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(dragRafId);
+            dragRafId = null;
+        }
         if (window.innerWidth > 900) return;
         if (!isDragging) {
             canDrag = false;
@@ -316,7 +330,10 @@ export function initMobileKeyboardViewport() {
         const isKeyboardOpen = kbDelta > 90 || (isInputFocused && kbDelta > 40);
 
         const roundedH = Math.round(currentH);
-        if (roundedH !== lastVvHeight) {
+        const hasVisibleModal = Boolean(getVisibleModalScrollHost());
+        // Мутируем --vv-height на :root ТОЛЬКО при открытой клавиатуре или модалке,
+        // чтобы анимация адресной строки при обычном скролле ленты не вызывала full-document style recalc!
+        if (roundedH !== lastVvHeight && (isKeyboardOpen || lastKeyboardOpen === true || hasVisibleModal)) {
             lastVvHeight = roundedH;
             if (root && root.style && typeof root.style.setProperty === 'function') {
                 root.style.setProperty('--vv-height', `${roundedH}px`);

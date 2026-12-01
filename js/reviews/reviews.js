@@ -64,8 +64,11 @@ let _isSubmittingAutoReview = false;
 let _myLastReviewText = null;
 const _notifiedReviewIds = new Set();
 
+let _reviewsLoadSeq = 0;
+
 // Открытие модального окна со списком отзывов
-async function openReviewsModal() { 
+async function openReviewsModal() {
+    const loadSeq = ++_reviewsLoadSeq;
     if (typeof openModal === 'function') {
         openModal('reviewsModal');
     } else {
@@ -74,12 +77,12 @@ async function openReviewsModal() {
             modal.inert = false;
             modal.removeAttribute('inert');
             modal.setAttribute('aria-hidden', 'false');
-            modal.style.display = 'flex'; 
+            modal.style.display = 'flex';
         }
-        document.body.style.overflow = 'hidden'; 
-    }
-    if (typeof triggerModalTypewriter === 'function') {
-        triggerModalTypewriter('reviewsModal');
+        document.body.style.overflow = 'hidden';
+        if (typeof triggerModalTypewriter === 'function') {
+            triggerModalTypewriter('reviewsModal');
+        }
     }
     
     const container = document.getElementById('reviewsContainerList');
@@ -190,6 +193,14 @@ async function openReviewsModal() {
         }
     }
 
+    if (loadSeq !== _reviewsLoadSeq) return;
+    const revModalNow = document.getElementById('reviewsModal');
+    const isRevModalStillOpen = !revModalNow || (
+        !revModalNow.classList?.contains('closing') &&
+        (revModalNow.classList?.contains('is-open') || revModalNow.style?.display === 'flex' || revModalNow.style?.display === 'block')
+    );
+    if (!isRevModalStillOpen) return;
+
     if (error || !data) {
         if (!sb && (!window.apiClient || typeof window.apiClient.get !== 'function')) {
             container.classList.remove('is-loading');
@@ -219,9 +230,11 @@ function scrollReviews(direction) {
     slider.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
 }
 
-// Автоматическое выравнивание высоты всех отзывов пиксель-в-пиксель
+// Автоматическое выравнивание высоты всех отзывов пиксель-в-пиксель (пропускаем, если модалка скрыта)
 function equalizeReviewCardHeights() {
     requestAnimationFrame(() => {
+        const revModal = document.getElementById('reviewsModal');
+        if (revModal && (revModal.classList?.contains('closing') || revModal.style?.display === 'none')) return;
         const slider = document.getElementById('reviewsContainerList');
         if (!slider) return;
         const cards = /** @type {NodeListOf<HTMLElement>} */ (slider.querySelectorAll('.review-card-ui'));
@@ -238,6 +251,8 @@ function equalizeReviewCardHeights() {
             const h = c.offsetHeight;
             if (h > maxHeight) maxHeight = h;
         });
+
+        if (maxHeight === 0) return;
 
         // Базовый аккуратный минимум для коротких текстов
         if (maxHeight < 140) maxHeight = 140;

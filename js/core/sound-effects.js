@@ -118,6 +118,7 @@ export const SOUND_PROFILES = Object.freeze({
 /** @type {AudioContext | null} */
 let _audioCtx = null;
 const _bufferCache = new Map();
+const _bufferRmsCache = new WeakMap();
 const _bufferPromises = new Map();
 const _lastPlayedBySound = new Map();
 let _unlockListenersBound = false;
@@ -303,14 +304,33 @@ function warmUpCoreSounds(ctx) {
     if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
     _warmupStarted = true;
 
-    const order = ['start', 'ding', 'notify', 'recycle', 'chord', 'chimes', 'tada', 'menu', 'minimize', 'balloon', 'logoff'];
-    order.forEach((key, idx) => {
-        setTimeout(() => {
-            if (ctx.state === 'running') {
-                loadSoundBuffer(ctx, key).catch(() => {});
+    // Прогреваем только 4 самых частых UI-звука в idle-окнах, остальные догружаются лениво по запросу
+    const coreOrder = ['start', 'menu', 'notify', 'ding'];
+    let idx = 0;
+    const warmNext = () => {
+        if (idx >= coreOrder.length || ctx.state !== 'running') return;
+        const msSinceScroll = typeof window !== 'undefined'
+            ? (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0))
+            : 9999;
+        if (msSinceScroll < 300) {
+            setTimeout(warmNext, 400);
+            return;
+        }
+        const key = coreOrder[idx++];
+        loadSoundBuffer(ctx, key).catch(() => {});
+        if (idx < coreOrder.length) {
+            if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+                window.requestIdleCallback(warmNext, { timeout: 1200 });
+            } else {
+                setTimeout(warmNext, 250);
             }
-        }, idx * 140);
-    });
+        }
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        window.requestIdleCallback(warmNext, { timeout: 1500 });
+    } else {
+        setTimeout(warmNext, 300);
+    }
 }
 
 /**
@@ -326,7 +346,11 @@ function playBufferWithMastering(ctx, buffer, soundName, kind) {
         source.buffer = buffer;
 
         const gainNode = ctx.createGain();
-        const rms = computeBufferRms(buffer);
+        let rms = _bufferRmsCache.get(buffer);
+        if (rms === undefined) {
+            rms = computeBufferRms(buffer);
+            _bufferRmsCache.set(buffer, rms);
+        }
         const targetGain = computeAdaptiveOutputGain({ sound: soundName, kind, bufferRms: rms });
         gainNode.gain.setValueAtTime(targetGain, ctx.currentTime);
 
@@ -419,6 +443,14 @@ function bindAudioUnlockListeners() {
     if (_unlockListenersBound || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
     _unlockListenersBound = true;
 
+    const opts = { capture: true, passive: true };
+    const detachUnlock = () => {
+        try {
+            document.removeEventListener('pointerdown', unlockHandler, true);
+            document.removeEventListener('keydown', unlockHandler, true);
+        } catch {}
+    };
+
     const unlockHandler = async () => {
         const ctx = getOrCreateAudioContext();
         if (!ctx) return;
@@ -430,6 +462,7 @@ function bindAudioUnlockListeners() {
         }
 
         if (ctx.state === 'running') {
+            detachUnlock();
             warmUpCoreSounds(ctx);
         }
 
@@ -447,7 +480,6 @@ function bindAudioUnlockListeners() {
         }
     };
 
-    const opts = { capture: true, passive: true };
     document.addEventListener('pointerdown', unlockHandler, opts);
     document.addEventListener('keydown', unlockHandler, opts);
 }

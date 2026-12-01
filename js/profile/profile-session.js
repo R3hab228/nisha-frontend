@@ -60,10 +60,9 @@ export function openProfileModal() {
             modal.style.display = 'flex';
         }
         if (document.body?.style) document.body.style.overflow = 'hidden';
+        const typewriterFn = getGlobalFn('triggerModalTypewriter');
+        if (typewriterFn) typewriterFn('profileModal');
     }
-
-    const typewriterFn = getGlobalFn('triggerModalTypewriter');
-    if (typewriterFn) typewriterFn('profileModal');
 
     // Повторная синхронизация контактов и данных доставки в модалке при каждом открытии
     const activeUser = profileState.currentUser;

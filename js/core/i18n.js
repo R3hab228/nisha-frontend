@@ -424,6 +424,14 @@ function startSearchTypewriter() {
             searchTypewriterInterval = setTimeout(typeLoop, 500);
             return;
         }
+        // Не мутируем DOM 18 раз/сек, пока поверх открыта модалка или строка поиска прокручена далеко за экран
+        const isModalCovering = Boolean(document.body && document.body.style && document.body.style.overflow === 'hidden');
+        const isScrolledPastSearch = typeof window !== 'undefined' && (window.scrollY || 0) > 260;
+        if (isModalCovering || isScrolledPastSearch) {
+            stopCursorBlink();
+            searchTypewriterInterval = setTimeout(typeLoop, 800);
+            return;
+        }
 
         const currentWord = words[wordIndex];
 

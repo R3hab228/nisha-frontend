@@ -124,8 +124,8 @@ export async function openCheckoutModal() {
                 checkoutModal.style.display = 'flex';
             }
             document.body.style.overflow = 'hidden';
+            if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter('checkoutModal');
         }
-        if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter('checkoutModal');
         if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.trackCheckoutStart === 'function') {
             window.analytics.trackCheckoutStart(currentCart);
         }
@@ -161,11 +161,30 @@ export async function openCheckoutModal() {
             }
         }
 
+        /** @type {ReturnType<typeof setTimeout> | null} */
+        let draftSaveTimer = null;
+        const debouncedSaveCheckoutDraft = () => {
+            if (draftSaveTimer !== null) clearTimeout(draftSaveTimer);
+            draftSaveTimer = setTimeout(() => {
+                draftSaveTimer = null;
+                saveCheckoutDraft();
+            }, 250);
+        };
+        const flushSaveCheckoutDraft = () => {
+            if (draftSaveTimer !== null) {
+                clearTimeout(draftSaveTimer);
+                draftSaveTimer = null;
+            }
+            saveCheckoutDraft();
+        };
+
         ['orderName', 'orderPhone', 'orderCity', 'orderBranch'].forEach(fieldId => {
             const el = /** @type {(HTMLElement & Record<string, any>) | null} */ (document.getElementById(fieldId));
             if (el && !el._draftBound) {
                 el._draftBound = true;
-                el.addEventListener('input', saveCheckoutDraft);
+                el.addEventListener('input', debouncedSaveCheckoutDraft);
+                el.addEventListener('blur', flushSaveCheckoutDraft);
+                el.addEventListener('change', flushSaveCheckoutDraft);
             }
         });
 
@@ -467,9 +486,12 @@ export function handleDropdownsOutsideClick(e) {
 }
 
 if (typeof document !== 'undefined') {
-    document.addEventListener('pointerdown', handleDropdownsOutsideClick, { passive: true });
-    document.addEventListener('mousedown', handleDropdownsOutsideClick);
-    document.addEventListener('touchstart', handleDropdownsOutsideClick, { passive: true });
+    if (typeof window !== 'undefined' && 'PointerEvent' in window) {
+        document.addEventListener('pointerdown', handleDropdownsOutsideClick, { passive: true });
+    } else {
+        document.addEventListener('mousedown', handleDropdownsOutsideClick);
+        document.addEventListener('touchstart', handleDropdownsOutsideClick, { passive: true });
+    }
 }
 
 registerActions({

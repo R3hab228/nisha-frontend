@@ -81,34 +81,49 @@ export function updateOrderTabCounters() {
     if (tabRed) tabRed.classList.toggle('active', currentTab === 'cancelled');
 }
 
+let _orderTabSwitchSeq = 0;
+/** @type {Array<{ card: HTMLElement, vt: string, prio: string }> | null} */
+let _pendingRestoreCards = null;
+/** @type {string} */
+let _pendingRestoreGridVt = '';
+
 /** @param {string} tabName */
 export function switchOrderTab(tabName) {
     if (getCurrentOrderTab() === tabName) return;
+    const switchSeq = ++_orderTabSwitchSeq;
 
     const bgGrid = document.getElementById('itemsGrid');
-    const prevGridVt = bgGrid ? bgGrid.style.viewTransitionName : '';
-    if (bgGrid) bgGrid.style.setProperty('view-transition-name', 'none', 'important');
+    if (_pendingRestoreCards === null) {
+        _pendingRestoreGridVt = bgGrid ? bgGrid.style.viewTransitionName : '';
+        if (bgGrid) bgGrid.style.setProperty('view-transition-name', 'none', 'important');
 
-    const bgCards = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#itemsGrid .item-card'));
-    /** @type {Array<{ card: HTMLElement, vt: string, prio: string }>} */
-    const cardsToRestore = [];
-    if (bgCards && bgCards.length > 0) {
-        bgCards.forEach(card => {
-            const vt = card.style.getPropertyValue('view-transition-name');
-            const prio = card.style.getPropertyPriority('view-transition-name');
-            if (vt && vt !== 'none') {
-                cardsToRestore.push({ card, vt, prio });
-                card.style.setProperty('view-transition-name', 'none', 'important');
-            }
-        });
+        const bgCards = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#itemsGrid .item-card'));
+        /** @type {Array<{ card: HTMLElement, vt: string, prio: string }>} */
+        const cardsToRestore = [];
+        if (bgCards && bgCards.length > 0) {
+            bgCards.forEach(card => {
+                const vt = card.style.getPropertyValue('view-transition-name');
+                const prio = card.style.getPropertyPriority('view-transition-name');
+                if (vt && vt !== 'none') {
+                    cardsToRestore.push({ card, vt, prio });
+                    card.style.setProperty('view-transition-name', 'none', 'important');
+                }
+            });
+        }
+        _pendingRestoreCards = cardsToRestore;
     }
 
     const restoreBgTransitions = () => {
+        if (switchSeq !== _orderTabSwitchSeq) return;
+        const cards = _pendingRestoreCards || [];
+        const prevGridVt = _pendingRestoreGridVt;
+        _pendingRestoreCards = null;
+        _pendingRestoreGridVt = '';
         if (bgGrid) {
             if (prevGridVt) bgGrid.style.setProperty('view-transition-name', prevGridVt);
             else bgGrid.style.removeProperty('view-transition-name');
         }
-        cardsToRestore.forEach(({ card, vt, prio }) => {
+        cards.forEach(({ card, vt, prio }) => {
             card.style.setProperty('view-transition-name', vt, prio);
         });
     };
@@ -167,7 +182,25 @@ export function bindOrdersTabSwipe() {
     let axis = null; // null | 'x' | 'y'
     let active = false;
 
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let swipeCleanupTimer = null;
+    /** @type {number | null} */
+    let swipeRafId = null;
+    let pendingShift = 0;
+
+    const cancelSwipeCleanup = () => {
+        if (swipeCleanupTimer !== null) {
+            clearTimeout(swipeCleanupTimer);
+            swipeCleanupTimer = null;
+        }
+        if (swipeRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(swipeRafId);
+            swipeRafId = null;
+        }
+    };
+
     const resetVisual = (animate = true) => {
+        cancelSwipeCleanup();
         if (!animate) {
             listArea.style.transition = 'none';
             listArea.style.transform = '';
@@ -176,14 +209,16 @@ export function bindOrdersTabSwipe() {
         listArea.style.transition = 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
         listArea.style.transform = 'translate3d(0, 0, 0)';
         const cleanup = () => {
+            cancelSwipeCleanup();
             listArea.style.transition = '';
             listArea.style.transform = '';
         };
         listArea.addEventListener('transitionend', cleanup, { once: true });
-        setTimeout(cleanup, 220);
+        swipeCleanupTimer = setTimeout(cleanup, 220);
     };
 
     listArea.addEventListener('touchstart', (e) => {
+        cancelSwipeCleanup();
         active = false;
         axis = null;
         lastDx = 0;
@@ -237,8 +272,19 @@ export function bindOrdersTabSwipe() {
 
         const factor = canSwitch ? 0.22 : 0.08;
         const maxShift = canSwitch ? 28 : 10;
-        const shift = Math.max(-maxShift, Math.min(maxShift, dx * factor));
-        listArea.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+        pendingShift = Math.max(-maxShift, Math.min(maxShift, dx * factor));
+        if (typeof requestAnimationFrame === 'function') {
+            if (swipeRafId === null) {
+                swipeRafId = requestAnimationFrame(() => {
+                    swipeRafId = null;
+                    if (active && axis === 'x') {
+                        listArea.style.transform = `translate3d(${pendingShift.toFixed(1)}px, 0, 0)`;
+                    }
+                });
+            }
+        } else {
+            listArea.style.transform = `translate3d(${pendingShift.toFixed(1)}px, 0, 0)`;
+        }
     }, { passive: true });
 
     const finishSwipe = (cancelled = false) => {
@@ -509,7 +555,8 @@ export function renderFilteredOrders() {
     };
 
     if ((typeof window !== 'undefined' && typeof window.JsBarcode !== 'undefined') || typeof JsBarcode !== 'undefined') {
-        drawBarcodes();
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(drawBarcodes);
+        else drawBarcodes();
     } else if (document.querySelector('.barcode-svg')) {
         import('jsbarcode').then(mod => {
             if (typeof window !== 'undefined') window.JsBarcode = mod.default || mod;
@@ -537,9 +584,9 @@ export function openOrdersModal() {
             modal.style.display = 'flex';
         }
         document.body.style.overflow = 'hidden';
-    }
-    if (typeof triggerModalTypewriter === 'function') {
-        triggerModalTypewriter('ordersModal');
+        if (typeof triggerModalTypewriter === 'function') {
+            triggerModalTypewriter('ordersModal');
+        }
     }
 
     const stopLenisFn = resolveAction('stopLenis');

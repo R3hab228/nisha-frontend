@@ -1,6 +1,6 @@
 // @ts-check
 
-import { invokeAction, onAppEvent, registerActions, resolveAction } from '../core/action-registry.js';
+import { hasAction, invokeAction, onAppEvent, registerActions, resolveAction } from '../core/action-registry.js';
 import { escapeHtmlSafe, getLenisInstance, getRuntimeSupabase, getRuntimeUser, getRuntimeCatalog, getRuntimeOpenedItem, getRuntimeFingerprint, getRuntimeSiteLang, tSafe } from '../core/runtime-env.js';
 import { setAcceptedBargain, setBargainDeclined } from '../core/bargain-storage.js';
 import {
@@ -172,9 +172,13 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
 
     // Блокируем скролл ленты товаров, пока открыт броадкаст
     document.body.style.overflow = 'hidden';
-    const activeLenisStop = getLenisInstance();
-    if (activeLenisStop && typeof activeLenisStop.stop === 'function') {
-        activeLenisStop.stop();
+    if (hasAction('stopLenis')) {
+        invokeAction('stopLenis');
+    } else {
+        const activeLenisStop = getLenisInstance();
+        if (activeLenisStop && typeof activeLenisStop.stop === 'function') {
+            activeLenisStop.stop();
+        }
     }
 
     const safeName = escHtml(bargainData.itemName || 'Товар');
@@ -218,15 +222,19 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
 
         // Разблокируем скролл страницы, если другие модальные окна не открыты
         const anyModalOpen = Boolean(
-            document.querySelector('.modal-overlay.is-open, .modal-overlay[style*="display: flex"], .modal-overlay[style*="display: block"]') ||
+            document.querySelector('.modal-overlay.is-open, .modal-overlay[style*="display: flex"]:not(.closing), .modal-overlay[style*="display: block"]:not(.closing)') ||
             document.querySelector('.terminal-modal-overlay:not(.bargain-broadcast-overlay)') ||
-            document.querySelector('.cart-panel.open')
+            document.querySelector('.cart-panel.dropdown-open')
         );
         if (!anyModalOpen) {
             document.body.style.overflow = '';
-            const activeLenisStart = getLenisInstance();
-            if (activeLenisStart && typeof activeLenisStart.start === 'function') {
-                activeLenisStart.start();
+            if (hasAction('startLenis')) {
+                invokeAction('startLenis');
+            } else {
+                const activeLenisStart = getLenisInstance();
+                if (activeLenisStart && typeof activeLenisStart.start === 'function') {
+                    activeLenisStart.start();
+                }
             }
         }
 

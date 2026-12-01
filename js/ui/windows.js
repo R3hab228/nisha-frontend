@@ -245,6 +245,28 @@ function openModal(id) {
 }
 window.openModal = openModal;
 
+/**
+ * Восстанавливает визуальное состояние модалки, если мобильный свайп вниз был отменён
+ * (например, пользователь нажал «Отмена» в диалоге потери данных предложки или идёт отправка).
+ * @param {string} id
+ */
+function resetSwipeCloseVisual(id) {
+    if (typeof document === 'undefined') return;
+    const modal = /** @type {any} */ (document.getElementById(id));
+    if (!modal || !modal._swipeClosing) return;
+    modal._swipeClosing = false;
+    modal.style.transition = 'opacity 0.2s ease';
+    modal.style.opacity = '';
+    modal.style.animation = '';
+    modal.style.backgroundColor = '';
+    const win = /** @type {HTMLElement | null} */ (modal.querySelector ? modal.querySelector('.modal-window') : null);
+    if (win) {
+        win.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        win.style.transform = 'translate3d(0, 0, 0)';
+        win.style.animation = '';
+    }
+}
+
 // 3. Закрытие модального окна по крестику (с защитой данных)
 /**
  * @param {string} id
@@ -260,6 +282,7 @@ function closeModal(id, e, options = {}) {
     }
     if (id === 'proposeModal') {
         if (typeof window !== 'undefined' && window._isSubmittingProposal) {
+            resetSwipeCloseVisual(id);
             const waitMsg = tSafe('propose.wait_uploading', { defaultValue: '⏳ Заявка отправляется на сервер, подождите пару секунд...' });
             if (typeof showToast === 'function') showToast(waitMsg, 'info');
             if (options && options.fromBackGesture) {
@@ -328,6 +351,7 @@ function closeModal(id, e, options = {}) {
                     executeCloseModal(id, evt); 
                 },
                 (/** @type {any} */ dismissOpts) => {
+                    resetSwipeCloseVisual(id);
                     if (!dismissOpts || !dismissOpts.fromBackGesture) {
                         removeBackLayerFromUI(`confirm:${id}`);
                     }

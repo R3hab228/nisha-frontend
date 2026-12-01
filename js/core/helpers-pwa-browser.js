@@ -524,6 +524,9 @@ function runViewTransitionFallback(updateFn) {
     }
 }
 
+/** @type {any} */
+let _activeViewTransition = null;
+
 /**
  * Safely executes a DOM update callback using document.startViewTransition
  * when supported, respecting prefers-reduced-motion and absorbing expected mobile viewport aborts.
@@ -551,7 +554,14 @@ export function safeViewTransition(updateFn) {
         !prefersReducedMotion
     ) {
         try {
+            if (_activeViewTransition && typeof _activeViewTransition.skipTransition === 'function') {
+                try { _activeViewTransition.skipTransition(); } catch {}
+            }
             const transition = document.startViewTransition(updateFn);
+            _activeViewTransition = transition;
+            const clearActive = () => {
+                if (_activeViewTransition === transition) _activeViewTransition = null;
+            };
 
             if (transition && typeof transition.ready?.catch === 'function') {
                 const safeReady = transition.ready.catch((err) => {
@@ -573,14 +583,17 @@ export function safeViewTransition(updateFn) {
                 const safeFinished = transition.finished.catch((err) => {
                     if (isViewTransitionAbortError(err)) return;
                     throw err;
-                });
+                }).finally(clearActive);
                 try {
                     Object.defineProperty(transition, 'finished', { value: safeFinished, configurable: true, writable: true });
                 } catch {}
+            } else {
+                clearActive();
             }
 
             return transition;
         } catch (e) {
+            _activeViewTransition = null;
             console.warn('[ViewTransitions] startViewTransition failed, falling back:', e);
             return runViewTransitionFallback(updateFn);
         }

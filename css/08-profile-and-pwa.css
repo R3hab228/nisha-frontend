@@ -115,6 +115,10 @@ html.pwa-standalone .cart-panel {
     padding-top: calc(8px + env(safe-area-inset-top, 0px));
     transform: translateY(-100%);
     opacity: 0;
+}
+
+.pwa-pull-refresh.is-pulling,
+.pwa-pull-refresh.is-refreshing {
     will-change: transform, opacity;
 }
 
@@ -174,6 +178,10 @@ html.pwa-standalone body {
     background-color: var(--accent-green, #00ff00);
     vertical-align: middle;
     margin-left: 2px;
+}
+
+.pwa-pull-refresh.is-pulling .pwa-pull-cursor,
+.pwa-pull-refresh.is-refreshing .pwa-pull-cursor {
     animation: blink-caret 0.8s step-end infinite;
 }
 

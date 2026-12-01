@@ -207,6 +207,58 @@ export function removeCatalogCardsWithoutJerk(deletedIds) {
     }
 }
 
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _realtimePostSyncTimer = null;
+const _realtimePendingFlags = {
+    counters: false,
+    history: false,
+    fuse: false,
+    storage: false
+};
+
+/**
+ * Коалесцирует тяжёлые фоновые пересчёты (счётчики, история, Fuse-индекс, запись полного каталога в IDB)
+ * при потоке Realtime-событий, чтобы не забивать главный поток и IndexedDB на каждое обновление строки.
+ * @param {{ counters?: boolean, history?: boolean, fuse?: boolean, storage?: boolean, fromBroadcast?: boolean }} flags
+ */
+function scheduleRealtimePostSync(flags) {
+    if (flags.counters) _realtimePendingFlags.counters = true;
+    if (flags.history) _realtimePendingFlags.history = true;
+    if (flags.fuse) _realtimePendingFlags.fuse = true;
+    if (flags.storage && !flags.fromBroadcast) _realtimePendingFlags.storage = true;
+
+    if (_realtimePostSyncTimer !== null) clearTimeout(_realtimePostSyncTimer);
+    _realtimePostSyncTimer = setTimeout(() => {
+        _realtimePostSyncTimer = null;
+        const runCounters = _realtimePendingFlags.counters;
+        const runHistory = _realtimePendingFlags.history;
+        const runFuse = _realtimePendingFlags.fuse;
+        const runStorage = _realtimePendingFlags.storage;
+        _realtimePendingFlags.counters = false;
+        _realtimePendingFlags.history = false;
+        _realtimePendingFlags.fuse = false;
+        _realtimePendingFlags.storage = false;
+
+        const flushWork = () => {
+            if (runCounters) updateSidebarCounters();
+            if (runHistory && typeof renderHistory === 'function') renderHistory();
+            if (runFuse && hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
+            if (runStorage && Array.isArray(window.allItems)) {
+                safelySaveCatalogToStorage(window.allItems);
+            }
+        };
+
+        const msSinceScroll = typeof window !== 'undefined'
+            ? (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0))
+            : 9999;
+        if (msSinceScroll < 300 && typeof setTimeout === 'function') {
+            setTimeout(flushWork, 350);
+        } else {
+            flushWork();
+        }
+    }, 600);
+}
+
 /**
  * Обрабатывает Realtime-события Supabase (INSERT / UPDATE / DELETE) без перезагрузки страницы.
  * @param {any} payload
@@ -241,14 +293,7 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
             closeModal('productModal');
         }
 
-        updateSidebarCounters();
-        if (typeof renderHistory === 'function') renderHistory();
-        if (hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
-        const searchWorker = invokeAction('getSearchWorker');
-        if (searchWorker && typeof searchWorker.setItems === 'function') {
-            searchWorker.setItems(window.allItems);
-        }
-        safelySaveCatalogToStorage(window.allItems);
+        scheduleRealtimePostSync({ counters: true, history: true, fuse: true, storage: true, fromBroadcast });
         if (Array.isArray(window.filteredItems) && window.filteredItems.length === 0) {
             applyFilters(true, true);
         }
@@ -290,9 +335,7 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
         }
 
         insertNewItemCardSmoothly(fresh);
-        updateSidebarCounters();
-        if (hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
-        safelySaveCatalogToStorage(window.allItems);
+        scheduleRealtimePostSync({ counters: true, fuse: true, storage: true, fromBroadcast });
 
         if (!fromBroadcast && _catalogBroadcastChannel) {
             try { _catalogBroadcastChannel.postMessage({ type: 'ITEM_UPSERT', item: fresh }); } catch {}
@@ -311,11 +354,42 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
     const oldPrice = item.price;
     const oldIsSale = item.is_sale;
 
-    const statusChanged = item.status !== fresh.status;
-    const saleChanged = (!!item.is_sale !== !!fresh.is_sale) || (item.old_price !== fresh.old_price);
-    const bargainChanged = isItemBargainEnabled(item) !== isItemBargainEnabled(fresh);
+    const statusChanged = fresh.status !== undefined && item.status !== fresh.status;
+    const priceChanged = fresh.price !== undefined && item.price !== fresh.price;
+    const saleChanged = (fresh.is_sale !== undefined && !!item.is_sale !== !!fresh.is_sale) ||
+        (fresh.old_price !== undefined && item.old_price !== fresh.old_price);
+    const bargainChanged = (fresh.is_bargain !== undefined || fresh.min_bargain_price !== undefined)
+        ? (isItemBargainEnabled(item) !== isItemBargainEnabled({ ...item, ...fresh }))
+        : false;
     const categoryChanged = fresh.category !== undefined && item.category !== fresh.category;
     const sizeChanged = fresh.size !== undefined && item.size !== fresh.size;
+    const wasHot = (item.views_count || 0) >= 25;
+    const nowHot = fresh.views_count !== undefined ? (fresh.views_count || 0) >= 25 : wasHot;
+    const hotChanged = wasHot !== nowHot;
+    const metaChanged = (fresh.name !== undefined && item.name !== fresh.name) ||
+        (fresh.brand !== undefined && item.brand !== fresh.brand) ||
+        (fresh.condition !== undefined && item.condition !== fresh.condition) ||
+        (fresh.description !== undefined && fresh.description !== null && item.description !== fresh.description);
+    const mediaChanged = (Array.isArray(fresh.images) && fresh.images.length > 0 && fresh.images[0] !== item.images?.[0]) ||
+        (Array.isArray(fresh.thumbnails) && fresh.thumbnails.length > 0 && fresh.thumbnails[0] !== item.thumbnails?.[0]);
+
+    const hasMeaningfulChange = topChanged || statusChanged || priceChanged || saleChanged ||
+        bargainChanged || categoryChanged || sizeChanged || hotChanged || metaChanged || mediaChanged;
+
+    // Если изменился ТОЛЬКО views_count без перехода порога HOT (>=25) — обновляем в памяти
+    // без шторма DOM/Fuse/IndexedDB/BroadcastChannel при каждом просмотре чужих посетителей!
+    if (!hasMeaningfulChange) {
+        if (fresh.views_count !== undefined) {
+            item.views_count = fresh.views_count;
+            const activeModal = getRuntimeOpenedItem();
+            if (activeModal && String(activeModal.id) === String(item.id)) {
+                activeModal.views_count = fresh.views_count;
+                const viewsEl = typeof document !== 'undefined' ? document.getElementById('modalItemViews') : null;
+                if (viewsEl) viewsEl.textContent = String(fresh.views_count || 0);
+            }
+        }
+        return;
+    }
 
     // Бережно мержим поля (сохраняя массив фото и описание, если в сжатом payload их нет)
     const preservedImages = (Array.isArray(fresh.images) && fresh.images.length > 0) ? fresh.images : item.images;
@@ -334,10 +408,13 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
         notifyItemStatusTransition(item, oldStatus, oldPrice, oldIsSale);
     }
 
-    updateSidebarCounters();
-    if (typeof renderHistory === 'function') renderHistory();
-    if (hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
-    safelySaveCatalogToStorage(window.allItems);
+    scheduleRealtimePostSync({
+        counters: statusChanged || saleChanged || bargainChanged || categoryChanged || sizeChanged,
+        history: statusChanged || priceChanged || saleChanged || topChanged || hotChanged || metaChanged,
+        fuse: statusChanged || priceChanged || categoryChanged || sizeChanged || metaChanged,
+        storage: true,
+        fromBroadcast
+    });
 
     const hideUnavailable = /** @type {HTMLInputElement | null} */ (document.getElementById('hideUnavailableCb'))?.checked || false;
     const onlySale = /** @type {HTMLInputElement | null} */ (document.getElementById('onlySaleCb'))?.checked || false;

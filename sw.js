@@ -158,7 +158,29 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // --- ХЭШИРОВАННЫЕ АССЕТЫ VITE (/assets/) (Cache-First с защитой от MIME poisoning) ---
+    // --- ХЭШИРОВАННЫЕ АССЕТЫ VITE (/assets/), ЗВУКИ (/sounds/) И ШРИФТЫ (fonts.gstatic.com) (Cache-First) ---
+    const isImmutableStaticMedia = (
+        (isSameOrigin && url.pathname.startsWith('/sounds/')) ||
+        url.hostname === 'fonts.gstatic.com'
+    );
+    if (isImmutableStaticMedia) {
+        event.respondWith(
+            caches.open(CACHE_NAME).then(cache =>
+                cache.match(event.request).then(cached => {
+                    if (cached) return cached;
+                    return fetch(event.request).then(networkResponse => {
+                        if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+                            const clone = networkResponse.clone();
+                            event.waitUntil(cache.put(event.request, clone).catch(() => {}));
+                        }
+                        return networkResponse;
+                    }).catch(() => Response.error());
+                })
+            )
+        );
+        return;
+    }
+
     if (url.pathname.startsWith('/assets/')) {
         const isValidAssetMime = (res) => {
             if (!res || res.status !== 200) return false;
@@ -168,21 +190,23 @@ self.addEventListener('fetch', event => {
             return !ct.includes('text/html');
         };
         event.respondWith(
-            caches.match(event.request).then(cached => {
-                if (cached && isValidAssetMime(cached)) return cached;
-                if (cached) {
-                    caches.open(CACHE_NAME).then(cache => cache.delete(event.request)).catch(() => {});
-                }
-                return fetch(event.request).then(networkResponse => {
-                    if (isValidAssetMime(networkResponse)) {
-                        const responseToCache = networkResponse.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache)).catch(() => {});
-                        return networkResponse;
+            caches.open(CACHE_NAME).then(cache =>
+                cache.match(event.request).then(cached => {
+                    if (cached && isValidAssetMime(cached)) return cached;
+                    if (cached) {
+                        event.waitUntil(cache.delete(event.request).catch(() => {}));
                     }
-                    // Stale chunk 404 / HTML fallback during deploy: fail fast so early-init triggers clean recovery
-                    return Response.error();
-                }).catch(() => Response.error());
-            })
+                    return fetch(event.request).then(networkResponse => {
+                        if (isValidAssetMime(networkResponse)) {
+                            const responseToCache = networkResponse.clone();
+                            event.waitUntil(cache.put(event.request, responseToCache).catch(() => {}));
+                            return networkResponse;
+                        }
+                        // Stale chunk 404 / HTML fallback during deploy: fail fast so early-init triggers clean recovery
+                        return Response.error();
+                    }).catch(() => Response.error());
+                })
+            )
         );
         return;
     }
@@ -191,9 +215,12 @@ self.addEventListener('fetch', event => {
     const isSupabaseRestApi = (url.hostname === 'nmpuefxqtkhvtltdvllz.supabase.co' || url.hostname === 'cdn.nisha-store.shop') &&
         (url.pathname.includes('/rest/v1/items') || url.pathname.includes('/rest/v1/reviews') || url.pathname.includes('/rest/v1/item_questions'));
     if (isSupabaseRestApi) {
+        // Не перезаписываем API_CACHE каждые 25-50с на slim-поллингах syncCriticalStatuses (у них нет images/thumbnails)
+        const selectParam = url.searchParams.get('select') || '';
+        const isSlimStatusPoll = url.pathname.includes('/rest/v1/items') && selectParam.length > 0 && !selectParam.includes('images') && !selectParam.includes('thumbnails');
         event.respondWith(
             fetch(event.request).then(networkResponse => {
-                if (networkResponse && networkResponse.status === 200) {
+                if (networkResponse && networkResponse.status === 200 && !isSlimStatusPoll) {
                     const responseToCache = networkResponse.clone();
                     event.waitUntil(
                         caches.open(API_CACHE).then(cache =>
@@ -206,7 +233,7 @@ self.addEventListener('fetch', event => {
                 return networkResponse;
             }).catch(() => {
                 // Если нет сети, отдаем из кэша (точный запрос с параметрами, без ignoreSearch)
-                return caches.match(event.request).then(cached => cached || new Response('[]', {
+                return caches.open(API_CACHE).then(cache => cache.match(event.request)).then(cached => cached || new Response('[]', {
                     status: 503,
                     headers: { 'Content-Type': 'application/json' }
                 }));
@@ -222,28 +249,28 @@ self.addEventListener('fetch', event => {
     
     if (isImage) {
         event.respondWith(
-            caches.match(event.request).then(cachedResponse => {
-                if (cachedResponse) return cachedResponse;
-                
-                return fetch(event.request).then(networkResponse => {
-                    if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
-                        const responseToCache = networkResponse.clone();
-                        event.waitUntil(
-                            caches.open(IMAGE_CACHE).then(cache =>
+            caches.open(IMAGE_CACHE).then(cache =>
+                cache.match(event.request).then(cachedResponse => {
+                    if (cachedResponse) return cachedResponse;
+                    
+                    return fetch(event.request).then(networkResponse => {
+                        if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+                            const responseToCache = networkResponse.clone();
+                            event.waitUntil(
                                 cache.put(event.request, responseToCache).then(() => {
                                     scheduleTrimCache(IMAGE_CACHE, 150);
-                                })
-                            ).catch(() => {})
-                        );
-                    }
-                    return networkResponse;
-                }).catch(() => {
-                    const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="#111"/><rect x="12" y="12" width="376" height="376" fill="none" stroke="#262626" stroke-width="2" stroke-dasharray="6 4"/><path d="M160 170l40 40 40-40M160 230l40-40 40 40" stroke="#333" stroke-width="2" stroke-linecap="round"/><text x="200" y="270" fill="#666" font-family="Courier New, monospace" font-size="11" letter-spacing="2" text-anchor="middle">[ NISHA ARCHIVE ]</text><text x="200" y="290" fill="#ff0055" font-family="Courier New, monospace" font-size="10" letter-spacing="1.5" text-anchor="middle">OFFLINE // NO IMAGE</text></svg>';
-                    return new Response(fallbackSvg, {
-                        headers: {'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store'}
+                                }).catch(() => {})
+                            );
+                        }
+                        return networkResponse;
+                    }).catch(() => {
+                        const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="#111"/><rect x="12" y="12" width="376" height="376" fill="none" stroke="#262626" stroke-width="2" stroke-dasharray="6 4"/><path d="M160 170l40 40 40-40M160 230l40-40 40 40" stroke="#333" stroke-width="2" stroke-linecap="round"/><text x="200" y="270" fill="#666" font-family="Courier New, monospace" font-size="11" letter-spacing="2" text-anchor="middle">[ NISHA ARCHIVE ]</text><text x="200" y="290" fill="#ff0055" font-family="Courier New, monospace" font-size="10" letter-spacing="1.5" text-anchor="middle">OFFLINE // NO IMAGE</text></svg>';
+                        return new Response(fallbackSvg, {
+                            headers: {'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store'}
+                        });
                     });
-                });
-            })
+                })
+            )
         );
         return; 
     }
@@ -258,7 +285,8 @@ self.addEventListener('fetch', event => {
                     res.status === 200 &&
                     ((res.headers.get('content-type') || '').startsWith('image/') || url.pathname.endsWith('.ico'))
                 );
-                const cachedExact = await caches.match(event.request);
+                const imgCache = await caches.open(IMAGE_CACHE);
+                const cachedExact = await imgCache.match(event.request);
                 if (isValidIconRes(cachedExact)) {
                     return cachedExact;
                 }
@@ -266,11 +294,11 @@ self.addEventListener('fetch', event => {
                     const networkResponse = await fetch(event.request);
                     if (isValidIconRes(networkResponse)) {
                         const clone = networkResponse.clone();
-                        caches.open(IMAGE_CACHE).then(c => c.put(event.request, clone)).catch(() => {});
+                        event.waitUntil(imgCache.put(event.request, clone).catch(() => {}));
                         return networkResponse;
                     }
                 } catch (_) {}
-                const fallbackAnyVersion = await caches.match(event.request, { ignoreSearch: true });
+                const fallbackAnyVersion = await imgCache.match(event.request, { ignoreSearch: true });
                 if (isValidIconRes(fallbackAnyVersion)) {
                     return fallbackAnyVersion;
                 }
@@ -320,7 +348,9 @@ self.addEventListener('fetch', event => {
                     res.type === 'basic' ||
                     (res.type === 'cors' && (
                         url.hostname === 'cdn.jsdelivr.net' ||
-                        url.hostname === 'cdnjs.cloudflare.com'
+                        url.hostname === 'cdnjs.cloudflare.com' ||
+                        url.hostname === 'fonts.googleapis.com' ||
+                        url.hostname === 'fonts.gstatic.com'
                     ))
                 ));
 
