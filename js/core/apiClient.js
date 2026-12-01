@@ -201,12 +201,36 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     }
 
     /**
+     * Вычисляет задержку между ретраями с ограниченным decorrelated jitter (0.75x–1.25x),
+     * чтобы при кратковременном сбое клиенты не перегружали сервер синхронными повторами.
+     * @param {number} baseDelayMs
+     * @param {number} attempt
+     * @param {boolean} [isRateLimit=false]
+     * @returns {number}
+     */
+    function computeRetryDelayWithJitter(baseDelayMs, attempt, isRateLimit = false) {
+        const raw = isRateLimit
+            ? Math.max(2500, baseDelayMs * (attempt + 1))
+            : baseDelayMs * (attempt + 1);
+        const jitterFactor = 0.75 + Math.random() * 0.5;
+        return Math.max(50, Math.round(raw * jitterFactor));
+    }
+
+    /**
      * Низкоуровневый защищенный запрос с поддержкой таймаута и авто-повтора.
      * Возвращает нативный объект Response.
      * @param {string} endpoint
      * @param {Record<string, any>} [options]
      */
     async function fetchRaw(endpoint, options = {}) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false && !options.allowOffline) {
+            /** @type {Error & { isOffline?: boolean, isNetworkError?: boolean }} */
+            const offlineErr = new Error(tSafe('errors.offline', 'Нет подключения к интернету. Проверьте сеть и попробуйте снова.'));
+            offlineErr.isOffline = true;
+            offlineErr.isNetworkError = true;
+            throw offlineErr;
+        }
+
         const url = resolveUrl(endpoint);
         const method = String(options.method || 'GET').toUpperCase();
         const isUpload = isFormDataBody(options.body);
@@ -311,7 +335,7 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 }
 
                 if (!response.ok && RETRYABLE_STATUSES.has(response.status) && attempt < maxRetries) {
-                    const waitMs = response.status === 429 ? Math.max(2500, baseRetryDelay * (attempt + 1)) : baseRetryDelay * (attempt + 1);
+                    const waitMs = computeRetryDelayWithJitter(baseRetryDelay, attempt, response.status === 429);
                     await waitMsDelay(waitMs);
                     continue;
                 }
@@ -338,7 +362,10 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 }
 
                 if (attempt < maxRetries) {
-                    await waitMsDelay(baseRetryDelay * (attempt + 1));
+                    if (typeof navigator !== 'undefined' && navigator.onLine === false && !options.allowOffline) {
+                        throw lastError;
+                    }
+                    await waitMsDelay(computeRetryDelayWithJitter(baseRetryDelay, attempt, false));
                     continue;
                 }
                 throw lastError;
@@ -402,20 +429,30 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
         const executePromise = (async () => {
             const response = await fetchRaw(url, options);
             const data = await parseResponseSafe(response);
+            const requestId = response.headers && typeof response.headers.get === 'function'
+                ? response.headers.get('X-Request-Id')
+                : null;
+            if (requestId && data && typeof data === 'object') {
+                try {
+                    Object.defineProperty(data, '_requestId', { value: requestId, enumerable: false });
+                } catch {}
+            }
 
             if (options.throwOnHttpError && !response.ok) {
                 const errMessage = (data && (data.message || data.error)) || `Сетевая ошибка HTTP ${response.status}`;
-                /** @type {Error & { status?: number, data?: any }} */
+                /** @type {Error & { status?: number, data?: any, requestId?: string | null }} */
                 const httpErr = new Error(errMessage);
                 httpErr.status = response.status;
+                if (requestId) httpErr.requestId = requestId;
                 httpErr.data = data;
                 throw httpErr;
             }
 
             if (data && data._nonJson && !response.ok) {
-                /** @type {Error & { status?: number, data?: any }} */
+                /** @type {Error & { status?: number, data?: any, requestId?: string | null }} */
                 const nonJsonErr = new Error(data.message || `Ошибка сервера HTTP ${response.status}`);
                 nonJsonErr.status = response.status;
+                if (requestId) nonJsonErr.requestId = requestId;
                 nonJsonErr.data = data;
                 throw nonJsonErr;
             }

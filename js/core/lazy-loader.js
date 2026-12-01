@@ -6,6 +6,85 @@
 // ==========================================
 
 import { invokeAction, registerAction, resolveAction } from './action-registry.js';
+import { tSafe } from './runtime-env.js';
+
+const CHUNK_RELOAD_STORAGE_KEY = 'nisha_chunk_reload_at';
+const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
+let _preloadRecoveryBound = false;
+
+/**
+ * Detects dynamic import / stale deploy chunk errors across Chromium, Safari and Firefox.
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+export function isStaleChunkError(err) {
+    const msg = String(err instanceof Error ? err.message : (err || ''));
+    const name = err && typeof err === 'object' && 'name' in err ? String(/** @type {any} */ (err).name || '') : '';
+    return (
+        name === 'ChunkLoadError' ||
+        /Failed to fetch dynamically imported module/i.test(msg) ||
+        /Importing a module script failed/i.test(msg) ||
+        /error loading dynamically imported module/i.test(msg) ||
+        /Loading chunk [\w-]+ failed/i.test(msg) ||
+        /Unable to preload CSS/i.test(msg) ||
+        /Vite preload error/i.test(msg)
+    );
+}
+
+/**
+ * Gracefully recovers from stale-deploy lazy chunk errors without infinite reload loops.
+ * When offline, shows an informative toast instead of reloading into a browser offline page.
+ * @param {unknown} err
+ * @param {{ reloadFn?: (url: string) => void, now?: number }} [opts]
+ * @returns {'offline' | 'reloaded' | 'cooldown' | 'ignored'}
+ */
+export function tryRecoverFromChunkError(err, opts = {}) {
+    if (!isStaleChunkError(err)) return 'ignored';
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const offlineMsg = tSafe('errors.offline', 'Нет подключения к интернету. Проверьте сеть и попробуйте снова.');
+        invokeAction('showToast', offlineMsg, 'error');
+        return 'offline';
+    }
+
+    const now = typeof opts.now === 'number' ? opts.now : Date.now();
+    try {
+        if (typeof sessionStorage !== 'undefined') {
+            const lastAt = Number.parseInt(sessionStorage.getItem(CHUNK_RELOAD_STORAGE_KEY) || '0', 10);
+            if (Number.isFinite(lastAt) && lastAt > 0 && (now - lastAt) < CHUNK_RELOAD_COOLDOWN_MS) {
+                const retryMsg = tSafe('errors.chunk_reload_hint', 'Сайт обновился. Обновите страницу и попробуйте снова.');
+                invokeAction('showToast', retryMsg, 'warning');
+                return 'cooldown';
+            }
+            sessionStorage.setItem(CHUNK_RELOAD_STORAGE_KEY, String(now));
+        }
+    } catch {}
+
+    if (typeof window !== 'undefined' && window.location && window.location.href) {
+        try {
+            const freshUrl = new URL(window.location.href);
+            freshUrl.searchParams.set('_sw_upd', String(now));
+            if (typeof opts.reloadFn === 'function') {
+                opts.reloadFn(freshUrl.toString());
+            } else {
+                window.location.replace(freshUrl.toString());
+            }
+            return 'reloaded';
+        } catch {}
+    }
+    return 'ignored';
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !_preloadRecoveryBound) {
+    _preloadRecoveryBound = true;
+    window.addEventListener('vite:preloadError', (evt) => {
+        if (evt && typeof evt.preventDefault === 'function') {
+            evt.preventDefault();
+        }
+        const payload = /** @type {any} */ (evt)?.payload;
+        tryRecoverFromChunkError(payload || new Error('Vite preload error'));
+    });
+}
 
 /**
  * @param {() => Promise<any>} loaderFn
@@ -16,11 +95,21 @@ function registerLazyModuleBridge(loaderFn, methodEntries) {
     let modulePromise = null;
     const ensureLoaded = () => {
         if (!modulePromise) {
-            modulePromise = loaderFn().catch((/** @type {any} */ err) => {
-                modulePromise = null;
-                console.error('[LazyModule] Load error:', err);
-                throw err;
-            });
+            modulePromise = loaderFn()
+                .catch(async (/** @type {any} */ firstErr) => {
+                    // Single fast silent retry on transient mobile/4G blip before escalating
+                    if (isStaleChunkError(firstErr) && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+                        await new Promise((r) => setTimeout(r, 220));
+                        return loaderFn();
+                    }
+                    throw firstErr;
+                })
+                .catch((/** @type {any} */ err) => {
+                    modulePromise = null;
+                    console.error('[LazyModule] Load error:', err);
+                    tryRecoverFromChunkError(err);
+                    throw err;
+                });
         }
         return modulePromise;
     };
