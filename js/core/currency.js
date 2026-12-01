@@ -315,7 +315,7 @@ export async function fetchLiveExchangeRates(options = {}) {
             const g = /** @type {any} */ (globalThis);
             const api = (typeof window !== 'undefined' && window.apiClient) || g.apiClient;
             if (api && typeof api.get === 'function') {
-                data = await api.get('/api/exchange-rates', { timeout: FX_FETCH_TIMEOUT_MS, retries: 1 });
+                data = await api.get('/api/exchange-rates', { timeout: FX_FETCH_TIMEOUT_MS, retries: 1, dedupe: true });
             } else if (typeof fetch === 'function') {
                 const baseUrl = (typeof window !== 'undefined' && window.ENV && window.ENV.API_BASE_URL)
                     || (typeof window !== 'undefined' && window.BACKEND_URL)

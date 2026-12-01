@@ -369,6 +369,9 @@ function queueBargainNotification(type, data, markAsRead) {
     window.pendingBargainNotifications = window.pendingBargainNotifications || [];
     window.pendingBargainNotifications.push({ type, data, markAsRead });
     window.pendingBargainNotification = window.pendingBargainNotifications[0];
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('nisha:pending-notification'));
+    }
 }
 window.queueBargainNotification = queueBargainNotification;
 

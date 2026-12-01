@@ -21,10 +21,25 @@ import '../js/core/apiClient.js';
 import '../js/core/helpers-core.js';
 import '../js/core/web-locks.js';
 import '../js/core/i18n.js';
-import '../js/core/pwa-network.js';
 import '../js/ui/windows.js';
 import '../js/ui/system-features.js';
 import '../js/auth/auth.js';
+
+// 5.1 Отложенная неблокирующая загрузка PWA-ядра (SW, Telemetry, Push, Pull-to-Refresh)
+// Вынесено из критического чанка app-core, чтобы ускорить FCP/LCP, но стартует сразу после первого кадра
+if (typeof window !== 'undefined') {
+    let _pwaLoaded = false;
+    const loadPwaChunk = () => {
+        if (_pwaLoaded) return;
+        _pwaLoaded = true;
+        import('../js/core/pwa-network.js').catch(() => {});
+    };
+    if (typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => setTimeout(loadPwaChunk, 0));
+    } else {
+        setTimeout(loadPwaChunk, 0);
+    }
+}
 
 // 6. Code Splitting: Ленивая подгрузка вторичных модулей (Товар, Поиск, Аналитика, Чекаут/НП, Предложка, Отзывы, Чат, Заказы)
 import '../js/core/lazy-loader.js';

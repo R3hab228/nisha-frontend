@@ -67,7 +67,6 @@ declare global {
     var JsBarcode: any;
     var Fuse: any;
     var Lenis: any;
-    var VanillaTilt: any;
     var autoAnimate: any;
     var driver: any;
     var supabase: any;

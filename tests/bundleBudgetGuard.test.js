@@ -28,6 +28,7 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
         const lazyProfileCss = fs.readFileSync(path.join(ROOT, 'css', 'lazy-profile-modal.css'), 'utf8');
 
         expect(viteCfg).toContain("return 'app-measurements'");
+        expect(viteCfg).toContain("return 'app-pwa'");
         expect(viteCfg).toContain('auth-otp-flow');
         expect(viteCfg).toContain('syncLocalesPlugin()');
         expect(profileBundle).toContain('lazy-profile-modal.css');

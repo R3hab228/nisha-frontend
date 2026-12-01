@@ -18,6 +18,32 @@ const BARGAIN_RATE_LIMIT_STORAGE_KEY = 'nisha_bargain_offers_history';
 const BARGAIN_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const BARGAIN_RATE_LIMIT_MAX = 2;
 
+/** @param {string} key @returns {string | null} */
+function safeReadStorage(key) {
+    try {
+        const store = getStore();
+        if (store && typeof store.get === 'function') {
+            const val = store.get(key);
+            if (val !== null && val !== undefined) return String(val);
+        }
+        return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    } catch {
+        return null;
+    }
+}
+
+/** @param {string} key @param {string} val */
+function safeWriteStorage(key, val) {
+    try {
+        const store = getStore();
+        if (store && typeof store.set === 'function') {
+            store.set(key, val);
+            return;
+        }
+        if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+    } catch {}
+}
+
 /**
  * Determines the best contact handle for bargain follow-ups (Telegram -> Phone -> Email).
  * @returns {string}
@@ -37,8 +63,8 @@ export function getBestBuyerContact() {
         const currentUser = getUser();
         const tgCandidate = (profile && (profile.tg || profile.telegram || profile.username)) ||
                             (currentUser && currentUser.user_metadata && (currentUser.user_metadata.telegram || currentUser.user_metadata.tg || currentUser.user_metadata.user_name)) ||
-                            localStorage.getItem('nisha_last_tg') ||
-                            localStorage.getItem('user_tg');
+                            safeReadStorage('nisha_last_tg') ||
+                            safeReadStorage('user_tg');
         if (tgCandidate && typeof tgCandidate === 'string' && tgCandidate.trim()) {
             const cleanTg = tgCandidate.trim().replace(/^https?:\/\/t\.me\//, '').replace(/^@/, '');
             if (cleanTg && !cleanTg.includes('@')) return '@' + cleanTg;
@@ -49,12 +75,10 @@ export function getBestBuyerContact() {
     try {
         const profile = (typeof window !== 'undefined' && window.userProfile) || null;
         const currentUser = getUser();
-        const store = getStore();
         const phoneCandidate = (profile && profile.phone) ||
                                (currentUser && (currentUser.phone || (currentUser.user_metadata && currentUser.user_metadata.phone))) ||
-                               (store && store.get && (store.get('nisha_last_phone') || store.get('user_phone'))) ||
-                               localStorage.getItem('nisha_last_phone') ||
-                               localStorage.getItem('user_phone');
+                               safeReadStorage('nisha_last_phone') ||
+                               safeReadStorage('user_phone');
         if (phoneCandidate && typeof phoneCandidate === 'string' && phoneCandidate.trim()) {
             return phoneCandidate.trim();
         }
@@ -64,7 +88,7 @@ export function getBestBuyerContact() {
     try {
         const currentUser = getUser();
         if (currentUser && currentUser.email) return currentUser.email.trim();
-        const lastEmail = localStorage.getItem('nisha_last_email');
+        const lastEmail = safeReadStorage('nisha_last_email');
         if (lastEmail) return lastEmail.trim();
     } catch {}
 
@@ -77,7 +101,7 @@ export function getBestBuyerContact() {
  */
 export function checkClientBargainRateLimit() {
     try {
-        const raw = localStorage.getItem(BARGAIN_RATE_LIMIT_STORAGE_KEY);
+        const raw = safeReadStorage(BARGAIN_RATE_LIMIT_STORAGE_KEY);
         if (!raw) return { allowed: true };
         const history = JSON.parse(raw);
         if (!Array.isArray(history)) return { allowed: true };
@@ -97,18 +121,18 @@ export function checkClientBargainRateLimit() {
 }
 
 /**
- * Records a new bargain submission timestamp in localStorage for client-side rate limiting.
+ * Records a new bargain submission timestamp in safe storage for client-side rate limiting.
  */
 export function recordClientBargainOffer() {
     try {
-        const raw = localStorage.getItem(BARGAIN_RATE_LIMIT_STORAGE_KEY);
+        const raw = safeReadStorage(BARGAIN_RATE_LIMIT_STORAGE_KEY);
         const history = raw ? JSON.parse(raw) : [];
         const now = Date.now();
         const validTimestamps = Array.isArray(history)
             ? history.filter(ts => typeof ts === 'number' && (now - ts) < BARGAIN_RATE_LIMIT_WINDOW_MS)
             : [];
         validTimestamps.push(now);
-        localStorage.setItem(BARGAIN_RATE_LIMIT_STORAGE_KEY, JSON.stringify(validTimestamps));
+        safeWriteStorage(BARGAIN_RATE_LIMIT_STORAGE_KEY, JSON.stringify(validTimestamps));
     } catch {}
 }
 

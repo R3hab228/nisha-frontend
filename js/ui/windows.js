@@ -572,6 +572,9 @@ function executeCloseModal(id, e, options = {}) {
             if (typeof checkPendingBargainNotification === 'function') {
                 checkPendingBargainNotification();
             }
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('nisha:feed-idle'));
+            }
         };
 
         if ('requestIdleCallback' in window) {

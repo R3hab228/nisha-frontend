@@ -145,18 +145,26 @@ function collectDraftPayload() {
     };
 }
 
+/** @returns {any} */
+function getDraftStorage() {
+    return (typeof window !== 'undefined' && (window.storage || window.safeStorage)) || null;
+}
+
 /**
- * Мгновенно сохраняет черновик формы в localStorage (или удаляет, если форма пуста).
+ * Мгновенно сохраняет черновик формы в безопасное хранилище (или удаляет, если форма пуста).
  */
 export function saveProposalDraftNow() {
-    if (typeof localStorage === 'undefined') return;
     const payload = collectDraftPayload();
+    const store = getDraftStorage();
     try {
         if (!payload) {
-            localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
+            if (store && typeof store.remove === 'function') store.remove(DROP_DRAFT_STORAGE_KEY);
+            else if (typeof localStorage !== 'undefined') localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
             return;
         }
-        localStorage.setItem(DROP_DRAFT_STORAGE_KEY, JSON.stringify(payload));
+        const serialized = JSON.stringify(payload);
+        if (store && typeof store.set === 'function') store.set(DROP_DRAFT_STORAGE_KEY, serialized);
+        else if (typeof localStorage !== 'undefined') localStorage.setItem(DROP_DRAFT_STORAGE_KEY, serialized);
     } catch {
         // Ignore quota / private mode storage errors
     }
@@ -184,11 +192,11 @@ export function clearProposalDraft() {
         clearTimeout(_draftSaveTimer);
         _draftSaveTimer = null;
     }
-    if (typeof localStorage !== 'undefined') {
-        try {
-            localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
-        } catch {}
-    }
+    const store = getDraftStorage();
+    try {
+        if (store && typeof store.remove === 'function') store.remove(DROP_DRAFT_STORAGE_KEY);
+        else if (typeof localStorage !== 'undefined') localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
+    } catch {}
     setProposalDraftBannerVisible(false);
 }
 
@@ -197,15 +205,18 @@ export function clearProposalDraft() {
  * @returns {Record<string, any> | null}
  */
 export function readProposalDraft() {
-    if (typeof localStorage === 'undefined') return null;
+    const store = getDraftStorage();
     try {
-        const raw = localStorage.getItem(DROP_DRAFT_STORAGE_KEY);
+        const raw = (store && typeof store.get === 'function')
+            ? store.get(DROP_DRAFT_STORAGE_KEY)
+            : (typeof localStorage !== 'undefined' ? localStorage.getItem(DROP_DRAFT_STORAGE_KEY) : null);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
         const savedAt = Number(parsed.savedAt || 0);
         if (!Number.isFinite(savedAt) || (Date.now() - savedAt) > DROP_DRAFT_TTL_MS) {
-            localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
+            if (store && typeof store.remove === 'function') store.remove(DROP_DRAFT_STORAGE_KEY);
+            else if (typeof localStorage !== 'undefined') localStorage.removeItem(DROP_DRAFT_STORAGE_KEY);
             return null;
         }
         return parsed;

@@ -133,18 +133,25 @@ export async function startOnboardingTour() {
         return;
     }
 
-    let tourPollAttempts = 0;
-    const stopTourPoll = () => {
-        clearInterval(checkAndRun);
-        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-            window.removeEventListener('pagehide', stopTourPoll);
+    const tourWaitCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let retryTimerId = null;
+    let tourAttempts = 0;
+    const stopTourWait = () => {
+        if (retryTimerId !== null) {
+            clearTimeout(retryTimerId);
+            retryTimerId = null;
+        }
+        if (tourWaitCtrl) {
+            try { tourWaitCtrl.abort(); } catch {}
         }
     };
-    const checkAndRun = setInterval(() => {
+
+    const tryRunTour = () => {
         if (typeof document !== 'undefined' && document.hidden) return;
-        tourPollAttempts++;
-        if (tourPollAttempts > 120) {
-            stopTourPoll();
+        tourAttempts++;
+        if (tourAttempts > 30) {
+            stopTourWait();
             return;
         }
         const anyModalOpen = Array.from(document.querySelectorAll('.modal-overlay')).some(el => {
@@ -156,17 +163,21 @@ export async function startOnboardingTour() {
         const toastContainer = document.getElementById('toastContainer');
         const anyToastVisible = toastContainer && toastContainer.children.length > 0;
 
-        if (anyModalOpen || anyToastVisible) return;
+        if (anyModalOpen || anyToastVisible) {
+            if (retryTimerId !== null) clearTimeout(retryTimerId);
+            retryTimerId = setTimeout(tryRunTour, 1200);
+            return;
+        }
 
         const currentScrollY = window.scrollY || document.documentElement.scrollTop || 0;
         if (currentScrollY > 30) {
-            stopTourPoll();
+            stopTourWait();
             store.set('nisha_tour_done', 'true');
             flushPendingBroadcast();
             return;
         }
 
-        stopTourPoll();
+        stopTourWait();
         const isMobile = window.innerWidth <= 900;
         const firstStar = document.querySelector('.item-card .fav-star');
         const firstCartBtn = document.querySelector('.item-card .grid-cart-btn');
@@ -213,10 +224,19 @@ export async function startOnboardingTour() {
         });
         _activeDriverTour = driverObj;
         driverObj.drive();
-    }, 500);
+    };
+
+    const sigOpt = tourWaitCtrl ? { signal: tourWaitCtrl.signal } : {};
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-        window.addEventListener('pagehide', stopTourPoll, { once: true });
+        window.addEventListener('nisha:feed-idle', tryRunTour, sigOpt);
+        window.addEventListener('pagehide', stopTourWait, { once: true, ...sigOpt });
     }
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) tryRunTour();
+        }, sigOpt);
+    }
+    retryTimerId = setTimeout(tryRunTour, 500);
 }
 
 registerActions({

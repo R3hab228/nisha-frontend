@@ -539,6 +539,7 @@ async function postTrackBatch(ttns, refresh = false) {
     const res = await fetch(`${cleanBase}/api/np-track`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') ? AbortSignal.timeout(9000) : undefined,
         body: JSON.stringify(payload)
     });
     if (!res.ok) return null;

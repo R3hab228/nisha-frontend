@@ -721,10 +721,12 @@ export function parseCanonicalMeasurements(rawDescription) {
         return result;
     }
 
-    matchedSpans.sort((a, b) => a[0] - b[0]);
+    const sortedSpans = typeof matchedSpans.toSorted === 'function'
+        ? matchedSpans.toSorted((a, b) => a[0] - b[0])
+        : [...matchedSpans].sort((a, b) => a[0] - b[0]);
     let rebuilt = '';
     let cursor = 0;
-    for (const [s, e] of matchedSpans) {
+    for (const [s, e] of sortedSpans) {
         if (s < cursor) continue;
         rebuilt += source.slice(cursor, s);
         cursor = e;

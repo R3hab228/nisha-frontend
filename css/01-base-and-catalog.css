@@ -1,5 +1,6 @@
 :root {
     color-scheme: dark;
+    interpolate-size: allow-keywords;
     --bg-main: #000000;
     --bg-panel: #111111;
     --bg-card: #0a0a0a;
@@ -54,7 +55,7 @@ html {
     scrollbar-gutter: stable;
 }
 
-h1, h2, h3, .modal-title, .item-title, .catalog-empty-state {
+h1, h2, h3, .modal-title, .item-title, .item-name, .catalog-empty-state {
     text-wrap: balance;
 }
 

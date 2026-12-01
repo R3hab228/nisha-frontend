@@ -59,6 +59,7 @@ function tryShowBroadcast(title, htmlText, btnText, callback, options = {}) {
         pendingBroadcastQueue = null;
     } else {
         pendingBroadcastQueue = { title, htmlText, btnText, callback, options: resolvedOptions };
+        startPendingBroadcastPolling();
     }
 }
 window.tryShowBroadcast = tryShowBroadcast;
@@ -77,11 +78,21 @@ function checkPendingBroadcast() {
                 callback();
             }
         }
+        if (!hasQueuedNotifications()) stopPendingBroadcastPolling();
     }, 200);
 }
 
 /** @type {ReturnType<typeof setInterval> | null} */
 let _pendingBroadcastIntervalId = null;
+
+function hasQueuedNotifications() {
+    const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
+    const hasPendingBargain = Boolean(
+        typeof checkPendingBargainNotification === 'function' &&
+        (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
+    );
+    return hasPendingBroadcast || hasPendingBargain;
+}
 
 function runPendingNotificationsTick() {
     if (document.hidden) return;
@@ -90,7 +101,10 @@ function runPendingNotificationsTick() {
         typeof checkPendingBargainNotification === 'function' &&
         (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
     );
-    if (!hasPendingBroadcast && !hasPendingBargain) return;
+    if (!hasPendingBroadcast && !hasPendingBargain) {
+        stopPendingBroadcastPolling();
+        return;
+    }
 
     const inFeed = isUserInProductFeed();
     if (!inFeed) return;
@@ -100,10 +114,13 @@ function runPendingNotificationsTick() {
     if (hasPendingBargain) {
         checkPendingBargainNotification();
     }
+    if (!hasQueuedNotifications()) {
+        stopPendingBroadcastPolling();
+    }
 }
 
 function startPendingBroadcastPolling() {
-    if (_pendingBroadcastIntervalId || document.hidden) return;
+    if (_pendingBroadcastIntervalId || document.hidden || !hasQueuedNotifications()) return;
     _pendingBroadcastIntervalId = setInterval(runPendingNotificationsTick, 1500);
 }
 
@@ -114,7 +131,14 @@ function stopPendingBroadcastPolling() {
     }
 }
 
-startPendingBroadcastPolling();
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('nisha:feed-idle', runPendingNotificationsTick);
+    window.addEventListener('nisha:pending-notification', () => {
+        startPendingBroadcastPolling();
+        runPendingNotificationsTick();
+    });
+    window.addEventListener('focus', runPendingNotificationsTick);
+}
 
 document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

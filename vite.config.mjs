@@ -198,7 +198,6 @@ export default defineConfig({
             if (id.includes('sortablejs')) return 'feature-sortable';
             if (id.includes('jsbarcode')) return 'feature-jsbarcode';
             if (id.includes('auto-animate')) return 'feature-autoanimate';
-            if (id.includes('vanilla-tilt')) return 'feature-tilt';
             if (id.includes('lenis')) return 'feature-lenis';
             if (id.includes('fuse.js')) return 'feature-fuse';
             if (id.includes('imask')) return 'feature-imask';
@@ -221,6 +220,9 @@ export default defineConfig({
             id.includes('/js/core/rum') || id.includes('\\js\\core\\rum')
           ) {
             return 'app-analytics';
+          }
+          if (id.includes('/js/core/pwa-') || id.includes('\\js\\core\\pwa-')) {
+            return 'app-pwa';
           }
           if (id.includes('/js/core/') || id.includes('\\js\\core\\')) {
             return 'app-core';

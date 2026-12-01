@@ -507,6 +507,62 @@ export function renderHistory() {
     }
     const tiltGen = ++_historyTiltGen;
     if (cardsForTilt.length > 0) {
+        const attachNativeCardTilt = (/** @type {HTMLElement[]} */ cards, opts = { max: 15, speed: 300, scale: 1.05 }) => {
+            if (typeof window === 'undefined' || !window.matchMedia) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+            for (const card of cards) {
+                const el = /** @type {HTMLElement & { _nishaTiltBound?: boolean }} */ (card);
+                if (!el || el._nishaTiltBound) continue;
+                el._nishaTiltBound = true;
+
+                /** @type {DOMRect | null} */
+                let cachedRect = null;
+                /** @type {number | null} */
+                let rafId = null;
+                let lastX = 0;
+                let lastY = 0;
+
+                const flushTilt = () => {
+                    rafId = null;
+                    if (!cachedRect || cachedRect.width <= 0 || cachedRect.height <= 0) return;
+                    const px = Math.min(1, Math.max(0, (lastX - cachedRect.left) / cachedRect.width));
+                    const py = Math.min(1, Math.max(0, (lastY - cachedRect.top) / cachedRect.height));
+                    const rotY = ((px - 0.5) * 2 * opts.max).toFixed(2);
+                    const rotX = ((0.5 - py) * 2 * opts.max).toFixed(2);
+                    el.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(${opts.scale}, ${opts.scale}, 1)`;
+                };
+
+                el.addEventListener('pointerenter', (e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    const msSinceScroll = Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0);
+                    if (msSinceScroll < 250) return;
+                    cachedRect = el.getBoundingClientRect();
+                    el.style.transition = 'transform 80ms ease-out';
+                }, { passive: true });
+
+                el.addEventListener('pointermove', (e) => {
+                    if (e.pointerType !== 'mouse' || !cachedRect) return;
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                    if (rafId === null) {
+                        rafId = requestAnimationFrame(flushTilt);
+                    }
+                }, { passive: true });
+
+                el.addEventListener('pointerleave', () => {
+                    cachedRect = null;
+                    if (rafId !== null) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                    el.style.transition = `transform ${opts.speed}ms cubic-bezier(0.03, 0.98, 0.52, 0.99)`;
+                    el.style.transform = '';
+                }, { passive: true });
+            }
+        };
+
         const initHistoryTiltWhenIdle = () => {
             if (tiltGen !== _historyTiltGen) return;
             const msSinceScroll = typeof window !== 'undefined'
@@ -518,28 +574,7 @@ export function renderHistory() {
             }
             const connectedCards = cardsForTilt.filter(c => c && c.isConnected !== false);
             if (connectedCards.length === 0) return;
-            const TiltLib = (typeof window !== 'undefined' && window.VanillaTilt) || (typeof VanillaTilt !== 'undefined' ? VanillaTilt : null);
-            if (TiltLib && typeof TiltLib.init === 'function') {
-                TiltLib.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
-            } else {
-                import('vanilla-tilt').then((mod) => {
-                    if (tiltGen !== _historyTiltGen) return;
-                    const Tilt = mod.default || mod;
-                    if (Tilt && typeof Tilt.init === 'function') {
-                        window.VanillaTilt = Tilt;
-                        Tilt.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
-                    }
-                }).catch(() => {
-                    if (typeof loadExternalScript === 'function') {
-                        loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js').then(() => {
-                            if (tiltGen !== _historyTiltGen) return;
-                            if (typeof VanillaTilt !== 'undefined') {
-                                VanillaTilt.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
-                            }
-                        }).catch(() => {});
-                    }
-                });
-            }
+            attachNativeCardTilt(connectedCards, { max: 15, speed: 300, scale: 1.05 });
         };
         if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
             window.requestIdleCallback(initHistoryTiltWhenIdle, { timeout: 1200 });
