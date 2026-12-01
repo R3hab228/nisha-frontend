@@ -20,6 +20,7 @@ import {
 } from './drop-bargain.js';
 import {
     handleNewProposalFiles,
+    isHeicFile,
     renderProposalPreviews
 } from './drop-images.js';
 import {
@@ -492,7 +493,7 @@ export async function submitProposal() {
         } else {
             compressedFiles.forEach((file, index) => {
                 const isVid = (file && file.type && file.type.startsWith('video/')) || /\.(mp4|mov|webm|m4v)$/i.test(file?.name || '');
-                const ext = isVid ? 'mp4' : (file?.type === 'image/webp' ? 'webp' : 'jpg');
+                const ext = isVid ? 'mp4' : (file?.type === 'image/webp' ? 'webp' : (isHeicFile(file) ? 'heic' : 'jpg'));
                 formData.append('images', file, `prop_${index}.${ext}`);
             });
         }

@@ -100,6 +100,7 @@ function pumpBackgroundCompression() {
                     // Если это был iPhone HEIC/HEIF и он декодировался в WebP/JPEG — обновляем превью для Chrome/Windows/Android
                     if (compressed && compressed !== job.item.file && (job.item.isHeic || job.item._heicPreviewNeedsConversion)) {
                         job.item._heicPreviewNeedsConversion = false;
+                        job.item._heicFallbackBadge = false;
                         if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
                             const prevUrl = job.item.url;
                             const nextUrl = URL.createObjectURL(compressed);
@@ -119,6 +120,11 @@ function pumpBackgroundCompression() {
                             }
                             renderProposalPreviews();
                         }
+                    } else if (job.item._heicPreviewNeedsConversion) {
+                        // Fail-open: локальный декодер не смог прочитать HEIC, покажем спокойный бейдж вместо вечного лоадера (сервер сконвертирует сам)
+                        job.item._heicPreviewNeedsConversion = false;
+                        job.item._heicFallbackBadge = true;
+                        renderProposalPreviews();
                     }
                     scheduleBackgroundPreupload(job.item, compressed);
                 }
@@ -476,6 +482,10 @@ export async function openProposalPhotoByIndex(index, element = null) {
     if (typeof targetIndex !== 'number' || targetIndex < 0 || targetIndex >= files.length) return;
     const item = files.at(targetIndex);
     if (!item || !item.url) return;
+    if (item._heicPreviewNeedsConversion && item.compressedPromise) {
+        try { await item.compressedPromise; } catch {}
+    }
+    if (item._heicPreviewNeedsConversion || item._heicFallbackBadge || !item.url) return;
 
     if (typeof ensurePhotoSwipe === 'function') {
         await ensurePhotoSwipe();
@@ -570,6 +580,9 @@ export function renderProposalPreviews() {
             } else if (item._heicPreviewNeedsConversion) {
                 img.style.backgroundColor = '#111';
                 img.innerHTML = '<span style="color:var(--accent-yellow); font-family:var(--font-mono); font-size:9px; display:flex; align-items:center; justify-content:center; height:100%; letter-spacing:0.5px;">[ HEIC... ]</span>';
+            } else if (item._heicFallbackBadge) {
+                img.style.backgroundColor = '#111';
+                img.innerHTML = '<span style="color:var(--accent-green); font-family:var(--font-mono); font-size:9px; display:flex; align-items:center; justify-content:center; height:100%; letter-spacing:0.5px;">[ HEIC ✓ ]</span>';
             } else {
                 img.style.backgroundImage = `url('${item.url}')`;
             }
