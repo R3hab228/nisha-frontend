@@ -652,6 +652,7 @@ export function initActionDelegation() {
     document.addEventListener('scroll', handleDelegatedScroll, { capture: true, passive: true });
 
     document.addEventListener('touchstart', (e) => {
+        if ((Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 180) return;
         const t = /** @type {Element | null} */ (e.target);
         if (!t || typeof t.closest !== 'function') return;
         const trigger = t.closest('.live-search-item, [data-action="open-product"]');
@@ -662,6 +663,7 @@ export function initActionDelegation() {
     }, { passive: true });
 
     document.addEventListener('mouseover', (e) => {
+        if ((Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 180) return;
         const t = /** @type {Element | null} */ (e.target);
         if (!t || typeof t.closest !== 'function') return;
         const trigger = t.closest('.live-search-item, [data-action="open-product"]');

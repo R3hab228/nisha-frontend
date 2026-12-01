@@ -3,7 +3,7 @@
 // NISHA UI WINDOWS & MODALS (Оконная система Win95)
 // ==========================================
 
-import { invokeAction, registerActions } from '../core/action-registry.js';
+import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeOpenedItem, tSafe } from '../core/runtime-env.js';
 import { isPopoverOpenSafe } from '../core/helpers-pwa-browser.js';
 import { showConfirmTerminalModal } from '../core/helpers-toasts-modals.js';
@@ -232,7 +232,6 @@ function openModal(id) {
     }
     const wasVisible = modal.style.display === 'flex' || modal.style.display === 'block';
     modal.style.display = 'flex';
-    if (win) win.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     triggerModalTypewriter(modal, { skipReflow: !wasVisible });
     if (id !== 'rulesModal') {
@@ -399,10 +398,14 @@ function executeCloseModal(id, e, options = {}) {
         return m.style.display === 'flex' || m.style.display === 'block';
     });
     if (!hasOtherOpenModal()) {
-        document.body.style.overflow = '';
+        // Read-before-write: читаем scrollY ДО сброса overflow, чтобы не вызывать принудительный reflow
+        const hasPreScroll = typeof window._preModalScrollY === 'number';
+        const curY = hasPreScroll
+            ? (window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || 0)
+            : 0;
+        if (document.body.style.overflow !== '') document.body.style.overflow = '';
         if (document.documentElement && document.documentElement.style) document.documentElement.style.overflow = '';
         if (typeof window._preModalScrollY === 'number') {
-            const curY = window.scrollY || (document.documentElement ? document.documentElement.scrollTop : 0) || 0;
             if (Math.abs(curY - window._preModalScrollY) > 5) {
                 window.scrollTo({ top: window._preModalScrollY, behavior: 'instant' });
             }
@@ -417,20 +420,15 @@ function executeCloseModal(id, e, options = {}) {
         try { v.pause(); } catch {}
     });
 
+    let shouldResetProductSeoOnIdle = false;
     if (id === 'productModal') {
+        invokeAction('cancelPendingProductModalWork');
         document.title = 'NISHA | Underground Store';
         window.currentOpenedItem = null;
         window.currentSlide = 0;
-        const sw = document.getElementById('sliderWrapper');
-        if (sw && sw.style) {
-            sw.style.transition = 'none';
-            sw.style.transform = 'translateX(0%)';
-        }
-        const mWin = document.querySelector('#productModal .modal-window');
-        if (mWin) {
-            mWin.scrollTop = 0;
-        }
-        invokeAction('resetOpenGraphTags');
+        shouldResetProductSeoOnIdle = hasAction('consumeProductSeoDirty')
+            ? Boolean(invokeAction('consumeProductSeoDirty'))
+            : true;
         try {
             const u = new URL(String(window.location));
             if (u.searchParams.has('item')) {
@@ -512,21 +510,39 @@ function executeCloseModal(id, e, options = {}) {
             }
         }
 
-        if (!hasOtherOpenModal()) {
-            document.body.style.overflow = '';
-            if (document.documentElement && document.documentElement.style) document.documentElement.style.overflow = '';
+        if (id === 'productModal') {
+            const sw = document.getElementById('sliderWrapper');
+            if (sw && sw.style) {
+                sw.style.transition = 'none';
+                sw.style.transform = 'translateX(0%)';
+            }
+            if (win) win.scrollTop = 0;
         }
 
-        // Фоновые задачи (история и рассылки) запускаем строго в простое, когда юзер не скроллит ленту
+        if (!hasOtherOpenModal()) {
+            if (document.body.style.overflow !== '') document.body.style.overflow = '';
+            if (document.documentElement && document.documentElement.style && document.documentElement.style.overflow !== '') {
+                document.documentElement.style.overflow = '';
+            }
+        }
+
+        // Фоновые задачи (история, сброс OG и рассылки) запускаем строго в простое, когда юзер не скроллит ленту
         const deferBackgroundTasks = () => {
-            if (hasOtherOpenModal()) return;
+            if (modal.classList.contains('is-open') || hasOtherOpenModal()) return;
             const msSinceScroll = Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0);
             if (msSinceScroll < 380) {
                 setTimeout(deferBackgroundTasks, 400);
                 return;
             }
-            if (id === 'productModal' && typeof renderHistory === 'function') {
-                renderHistory();
+            if (id === 'productModal') {
+                if (shouldResetProductSeoOnIdle) {
+                    shouldResetProductSeoOnIdle = false;
+                    invokeAction('resetOpenGraphTags');
+                }
+                const needsHistoryRender = !hasAction('hasPendingHistoryRender') || Boolean(invokeAction('hasPendingHistoryRender'));
+                if (needsHistoryRender && typeof renderHistory === 'function') {
+                    renderHistory();
+                }
             }
             invokeAction('checkPendingBroadcast');
             if (typeof checkPendingBargainNotification === 'function') {

@@ -18,11 +18,17 @@ export function initDesktopLenisController() {
     /** @type {number | null} */
     let lenisRafId = null;
 
+    /** @type {number | null} */
+    let lenisResizeRafId = null;
+
     /** @param {number} time */
     function runLenisRaf(time) {
         if (!lenis) {
             lenisRafId = null;
             return;
+        }
+        if (lenis.time && (time - lenis.time) > 100) {
+            lenis.time = time - 16;
         }
         lenis.raf(time);
         lenisRafId = requestAnimationFrame(runLenisRaf);
@@ -37,6 +43,10 @@ export function initDesktopLenisController() {
         if (lenisRafId !== null && typeof cancelAnimationFrame === 'function') {
             cancelAnimationFrame(lenisRafId);
             lenisRafId = null;
+        }
+        if (lenisResizeRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(lenisResizeRafId);
+            lenisResizeRafId = null;
         }
     }
 
@@ -68,8 +78,10 @@ export function initDesktopLenisController() {
     }
 
     function stopLenis() {
+        if (lenis && lenis.isStopped && lenisRafId === null) return;
         pauseLenisLoop();
         if (lenis) {
+            lenis.time = 0;
             try {
                 if (typeof lenis.scrollTo === 'function' && typeof window !== 'undefined') {
                     lenis.scrollTo(window.scrollY || 0, { immediate: true, force: true });
@@ -81,14 +93,23 @@ export function initDesktopLenisController() {
 
     function startLenis() {
         if (lenis) {
+            lenis.time = 0;
+            Object.getPrototypeOf(lenis).start.call(lenis);
             try {
-                if (typeof lenis.resize === 'function') lenis.resize();
-                if (typeof lenis.scrollTo === 'function' && typeof window !== 'undefined') {
-                    lenis.scrollTo(window.scrollY || 0, { immediate: true, force: true });
+                const curY = typeof window !== 'undefined' ? (window.scrollY || 0) : 0;
+                if (typeof lenis.scrollTo === 'function' && Math.abs((lenis.animatedScroll ?? curY) - curY) > 2) {
+                    lenis.scrollTo(curY, { immediate: true, force: true });
                 }
             } catch {}
-            Object.getPrototypeOf(lenis).start.call(lenis);
             ensureLenisLoop();
+            if (typeof lenis.resize === 'function' && lenisResizeRafId === null && typeof requestAnimationFrame === 'function') {
+                lenisResizeRafId = requestAnimationFrame(() => {
+                    lenisResizeRafId = null;
+                    if (lenis && !lenis.isStopped) {
+                        try { lenis.resize(); } catch {}
+                    }
+                });
+            }
         }
     }
 
@@ -106,6 +127,12 @@ export function initFabScrollBehavior() {
     let scrollTicking = false;
     /** @type {Element | null} */
     let fabEl = null;
+
+    const markActiveScroll = () => {
+        /** @type {any} */ (window).__nishaLastScrollAt = Date.now();
+    };
+    window.addEventListener('wheel', markActiveScroll, { passive: true });
+    window.addEventListener('touchmove', markActiveScroll, { passive: true });
 
     window.addEventListener('scroll', () => {
         /** @type {any} */ (window).__nishaLastScrollAt = Date.now();
@@ -331,19 +358,19 @@ export function initPhoneInputMasks() {
  */
 export function scheduleHistoryAutoAnimate() {
     const initAutoAnimate = async () => {
-        const hGrid = document.getElementById('historyGrid');
+        const hGrid = /** @type {any} */ (document.getElementById('historyGrid'));
         if (!hGrid) return;
         const g = /** @type {any} */ (globalThis);
         const animFn = (typeof window !== 'undefined' && window.autoAnimate) || (typeof g.autoAnimate === 'function' ? g.autoAnimate : null);
         if (animFn) {
-            animFn(hGrid);
+            hGrid._nishaAutoAnimateCtrl = animFn(hGrid) || null;
         } else {
             try {
                 const mod = await import('@formkit/auto-animate');
                 const fn = mod.default || /** @type {any} */ (mod).autoAnimate || mod;
                 if (typeof fn === 'function') {
                     window.autoAnimate = fn;
-                    fn(hGrid);
+                    hGrid._nishaAutoAnimateCtrl = fn(hGrid) || null;
                 }
             } catch {
                 try {
@@ -351,7 +378,7 @@ export function scheduleHistoryAutoAnimate() {
                     const fallbackMod = await import(/* @vite-ignore */ fallbackUrl);
                     if (fallbackMod && fallbackMod.default) {
                         window.autoAnimate = fallbackMod.default;
-                        fallbackMod.default(hGrid);
+                        hGrid._nishaAutoAnimateCtrl = fallbackMod.default(hGrid) || null;
                     }
                 } catch {}
             }

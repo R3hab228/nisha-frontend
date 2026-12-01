@@ -240,10 +240,16 @@ export function initGridEventDelegation() {
         }
     };
 
+    const isFeedScrollingNow = () => (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 180;
+    const isAnyModalOpenOrClosing = () => Boolean(
+        document.querySelector('.modal-overlay.is-open, .modal-overlay.closing')
+    );
+
     grid.addEventListener('mouseover', (/** @type {any} */ e) => {
+        // Во время скролла ленты или закрытия модалки не запускаем hover-карусели, prewarm и тултипы пролетающих карточек
+        if (isFeedScrollingNow() || isAnyModalOpenOrClosing()) return;
         const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.item-card') : null;
         if (!card) return;
-        activateCardSlides(card);
         if (hasAction('prewarmProductModule')) {
             invokeAction('prewarmProductModule');
         }
@@ -252,14 +258,13 @@ export function initGridEventDelegation() {
             currentTooltipCard = card;
             if (hoverIntentTimer) clearTimeout(hoverIntentTimer);
             const id = card.getAttribute('data-id');
-            if (id) {
-                hoverIntentTimer = setTimeout(() => {
-                    hoverIntentTimer = null;
-                    if (currentTooltipCard === card) {
-                        triggerCardPrefetch(id, false);
-                    }
-                }, 65);
-            }
+            hoverIntentTimer = setTimeout(() => {
+                hoverIntentTimer = null;
+                if (currentTooltipCard === card && !isFeedScrollingNow() && !isAnyModalOpenOrClosing()) {
+                    activateCardSlides(card);
+                    if (id) triggerCardPrefetch(id, false);
+                }
+            }, 65);
         }
 
         const isTooltipOpen = () => Boolean(
@@ -285,7 +290,7 @@ export function initGridEventDelegation() {
     let noTooltipCard = null;
 
     grid.addEventListener('mousemove', (e) => {
-        if (!currentTooltipCard) return;
+        if (!currentTooltipCard || isFeedScrollingNow() || isAnyModalOpenOrClosing()) return;
         const isTooltipOpen = () => Boolean(
             hasAction('isItemMeasurementsTooltipVisible') && invokeAction('isItemMeasurementsTooltipVisible')
         );
@@ -349,6 +354,7 @@ export function initGridEventDelegation() {
 
     grid.addEventListener('pointerdown', (e) => {
         lastPointerType = e.pointerType || '';
+        if (e.pointerType !== 'mouse') return;
         const targetEl = /** @type {Element | null} */ (e.target);
         const card = targetEl && targetEl.closest('.item-card');
         if (!card) return;
@@ -370,20 +376,25 @@ export function initGridEventDelegation() {
         const targetEl = /** @type {Element | null} */ (e.target);
         const card = targetEl && targetEl.closest('.item-card');
         if (!card) return;
-        if (hasAction('prewarmProductModule')) {
-            invokeAction('prewarmProductModule');
-        }
-        const cardId = card.getAttribute('data-id');
-        if (cardId) {
-            if (hasAction('prewarmProductModal')) {
-                invokeAction('prewarmProductModal', cardId, true);
-            } else {
-                prefetchItemImages(cardId, true);
+        const scrollingNow = isFeedScrollingNow();
+        if (!scrollingNow) {
+            if (hasAction('prewarmProductModule')) {
+                invokeAction('prewarmProductModule');
+            }
+            const cardId = card.getAttribute('data-id');
+            if (cardId) {
+                if (hasAction('prewarmProductModal')) {
+                    invokeAction('prewarmProductModal', cardId, true);
+                } else {
+                    prefetchItemImages(cardId, true);
+                }
             }
         }
         const wrapper = /** @type {HTMLElement | null} */ (targetEl && targetEl.closest('.card-slider-wrapper'));
         if (!wrapper) return;
-        activateCardSlides(wrapper, true);
+        if (!scrollingNow) {
+            activateCardSlides(wrapper, true);
+        }
         isDraggingSlider = false;
         if (e.touches && e.touches[0]) {
             startX = e.touches[0].clientX;

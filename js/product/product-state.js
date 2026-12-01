@@ -351,6 +351,12 @@ export const _prewarmedImagesSet = new Set();
 let _prewarmDebounceTimer = null;
 /** @type {string | null} */
 let _prewarmPendingId = null;
+/** @type {Set<string>} */
+const _prewarmedModalIds = new Set();
+
+function isActivelyScrollingNow() {
+    return typeof window !== 'undefined' && (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 180;
+}
 
 /**
  * Checks whether browser Save-Data or slow connection mode is active.
@@ -433,40 +439,42 @@ export function prewarmItemDetails(itemId) {
 }
 
 /**
- * Speculatively pre-warms product modal data, PhotoSwipe, and primary images.
+ * Speculatively pre-warms product modal data and primary image without blocking active feed scroll.
  * @param {string|number} id
  * @param {boolean} [immediate=false]
  */
 export function prewarmProductModal(id, immediate = false) {
     if (!id) return;
     const itemIdStr = String(id);
+    if (_prewarmedModalIds.has(itemIdStr)) return;
+    if (!immediate && isActivelyScrollingNow()) return;
 
     const executePrewarm = () => {
+        if (_prewarmedModalIds.has(itemIdStr)) return;
+        if (!immediate && isActivelyScrollingNow()) return;
+        if (_prewarmedModalIds.size >= 80) {
+            const firstId = _prewarmedModalIds.values().next().value;
+            if (firstId) _prewarmedModalIds.delete(firstId);
+        }
+        _prewarmedModalIds.add(itemIdStr);
+
         const catalog = getCatalogItems();
         const item = catalog.find(i => String(i.id) === itemIdStr);
 
         // 1. Предзагрузка полных данных из БД
         prewarmItemDetails(id);
 
-        // 2. Фоновый прогрев PhotoSwipe в idle-время
-        if (typeof ensurePhotoSwipe === 'function') {
-            if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-                window.requestIdleCallback(() => ensurePhotoSwipe().catch(() => {}), { timeout: 300 });
-            } else {
-                setTimeout(() => ensurePhotoSwipe().catch(() => {}), 40);
-            }
-        }
+        // 2. PhotoSwipe прогревается строго после того, как карточка реально остаётся открытой >=450ms
+        // (в product-modal.js), чтобы быстрый hover/touch/скролл ленты не парсил 73KB чанк на главном потоке.
 
-        // 3. Предзагрузка первых двух полноразмерных фото и миниатюр галереи в кэш браузера (если не Save-Data)
+        // 3. Лёгкий прогрев до 2 основных фото в кэш браузера (без 5 лишних миниатюр и без decode во время скролла)
         if (item && !isDataSaverActive()) {
-            /**
-             * @param {any} rawUrl
-             * @param {any} [opts]
-             * @param {'auto' | 'high' | 'low'} [priority]
-             */
-            const preloadMedia = (rawUrl, opts = {}, priority = 'auto') => {
+            const mediaList = (Array.isArray(item.images) && item.images.length > 0)
+                ? item.images
+                : (Array.isArray(item.thumbnails) ? item.thumbnails : []);
+            mediaList.slice(0, 2).forEach((/** @type {any} */ rawUrl, /** @type {number} */ idx) => {
                 if (!rawUrl || typeof rawUrl !== 'string' || rawUrl.endsWith('.mp4')) return;
-                const cdnUrl = typeof toCDN === 'function' ? toCDN(rawUrl, opts) : rawUrl;
+                const cdnUrl = typeof toCDN === 'function' ? toCDN(rawUrl, {}) : rawUrl;
                 if (!cdnUrl || _prewarmedImagesSet.has(cdnUrl)) return;
                 _prewarmedImagesSet.add(cdnUrl);
                 if (_prewarmedImagesSet.size > 100) {
@@ -475,24 +483,12 @@ export function prewarmProductModal(id, immediate = false) {
                 }
                 const img = new Image();
                 img.decoding = 'async';
-                img.fetchPriority = priority;
+                img.fetchPriority = idx === 0 && immediate ? 'high' : 'low';
                 img.src = cdnUrl;
-                if (typeof img.decode === "function") img.decode().catch(() => {});
-            };
-
-            const mediaList = (Array.isArray(item.images) && item.images.length > 0)
-                ? item.images
-                : (Array.isArray(item.thumbnails) ? item.thumbnails : []);
-
-            mediaList.slice(0, 2).forEach((/** @type {any} */ url, /** @type {number} */ idx) => {
-                preloadMedia(url, {}, idx === 0 ? 'high' : 'auto');
+                if (!isActivelyScrollingNow()) {
+                    if (typeof img.decode === "function") img.decode().catch(() => {});
+                }
             });
-
-            if (Array.isArray(item.thumbnails)) {
-                item.thumbnails.slice(0, 5).forEach((/** @type {any} */ thumbUrl) => {
-                    preloadMedia(thumbUrl, { isThumb: true }, 'low');
-                });
-            }
         }
     };
 

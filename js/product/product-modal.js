@@ -21,7 +21,7 @@ import {
     fetchFullItemFromDb,
     updateProductSeoAndOg
 } from './product-state.js';
-import { renderModalSlider } from './product-gallery.js';
+import { cancelPendingSlidePredecode, renderModalSlider } from './product-gallery.js';
 import { addToHistory, preloadSimilarItemsImages, renderSimilarItems } from './product-history.js';
 import { loadItemQuestions } from './product-qa.js';
 import { parseItemMeasurements, renderMeasurementsTableHtml } from './product-measurements.js';
@@ -166,6 +166,46 @@ function renderTrustBadges(item) {
  * @returns {Promise<void>}
  */
 let _openModalReqSeq = 0;
+let _productModalSessionSeq = 0;
+let _productSeoDirty = false;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _pswpPreloadTimer = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _deferredHeavyWorkTimer = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _seenSaveTimer = null;
+
+/**
+ * Cancels all in-flight timers, fetches, predecodes, and deferred renders for productModal
+ * the instant the user closes the modal, so rapid open -> close -> scroll stays 60fps.
+ */
+export function cancelPendingProductModalWork() {
+    _openModalReqSeq += 1;
+    _productModalSessionSeq += 1;
+    if (_pswpPreloadTimer !== null) {
+        clearTimeout(_pswpPreloadTimer);
+        _pswpPreloadTimer = null;
+    }
+    if (_deferredHeavyWorkTimer !== null) {
+        clearTimeout(_deferredHeavyWorkTimer);
+        _deferredHeavyWorkTimer = null;
+    }
+    if (_seenSaveTimer !== null) {
+        clearTimeout(_seenSaveTimer);
+        _seenSaveTimer = null;
+    }
+    cancelPendingSlidePredecode();
+}
+
+/**
+ * Returns true once if product SEO/OG tags were updated during the session and need reset.
+ * @returns {boolean}
+ */
+export function consumeProductSeoDirty() {
+    const dirty = _productSeoDirty;
+    _productSeoDirty = false;
+    return dirty;
+}
 
 /**
  * @param {string|number} itemId
@@ -236,7 +276,9 @@ export async function openProductModalById(itemId) {
         if (typeof window !== 'undefined' && window._seenItemsSet) {
             window._seenItemsSet.add(String(itemId));
         }
-        setTimeout(() => {
+        if (_seenSaveTimer !== null) clearTimeout(_seenSaveTimer);
+        _seenSaveTimer = setTimeout(() => {
+            _seenSaveTimer = null;
             const store = /** @type {any} */ (getStore());
             let seenItemsIds = store ? store.getJSON('nisha_seen_items', []) : [];
             if (!seenItemsIds.includes(itemId)) {
@@ -244,7 +286,7 @@ export async function openProductModalById(itemId) {
                 if (seenItemsIds.length > 200) seenItemsIds = seenItemsIds.slice(-200);
                 if (store) store.setJSON('nisha_seen_items', seenItemsIds);
             }
-        }, 0);
+        }, 120);
 
         closeSecondaryOverlays();
         openProductModal(item);
@@ -282,6 +324,15 @@ export async function openProductModalById(itemId) {
  */
 export function openProductModal(item) {
     const g = /** @type {any} */ (globalThis);
+    const sessionSeq = ++_productModalSessionSeq;
+    if (_pswpPreloadTimer !== null) {
+        clearTimeout(_pswpPreloadTimer);
+        _pswpPreloadTimer = null;
+    }
+    if (_deferredHeavyWorkTimer !== null) {
+        clearTimeout(_deferredHeavyWorkTimer);
+        _deferredHeavyWorkTimer = null;
+    }
     setActiveOpenedItem(item);
 
     if (item && item.id) {
@@ -292,7 +343,9 @@ export function openProductModal(item) {
     // Откладываем парсинг тяжёлого чанка PhotoSwipe (73 КБ) на 450мс (или до наведения на фото),
     // чтобы при быстром открытии/закрытии карточки главный поток не фризился.
     const itemIdForPswp = String(item?.id || '');
-    setTimeout(() => {
+    _pswpPreloadTimer = setTimeout(() => {
+        _pswpPreloadTimer = null;
+        if (sessionSeq !== _productModalSessionSeq) return;
         const activeNow = /** @type {any} */ (getActiveOpenedItem());
         if (!activeNow || String(activeNow.id) !== itemIdForPswp) return;
         const ensurePhotoSwipe = g.ensurePhotoSwipe;
@@ -439,6 +492,7 @@ export function openProductModal(item) {
                 const currentUser = getUser();
                 const viewerId = currentUser ? currentUser.id : visitorId;
 
+                const prevViewsCount = Number(item.views_count || 0);
                 sb.rpc('increment_item_views', {
                     p_item_uuid: item.id,
                     p_viewer_id: viewerId
@@ -453,7 +507,16 @@ export function openProductModal(item) {
                             const catItem = window.allItems.find(i => i && String(i.id) === String(item.id));
                             if (catItem) catItem.views_count = data;
                         }
-                        invokeAction('updateCardDOM', item);
+                        // Не перестраиваем DOM карточки в сетке посреди активного скролла, если визуальный HOT-бейдж не изменился
+                        const crossedHotThreshold = prevViewsCount < 25 && Number(data) >= 25;
+                        if (crossedHotThreshold) {
+                            const isScrollingNow = typeof window !== 'undefined' && (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 380;
+                            if (isScrollingNow) {
+                                setTimeout(() => invokeAction('updateCardDOM', item), 450);
+                            } else {
+                                invokeAction('updateCardDOM', item);
+                            }
+                        }
                         viewedItems.push(item.id);
                         if (store) store.setJSON('nisha_added_views', viewedItems);
                     }
@@ -574,17 +637,16 @@ export function openProductModal(item) {
         if (typeof modalWin.setAttribute === 'function') modalWin.setAttribute('data-lenis-prevent', 'true');
         if (!modalWin._similarPreloadBound && typeof modalWin.addEventListener === 'function') {
             modalWin._similarPreloadBound = true;
-            modalWin.addEventListener('scroll', () => {
-                if (modalWin.scrollTop > 0) {
+            const maybePreloadSimilar = () => {
+                const pm = document.getElementById('productModal');
+                if (pm && pm.classList && pm.classList.contains('closing')) return;
+                if (modalWin.scrollTop > 10) {
                     preloadSimilarItemsImages();
                 }
-            }, { passive: true });
-            modalWin.addEventListener('wheel', () => {
-                preloadSimilarItemsImages();
-            }, { passive: true });
-            modalWin.addEventListener('touchmove', () => {
-                preloadSimilarItemsImages();
-            }, { passive: true });
+            };
+            modalWin.addEventListener('scroll', maybePreloadSimilar, { passive: true });
+            modalWin.addEventListener('wheel', maybePreloadSimilar, { passive: true });
+            modalWin.addEventListener('touchmove', maybePreloadSimilar, { passive: true });
         }
         if (isAlreadyOpen && modalWin.scrollTop > 20) {
             if (typeof modalWin.scrollTo === 'function') {
@@ -615,21 +677,44 @@ export function openProductModal(item) {
     }
 
     const runDeferredModalWork = () => {
+        if (sessionSeq !== _productModalSessionSeq) return;
         const activeNow = getActiveOpenedItem();
         // Если карточку уже быстро закрыли (activeNow === null) или переключили на другую — мгновенно отменяем тяжёлую работу!
         if (!activeNow || String(activeNow.id) !== String(item.id)) return;
+        const pmNow = typeof document !== 'undefined' ? document.getElementById('productModal') : null;
+        if (pmNow && pmNow.classList && pmNow.classList.contains('closing')) return;
+
         if (sb) loadItemQuestions(item.id);
-        renderSimilarItems(item);
-        updateProductSeoAndOg(item, cleanDesc);
-        if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.trackProductView === 'function') {
-            window.analytics.trackProductView(item);
-        } else if (typeof window !== 'undefined' && window.ttq) {
-            window.ttq.track('ViewContent', {
-                content_id: item.id,
-                content_name: item.name,
-                value: item.price,
-                currency: 'UAH'
-            });
+
+        const runHeavyBelowFoldWork = () => {
+            if (sessionSeq !== _productModalSessionSeq) return;
+            const stillActive = getActiveOpenedItem();
+            if (!stillActive || String(stillActive.id) !== String(item.id)) return;
+            const curPm = typeof document !== 'undefined' ? document.getElementById('productModal') : null;
+            if (curPm && curPm.classList && curPm.classList.contains('closing')) return;
+
+            renderSimilarItems(item);
+            _productSeoDirty = true;
+            updateProductSeoAndOg(item, cleanDesc);
+            if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.trackProductView === 'function') {
+                window.analytics.trackProductView(item);
+            } else if (typeof window !== 'undefined' && window.ttq) {
+                window.ttq.track('ViewContent', {
+                    content_id: item.id,
+                    content_name: item.name,
+                    value: item.price,
+                    currency: 'UAH'
+                });
+            }
+        };
+
+        if (typeof setTimeout === 'function' && typeof requestAnimationFrame === 'function') {
+            _deferredHeavyWorkTimer = setTimeout(() => {
+                _deferredHeavyWorkTimer = null;
+                runHeavyBelowFoldWork();
+            }, 110);
+        } else {
+            runHeavyBelowFoldWork();
         }
     };
     if (typeof requestAnimationFrame === 'function') {
@@ -727,6 +812,8 @@ export function refreshOpenedProductModalPrices(item = getActiveOpenedItem()) {
 registerActions({
     openProductModalById,
     openProductModal,
+    cancelPendingProductModalWork,
+    consumeProductSeoDirty,
     refreshOpenedProductModalPrices,
     toggleFavFromModal
 });

@@ -89,4 +89,60 @@ describe('Rapid Scroll, Fast Open/Close Modal Stability & Instant Cold-Open (Ord
         expect(fastExitPos).toBeGreaterThan(fnStart);
         expect(fastExitPos).toBeLessThan(queryPos);
     });
+
+    it('suppresses reactive store renderHistory re-entry during open, disables auto-animate on bulk rebuild, and guards hover/prewarm during scroll', () => {
+        const productStateSrc = readFileSync(resolve(rootDir, 'js/product/product-state.js'), 'utf8');
+        const productGallerySrc = readFileSync(resolve(rootDir, 'js/product/product-gallery.js'), 'utf8');
+
+        // 1. addToHistory wraps store.setJSON with _suppressHistoryRender so Storage.prototype.setItem subscriber never rebuilds 30 cards synchronously on modal open
+        const addIdx = productHistorySrc.indexOf('export function addToHistory(');
+        const suppressIdx = productHistorySrc.indexOf('_suppressHistoryRender = true;', addIdx);
+        const setJsonIdx = productHistorySrc.indexOf("store.setJSON('nisha_history', hist);", addIdx);
+        expect(suppressIdx).toBeGreaterThan(addIdx);
+        expect(suppressIdx).toBeLessThan(setJsonIdx);
+
+        // 2. renderHistory disables @formkit/auto-animate during bulk replaceChildren and defers VanillaTilt init
+        expect(productHistorySrc).toContain('autoAnimCtrl.disable()');
+        expect(productHistorySrc).toContain('initHistoryTiltWhenIdle');
+        expect(appRuntimeSrc).toContain('_nishaAutoAnimateCtrl');
+
+        // 3. Lenis resets stale timestamp on stop/start & clamps deltaTime gap, and defers resize to rAF (no sync layout thrash)
+        expect(appRuntimeSrc).toContain('lenis.time = 0');
+        expect(appRuntimeSrc).toContain('(time - lenis.time) > 100');
+        expect(appRuntimeSrc).toContain('lenisResizeRafId = requestAnimationFrame');
+
+        // 4. prewarmProductModal no longer unconditionally downloads/parses PhotoSwipe on hover/touch
+        const prewarmStart = productStateSrc.indexOf('export function prewarmProductModal(');
+        const prewarmEnd = productStateSrc.indexOf('export function cancelPrewarmProductModal(', prewarmStart);
+        const prewarmBody = productStateSrc.slice(prewarmStart, prewarmEnd);
+        expect(prewarmBody).not.toContain('ensurePhotoSwipe()');
+        expect(prewarmBody).toContain('isActivelyScrollingNow()');
+
+        // 5. executeCloseModal cancels all pending product modal work immediately and skips SEO reset when untouched
+        expect(productModalSrc).toContain('export function cancelPendingProductModalWork()');
+        expect(productModalSrc).toContain('export function consumeProductSeoDirty()');
+        expect(productGallerySrc).toContain('export function cancelPendingSlidePredecode()');
+        expect(windowsSrc).toContain("invokeAction('cancelPendingProductModalWork')");
+        expect(windowsSrc).toContain("hasAction('consumeProductSeoDirty')");
+        expect(windowsSrc).toContain("if (modal.classList.contains('is-open') || hasOtherOpenModal()) return;");
+
+        // 6. Grid mouseover/mousemove/touchstart skip heavy card slide activation and tooltips while scrolling
+        expect(catalogGridSrc).toContain('isFeedScrollingNow() || isAnyModalOpenOrClosing()');
+        expect(catalogGridSrc).toContain("if (e.pointerType !== 'mouse') return;");
+    });
+
+    it('cancels pending product modal timers and skips deferred heavy work on rapid open -> immediate close', async () => {
+        vi.useFakeTimers();
+        const mod = await import('../js/product/product-modal.js');
+        expect(typeof mod.cancelPendingProductModalWork).toBe('function');
+        expect(typeof mod.consumeProductSeoDirty).toBe('function');
+
+        // Before any SEO update ran, consumeProductSeoDirty must be false so close does zero <head> DOM mutations
+        expect(mod.consumeProductSeoDirty()).toBe(false);
+
+        // Calling cancelPendingProductModalWork immediately after open must not throw and must keep SEO clean
+        mod.cancelPendingProductModalWork();
+        expect(mod.consumeProductSeoDirty()).toBe(false);
+        vi.useRealTimers();
+    });
 });

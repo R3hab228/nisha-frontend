@@ -23,6 +23,18 @@ const _preloadedSimilarUrls = new Set();
 /** @type {string[]} */
 let _pendingSimilarImgUrls = [];
 let _suppressHistoryRender = false;
+let _historyRenderPending = false;
+let _historyTiltGen = 0;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _historyTiltTimer = null;
+
+/**
+ * Returns whether history was updated while the product modal was open and awaits idle render.
+ * @returns {boolean}
+ */
+export function hasPendingHistoryRender() {
+    return _historyRenderPending;
+}
 
 /** @param {any} rawUrl */
 function sanitizeHistoryMediaUrl(rawUrl) {
@@ -278,18 +290,36 @@ export function addToHistory(item) {
 
     if (hist.length > 30) hist = hist.slice(0, 30);
 
-    if (store) store.setJSON('nisha_history', hist);
-
     // Если карточка товара сейчас открыта — НЕ перестраиваем 30 карточек истории + VanillaTilt
     // синхронно во время открытия модалки (renderHistory выполнится в простое после закрытия).
+    // Оборачиваем store.setJSON в _suppressHistoryRender = true, чтобы перехватчик Storage.prototype.setItem
+    // в store.js (store.subscribe('history')) не запустил синхронный renderHistory() в обход этой проверки.
     const prodModal = typeof document !== 'undefined' ? document.getElementById('productModal') : null;
     const isProductModalOpen = Boolean(
         prodModal &&
         !prodModal.classList.contains('closing') &&
         (prodModal.classList.contains('is-open') || prodModal.style?.display === 'flex')
     );
+
+    if (store) {
+        _suppressHistoryRender = true;
+        try {
+            store.setJSON('nisha_history', hist);
+        } finally {
+            _suppressHistoryRender = false;
+        }
+    }
+
+    const isActivelyScrolling = typeof window !== 'undefined' && (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0)) < 380;
     if (!isProductModalOpen) {
-        renderHistory();
+        if (!isActivelyScrolling) {
+            _historyRenderPending = false;
+            renderHistory();
+        } else {
+            _historyRenderPending = true;
+        }
+    } else {
+        _historyRenderPending = true;
     }
 }
 
@@ -298,25 +328,49 @@ export function addToHistory(item) {
  */
 export function renderHistory() {
     if (_suppressHistoryRender) return;
+    _historyRenderPending = false;
     const store = getStore();
     let hist = store ? store.getJSON('nisha_history', []) : [];
-    const container = document.getElementById('historyGrid');
+    const container = /** @type {any} */ (document.getElementById('historyGrid'));
     const section = document.getElementById('historySection');
 
     if (!container || !section) return;
 
     const catalog = getCatalogItems();
-    if (catalog.length > 0) {
-        const validHist = hist.filter((/** @type {any} */ h) => catalog.some(dbItem => dbItem.id === h.id));
+    /** @type {Map<string, any>} */
+    const catalogMap = new Map();
+    for (let i = 0; i < catalog.length; i += 1) {
+        const dbItem = catalog[i];
+        if (dbItem && dbItem.id !== undefined && dbItem.id !== null) {
+            catalogMap.set(String(dbItem.id), dbItem);
+        }
+    }
+
+    if (catalogMap.size > 0) {
+        const validHist = hist.filter((/** @type {any} */ h) => h && catalogMap.has(String(h.id)));
         if (validHist.length !== hist.length) {
             hist = validHist;
-            if (store) store.setJSON('nisha_history', hist);
+            if (store) {
+                _suppressHistoryRender = true;
+                try {
+                    store.setJSON('nisha_history', hist);
+                } finally {
+                    _suppressHistoryRender = false;
+                }
+            }
         }
     }
 
     if (hist.length === 0) {
         section.style.display = 'none';
         return;
+    }
+
+    // Отключаем @formkit/auto-animate на время массовой перестройки 30 карточек,
+    // чтобы не запускать 60 getBoundingClientRect + Web Animations на каждом обновлении истории.
+    const autoAnimCtrl = container._nishaAutoAnimateCtrl;
+    if (autoAnimCtrl && typeof autoAnimCtrl.disable === 'function') {
+        try { autoAnimCtrl.disable(); } catch {}
     }
 
     if (typeof container.replaceChildren === 'function') container.replaceChildren();
@@ -330,7 +384,7 @@ export function renderHistory() {
     let renderedCount = 0;
 
     hist.forEach((/** @type {any} */ h) => {
-        const realItem = catalog.find(i => i.id === h.id);
+        const realItem = catalogMap.get(String(h.id));
         const currentStatus = realItem ? realItem.status : 'available';
 
         if (hideUnavailable && currentStatus !== 'available') return;
@@ -430,32 +484,67 @@ export function renderHistory() {
 
     if (renderedCount === 0) {
         section.style.display = 'none';
+        if (autoAnimCtrl && typeof autoAnimCtrl.enable === 'function') {
+            try { autoAnimCtrl.enable(); } catch {}
+        }
         return;
     }
 
     section.style.display = 'block';
     container.appendChild(fragment);
 
+    if (autoAnimCtrl && typeof autoAnimCtrl.enable === 'function') {
+        const reenableAnim = () => {
+            try { autoAnimCtrl.enable(); } catch {}
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reenableAnim);
+        else setTimeout(reenableAnim, 32);
+    }
+
+    if (_historyTiltTimer !== null) {
+        clearTimeout(_historyTiltTimer);
+        _historyTiltTimer = null;
+    }
+    const tiltGen = ++_historyTiltGen;
     if (cardsForTilt.length > 0) {
-        const TiltLib = (typeof window !== 'undefined' && window.VanillaTilt) || (typeof VanillaTilt !== 'undefined' ? VanillaTilt : null);
-        if (TiltLib && typeof TiltLib.init === 'function') {
-            TiltLib.init(cardsForTilt, { max: 15, speed: 300, scale: 1.05 });
+        const initHistoryTiltWhenIdle = () => {
+            if (tiltGen !== _historyTiltGen) return;
+            const msSinceScroll = typeof window !== 'undefined'
+                ? (Date.now() - (/** @type {any} */ (window).__nishaLastScrollAt || 0))
+                : 9999;
+            if (msSinceScroll < 380) {
+                _historyTiltTimer = setTimeout(initHistoryTiltWhenIdle, 400);
+                return;
+            }
+            const connectedCards = cardsForTilt.filter(c => c && c.isConnected !== false);
+            if (connectedCards.length === 0) return;
+            const TiltLib = (typeof window !== 'undefined' && window.VanillaTilt) || (typeof VanillaTilt !== 'undefined' ? VanillaTilt : null);
+            if (TiltLib && typeof TiltLib.init === 'function') {
+                TiltLib.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
+            } else {
+                import('vanilla-tilt').then((mod) => {
+                    if (tiltGen !== _historyTiltGen) return;
+                    const Tilt = mod.default || mod;
+                    if (Tilt && typeof Tilt.init === 'function') {
+                        window.VanillaTilt = Tilt;
+                        Tilt.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
+                    }
+                }).catch(() => {
+                    if (typeof loadExternalScript === 'function') {
+                        loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js').then(() => {
+                            if (tiltGen !== _historyTiltGen) return;
+                            if (typeof VanillaTilt !== 'undefined') {
+                                VanillaTilt.init(connectedCards, { max: 15, speed: 300, scale: 1.05 });
+                            }
+                        }).catch(() => {});
+                    }
+                });
+            }
+        };
+        if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+            window.requestIdleCallback(initHistoryTiltWhenIdle, { timeout: 1200 });
         } else {
-            import('vanilla-tilt').then((mod) => {
-                const Tilt = mod.default || mod;
-                if (Tilt && typeof Tilt.init === 'function') {
-                    window.VanillaTilt = Tilt;
-                    Tilt.init(cardsForTilt, { max: 15, speed: 300, scale: 1.05 });
-                }
-            }).catch(() => {
-                if (typeof loadExternalScript === 'function') {
-                    loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js').then(() => {
-                        if (typeof VanillaTilt !== 'undefined') {
-                            VanillaTilt.init(cardsForTilt, { max: 15, speed: 300, scale: 1.05 });
-                        }
-                    }).catch(() => {});
-                }
-            });
+            _historyTiltTimer = setTimeout(initHistoryTiltWhenIdle, 180);
         }
     }
 
@@ -540,6 +629,7 @@ export function removeHistoryItem(event, itemId) {
 registerActions({
     shareItem,
     preloadSimilarItemsImages,
+    hasPendingHistoryRender,
     addToHistory,
     renderHistory,
     toggleHistory,

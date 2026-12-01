@@ -16,6 +16,16 @@ import { bindPhotoSwipeBackGesture } from '../ui/back-gesture.js';
 /** @type {any} */
 let _pswpLightbox = null;
 const _decodedSlideUrls = new Set();
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _adjacentPredecodeTimer = null;
+
+/** Cancels deferred adjacent-slide predecoding when modal closes rapidly. */
+export function cancelPendingSlidePredecode() {
+    if (_adjacentPredecodeTimer !== null) {
+        clearTimeout(_adjacentPredecodeTimer);
+        _adjacentPredecodeTimer = null;
+    }
+}
 
 /** @param {any} rawUrl @param {'auto' | 'high' | 'low'} [priority] */
 function predecodeSlideImage(rawUrl, priority = 'auto') {
@@ -276,14 +286,27 @@ export function renderModalSlider(item) {
 
     setSlide(0, false);
 
-    if (mediaList.length > 0) {
-        mediaList.slice(0, 3).forEach((/** @type {any} */ url, /** @type {number} */ i) => {
-            predecodeSlideImage(url, i === 0 ? 'high' : 'auto');
-        });
+    cancelPendingSlidePredecode();
+    const expectedItemId = item && item.id !== undefined ? String(item.id) : '';
+    if (mediaList.length > 1) {
+        _adjacentPredecodeTimer = setTimeout(() => {
+            _adjacentPredecodeTimer = null;
+            const activeNow = getActiveOpenedItem();
+            if (!activeNow || String(activeNow.id) !== expectedItemId) return;
+            const modalEl = typeof document !== 'undefined' ? document.getElementById('productModal') : null;
+            if (modalEl && modalEl.classList && modalEl.classList.contains('closing')) return;
+            mediaList.slice(1, 3).forEach((/** @type {any} */ url) => {
+                predecodeSlideImage(url, 'auto');
+            });
+        }, 160);
     }
 
     const playModalVideosAfterPaint = () => {
         if (typeof document === 'undefined') return;
+        const activeNow = getActiveOpenedItem();
+        if (!activeNow || (expectedItemId && String(activeNow.id) !== expectedItemId)) return;
+        const modalEl = document.getElementById('productModal');
+        if (modalEl && modalEl.classList && modalEl.classList.contains('closing')) return;
         const sliderWrap = document.getElementById('sliderWrapper');
         if (!sliderWrap || typeof sliderWrap.querySelectorAll !== 'function') return;
         const slides = sliderWrap.querySelectorAll('.slide');
