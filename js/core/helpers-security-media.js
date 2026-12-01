@@ -259,10 +259,12 @@ const _loadedExternalScripts = {};
 
 /**
  * Lazily loads an external script once and caches its completion promise.
+ * Supports optional SRI (`integrity` + `crossOrigin`) for pinned third-party scripts.
  * @param {string} src
+ * @param {{ integrity?: string, crossOrigin?: string }} [opts]
  * @returns {Promise<void>}
  */
-export function loadExternalScript(src) {
+export function loadExternalScript(src, opts) {
     if (_loadedExternalScripts[src]) return _loadedExternalScripts[src];
     const { promise, resolve, reject } = /** @type {any} */ (Promise).withResolvers();
     _loadedExternalScripts[src] = promise;
@@ -284,6 +286,12 @@ export function loadExternalScript(src) {
         const s = document.createElement('script');
         s.src = src;
         s.async = true;
+        if (opts && opts.integrity) {
+            s.integrity = opts.integrity;
+            s.crossOrigin = opts.crossOrigin || 'anonymous';
+        } else if (opts && opts.crossOrigin) {
+            s.crossOrigin = opts.crossOrigin;
+        }
         s.onload = () => resolve();
         s.onerror = (err) => {
             delete _loadedExternalScripts[src];

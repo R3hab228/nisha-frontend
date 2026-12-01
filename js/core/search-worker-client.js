@@ -13,7 +13,7 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
     let worker = null;
     let isWorkerReady = false;
     let requestIdCounter = 0;
-    /** @type {Map<number, { resolve: (val: any) => void, channel: 'live' | 'catalog', reqId: number }>} */
+    /** @type {Map<number, { resolve: (val: any) => void, channel: 'live' | 'catalog', reqId: number, fallback?: () => any }>} */
     const pendingRequests = new Map();
     const lastActiveRequestId = { live: 0, catalog: 0 };
 
@@ -55,7 +55,32 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
             worker.onerror = function(/** @type {ErrorEvent} */ err) {
                 console.warn('[SearchWorker] Worker error, falling back to main-thread Fuse:', err);
                 isWorkerReady = false;
-                ensureFallbackFuseLoaded();
+                if (worker && typeof worker.terminate === 'function') {
+                    try { worker.terminate(); } catch {}
+                }
+                worker = null;
+                const loadFusePromise = ensureFallbackFuseLoaded();
+                if (pendingRequests.size > 0) {
+                    const orphaned = Array.from(pendingRequests.entries());
+                    pendingRequests.clear();
+                    loadFusePromise.then(() => {
+                        for (const [, pending] of orphaned) {
+                            try {
+                                if (pending.channel === 'live' && typeof pending.fallback === 'function') {
+                                    pending.resolve(pending.fallback());
+                                } else if (pending.channel === 'catalog' && typeof pending.fallback === 'function') {
+                                    pending.resolve(pending.fallback());
+                                } else {
+                                    pending.resolve([]);
+                                }
+                            } catch {
+                                pending.resolve([]);
+                            }
+                        }
+                    }).catch(() => {
+                        for (const [, pending] of orphaned) pending.resolve([]);
+                    });
+                }
             };
         } else {
             ensureFallbackFuseLoaded();
@@ -131,6 +156,7 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                     id: it.id,
                     name: it.name,
                     brand: it.brand,
+                    tags: it.tags,
                     size: it.size,
                     category: it.category,
                     price: it.price,
@@ -167,7 +193,12 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
             // Если воркер доступен и готов — выполняем поиск в фоновом потоке
             if (worker && isWorkerReady) {
                 const { promise, resolve } = Promise.withResolvers();
-                pendingRequests.set(reqId, { resolve, channel: 'live', reqId });
+                pendingRequests.set(reqId, {
+                    resolve,
+                    channel: 'live',
+                    reqId,
+                    fallback: () => searchWorkerClient.fallbackLiveSearch(query, limit)
+                });
                 worker.postMessage({
                     type: 'SEARCH_LIVE',
                     query,
@@ -186,7 +217,10 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                 return promise;
             }
 
-            // Мгновенный синхронный fallback
+            // Мгновенный fallback (при необходимости дожидается ленивой загрузки fuse.js)
+            if (typeof window.Fuse === 'undefined') {
+                return ensureFallbackFuseLoaded().then(() => searchWorkerClient.fallbackLiveSearch(query, limit));
+            }
             return Promise.resolve(searchWorkerClient.fallbackLiveSearch(query, limit));
         },
 
@@ -201,7 +235,12 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
 
             if (worker && isWorkerReady) {
                 const { promise, resolve } = Promise.withResolvers();
-                pendingRequests.set(reqId, { resolve, channel: 'catalog', reqId });
+                pendingRequests.set(reqId, {
+                    resolve,
+                    channel: 'catalog',
+                    reqId,
+                    fallback: () => searchWorkerClient.fallbackCatalogSearch(query, candidateIds)
+                });
                 worker.postMessage({
                     type: 'SEARCH_CATALOG',
                     query,
@@ -219,6 +258,9 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                 return promise;
             }
 
+            if (typeof window.Fuse === 'undefined') {
+                return ensureFallbackFuseLoaded().then(() => searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
+            }
             return Promise.resolve(searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
         },
 

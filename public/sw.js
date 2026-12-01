@@ -368,7 +368,10 @@ self.addEventListener('fetch', event => {
                             return caches.open(CACHE_NAME).then(cache => cache.put(cacheTargetKey, clone)).catch(() => {});
                         }
                         return res;
-                    }).catch(() => null);
+                    }).catch(() => {
+                        clearTimeout(timeoutId);
+                        return null;
+                    });
 
                     networkResponse = await Promise.race([
                         bgUpdatePromise,
@@ -443,8 +446,27 @@ self.addEventListener('push', event => {
         const iconUrl = new URL('/icon-192.png?v=11', baseOrigin).href;
         const badgeUrl = new URL('/badge.png?v=11', baseOrigin).href;
 
-        const hasValidCustomIcon = data.icon && !data.icon.includes('vercel.app') && !data.icon.includes('?v=5') && !data.icon.includes('?v=6') && !data.icon.includes('?v=8') && !data.icon.includes('?v=9') && !data.icon.includes('?v=10');
-        const hasValidCustomBadge = data.badge && !data.badge.includes('vercel.app') && !data.badge.includes('?v=5') && !data.badge.includes('?v=6') && !data.badge.includes('?v=8') && !data.badge.includes('?v=9') && !data.badge.includes('?v=10');
+        const isTrustedPushAssetUrl = (rawUrl) => {
+            if (!rawUrl || typeof rawUrl !== 'string') return false;
+            if (rawUrl.includes('vercel.app') || /[?&]v=(?:5|6|8|9|10)(?:&|$)/.test(rawUrl)) return false;
+            try {
+                const parsed = new URL(rawUrl, baseOrigin);
+                if (parsed.protocol !== 'https:' && parsed.origin !== baseOrigin) return false;
+                const host = parsed.hostname.toLowerCase();
+                return (
+                    parsed.origin === baseOrigin ||
+                    host === 'www.nisha-store.shop' ||
+                    host === 'nisha-store.shop' ||
+                    host === 'cdn.nisha-store.shop' ||
+                    host.endsWith('.supabase.co')
+                );
+            } catch (_) {
+                return false;
+            }
+        };
+
+        const hasValidCustomIcon = isTrustedPushAssetUrl(data.icon);
+        const hasValidCustomBadge = isTrustedPushAssetUrl(data.badge);
 
         const options = {
             body: data.body,

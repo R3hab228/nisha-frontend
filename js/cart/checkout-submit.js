@@ -415,20 +415,26 @@ export async function executeOrderFinal(emailToSave) {
                         if (updatedCart.length === 0 && typeof g.closeModal === 'function') {
                             g.closeModal('checkoutModal');
                         }
-                        throw new Error(serverOrderRes.message || 'Один из товаров уже куплен другим покупателем!');
+                        const unavailErr = /** @type {Error & { status?: number }} */ (new Error(serverOrderRes.message || 'Один из товаров уже куплен другим покупателем!'));
+                        unavailErr.status = 409;
+                        throw unavailErr;
                     }
                     if (serverOrderRes._status && serverOrderRes._status >= 400 && serverOrderRes._status < 500 && serverOrderRes._status !== 404) {
-                        throw new Error(serverOrderRes.message || 'Ошибка проверки данных заказа');
+                        const validationErr = /** @type {Error & { status?: number }} */ (new Error(serverOrderRes.message || 'Ошибка проверки данных заказа'));
+                        validationErr.status = serverOrderRes._status;
+                        throw validationErr;
                     }
                 }
             } catch (serverErr) {
                 const errObj = /** @type {any} */ (serverErr);
                 const errStatus = Number(errObj?.status || errObj?._status || 0);
+                const isClientTimeout = Boolean(errObj?.isTimeout || errObj?.name === 'AbortError' || errObj?.name === 'TimeoutError');
                 const errMsg = serverErr instanceof Error
                     ? serverErr.message
                     : (serverErr && typeof serverErr === 'object' && 'message' in serverErr ? String(errObj.message) : '');
                 if (
                     (errStatus >= 400 && errStatus < 500 && errStatus !== 404) ||
+                    isClientTimeout ||
                     errMsg.includes('уже кто-то купил') ||
                     errMsg.includes('уже куплен') ||
                     errMsg.includes('оформляется другим') ||
@@ -442,7 +448,10 @@ export async function executeOrderFinal(emailToSave) {
                 ) {
                     cartState.isOrderSubmitting = false;
                     resetSubmitButton();
-                    showToast?.(errMsg || tSafe('checkout.validation_error', 'Ошибка проверки данных заказа'), 'error');
+                    const timeoutFallbackMsg = isClientTimeout
+                        ? tSafe('checkout.timeout_check_orders', 'Сервер долго отвечает. Проверьте раздел «Мои заказы», чтобы не создать дубль.')
+                        : (errMsg || tSafe('checkout.validation_error', 'Ошибка проверки данных заказа'));
+                    showToast?.(timeoutFallbackMsg, 'error');
                     return;
                 }
                 console.warn('[ЗАКАЗ] Серверный /api/create-order недоступен, используем прямой RPC фоллбэк:', errMsg);

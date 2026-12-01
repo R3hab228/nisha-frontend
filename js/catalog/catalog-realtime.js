@@ -128,9 +128,9 @@ if (typeof BroadcastChannel !== 'undefined' && typeof window !== 'undefined' && 
         _catalogBroadcastChannel.onmessage = (event) => {
             const msg = event && event.data;
             if (!msg || !msg.type) return;
-            if (msg.type === 'ITEM_UPSERT' && msg.item) {
+            if (msg.type === 'ITEM_UPSERT' && msg.item && typeof msg.item === 'object' && msg.item.id) {
                 handleRealtimeCatalogEvent({ eventType: 'UPDATE', new: msg.item }, true);
-            } else if (msg.type === 'ITEM_DELETE' && msg.id) {
+            } else if (msg.type === 'ITEM_DELETE' && (typeof msg.id === 'string' || typeof msg.id === 'number') && String(msg.id).trim()) {
                 handleRealtimeCatalogEvent({ eventType: 'DELETE', old: { id: msg.id } }, true);
             }
         };

@@ -3992,8 +3992,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(chatCode).toContain('setBargainDeclined(');
             expect(cartCode).toContain('pending_bargain_');
 
-            // 4. Cart availability check only marks item as sold when found in DB with status === 'sold'
-            expect(cartCode).toContain("const isSold = Boolean(dbItem && dbItem.status === 'sold')");
+            // 4. Cart availability check only marks item as unavailable when found in DB with sold/reserved status (never when !dbItem)
+            expect(cartCode).toContain("const isUnavailable = Boolean(dbItem && (dbItem.status === 'sold' || dbItem.status === 'reserved'))");
             expect(cartCode).not.toContain("const isSold = !dbItem || dbItem.status === 'sold'");
         });
 

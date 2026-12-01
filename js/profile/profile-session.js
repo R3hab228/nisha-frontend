@@ -750,7 +750,7 @@ async function _runCheckSession() {
             navigator.serviceWorker.ready.then(reg => {
                 const subPush = getGlobalFn('subscribeUserToPush');
                 if (subPush) subPush(reg, true);
-            });
+            }).catch(() => {});
         }
 
         if (typeof sb.channel === 'function') {

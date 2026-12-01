@@ -124,31 +124,48 @@ export async function checkCartItemsAvailability() {
         const sb = getSupabaseClient();
         if (!sb || itemIds.length === 0) return;
 
-        const { data: dbItems, error } = await sb.from('items').select('id, name, status').in('id', itemIds);
+        const { data: dbItems, error } = await sb.from('items').select('id, name, status, price, old_price').in('id', itemIds);
         if (dbItems && !error) {
             let hasChanges = false;
+            let hasPriceChanges = false;
             /** @type {string[]} */
-            const soldNames = [];
+            const unavailableNames = [];
             currentCart.forEach(cartItem => {
                 const cId = String(cartItem?.id || cartItem?.item_id || cartItem).trim();
                 const dbItem = dbItems.find((/** @type {any} */ i) => String(i.id).trim() === cId);
-                const isSold = Boolean(dbItem && dbItem.status === 'sold');
-                if (cartItem._isSold !== isSold) {
-                    cartItem._isSold = isSold;
+                const isUnavailable = Boolean(dbItem && (dbItem.status === 'sold' || dbItem.status === 'reserved'));
+                if (cartItem._isSold !== isUnavailable) {
+                    cartItem._isSold = isUnavailable;
                     hasChanges = true;
                 }
-                if (isSold) {
-                    soldNames.push(cartItem.name || 'Товар');
+                if (dbItem && typeof dbItem.price === 'number' && dbItem.price > 0 && !cartItem._bargainApplied && !cartItem.bargainPrice) {
+                    if (Number(cartItem.price) !== dbItem.price) {
+                        cartItem.price = dbItem.price;
+                        hasChanges = true;
+                        hasPriceChanges = true;
+                    }
+                    if (dbItem.old_price !== undefined && cartItem.old_price !== dbItem.old_price) {
+                        cartItem.old_price = dbItem.old_price;
+                        hasChanges = true;
+                    }
+                }
+                if (isUnavailable) {
+                    unavailableNames.push(cartItem.name || 'Товар');
                 }
             });
 
+            if (hasPriceChanges && typeof window !== 'undefined' && window.storage && typeof window.storage.setJSON === 'function') {
+                window.storage.setJSON('nisha_cart', currentCart);
+            }
             if (hasChanges) {
                 renderCartItems();
+                if (hasPriceChanges) updateCartUI();
             }
 
-            if (soldNames.length > 0) {
+            if (unavailableNames.length > 0) {
                 const soldMsg = tSafe('messages.item_sold', 'Товар уже куплен');
-                showToast(`⚠️ ${soldMsg}: ${soldNames.at(0)}`, 'error');
+                const safeItemName = String(unavailableNames.at(0) || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+                showToast(`⚠️ ${soldMsg}: ${safeItemName}`, 'error');
             }
         }
     } catch (e) {

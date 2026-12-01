@@ -48,7 +48,7 @@ function renderModalDescriptionContent(item, qaPart = '') {
     const bodyText = (cleanText || (measurements.length > 0 ? '' : defaultDesc)).replaceAll('\r', '').replaceAll('\n', '<br>');
     const domPurify = /** @type {any} */ (globalThis).DOMPurify;
     const safeDescHtml = bodyText
-        ? `<div style="color: #aaa; font-size: 13px;">${domPurify ? domPurify.sanitize(bodyText) : getEscHtml(bodyText)}</div>`
+        ? `<div style="color: #aaa; font-size: 13px;">${domPurify ? domPurify.sanitize(bodyText, { ALLOWED_TAGS: ['br', 'b', 'strong', 'i', 'em'], ALLOWED_ATTR: [], ALLOW_DATA_ATTR: false }) : getEscHtml(bodyText)}</div>`
         : '';
     const measurementsHtml = renderMeasurementsTableHtml(measurements, getEscHtml);
     const sizeTitle = tSafe('product.size', 'РАЗМЕР');
@@ -493,10 +493,10 @@ export function openProductModal(item) {
                 const viewerId = currentUser ? currentUser.id : visitorId;
 
                 const prevViewsCount = Number(item.views_count || 0);
-                sb.rpc('increment_item_views', {
+                Promise.resolve(sb.rpc('increment_item_views', {
                     p_item_uuid: item.id,
                     p_viewer_id: viewerId
-                }).then((/** @type {{ data?: any, error?: any }} */ { data, error }) => {
+                })).then((/** @type {{ data?: any, error?: any }} */ { data, error }) => {
                     if (!error && data !== null) {
                         const stillOpened = getActiveOpenedItem();
                         if (stillOpened && String(stillOpened.id) === String(item.id)) {
@@ -520,7 +520,7 @@ export function openProductModal(item) {
                         viewedItems.push(item.id);
                         if (store) store.setJSON('nisha_added_views', viewedItems);
                     }
-                });
+                }).catch(() => {});
             }
         }
     }

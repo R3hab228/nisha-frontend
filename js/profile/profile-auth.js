@@ -261,6 +261,11 @@ function clearSensitiveUserStorage(prevUserId = null) {
             sessionStorage.removeItem('nisha_checkout_draft');
         }
     } catch {}
+    try {
+        if (typeof caches !== 'undefined' && typeof caches.delete === 'function') {
+            caches.delete('nisha-api-v2').catch(() => {});
+        }
+    } catch {}
 }
 
 /**

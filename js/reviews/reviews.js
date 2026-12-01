@@ -23,12 +23,25 @@ const toCDN = (u) => {
     return fn ? fn(u) : (u || '');
 };
 
+/** @param {any} rawUrl @returns {string} */
+function sanitizeSafeReviewMediaUrl(rawUrl) {
+    const str = String(rawUrl || '').trim();
+    if (!str) return '';
+    const fn = resolveAction('sanitizeHtmlMediaUrl');
+    if (fn) return fn(str) || '';
+    if (/^https?:\/\//i.test(str)) return str;
+    if (str.startsWith('/') && !str.startsWith('//')) return str;
+    return '';
+}
+
 /** @type {any} */
 let _activeReviewLightbox = null;
 
 // Глобальная функция для открытия 1 картинки в PhotoSwipe
 /** @param {any} url */
 async function openReviewImage(url) {
+    const cdnUrl = sanitizeSafeReviewMediaUrl(toCDN(url));
+    if (!cdnUrl) return;
     if (typeof ensurePhotoSwipe === 'function') {
         await ensurePhotoSwipe();
     }
@@ -37,7 +50,6 @@ async function openReviewImage(url) {
         try { _activeReviewLightbox.destroy(); } catch {}
         _activeReviewLightbox = null;
     }
-    const cdnUrl = toCDN(url);
     const lightbox = new window.PhotoSwipeLightbox({
         dataSource: [{ src: cdnUrl, width: 1000, height: 1000 }],
         showHideAnimationType: 'fade',
@@ -109,7 +121,7 @@ async function openReviewsModal() {
             const safeText = sanitizeFn ? sanitizeFn(rev.text) : escapeHtmlSafe(rev.text);
             const safeName = sanitizeFn ? sanitizeFn(rev.user_name) : escapeHtmlSafe(rev.user_name);
             
-            const revImg = rev.item_image ? toCDN(rev.item_image) : '';
+            const revImg = rev.item_image ? sanitizeSafeReviewMediaUrl(toCDN(rev.item_image)) : '';
             const safeRevImg = escHtmlFn ? escHtmlFn(revImg) : escapeAttrSafe(revImg);
             const validImg = revImg && !_failedReviewImages.has(revImg) ? safeRevImg : '';
             const clickAction = validImg ? `data-action="open-review-image" data-img="${validImg}"` : '';

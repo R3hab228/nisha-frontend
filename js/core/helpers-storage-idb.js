@@ -33,31 +33,63 @@ function getWebStore(storeProp) {
 const getLocalStore = () => getWebStore('localStorage');
 const getSessionStore = () => getWebStore('sessionStorage');
 
+let _isCleaningStorage = false;
+/** @type {((this: Storage, key: string, value: string) => void) | null} */
+let _nativeStorageSetItem = null;
+
 /**
  * Enforces retention limits on localStorage history keys to guard against QuotaExceededError.
+ * Guarded against re-entrancy so a failing Storage.prototype.setItem can never infinitely recurse.
  */
 export function cleanStorageLimits() {
+    if (_isCleaningStorage) return;
+    _isCleaningStorage = true;
     try {
+        const localStore = getLocalStore();
+        /** @param {string} key @param {any} val */
+        const writeTrimmedDirect = (key, val) => {
+            const serialized = JSON.stringify(val);
+            if (localStore) {
+                try {
+                    const useNative = Boolean(_nativeStorageSetItem && typeof Storage !== 'undefined' && localStore instanceof Storage);
+                    if (useNative && _nativeStorageSetItem) {
+                        _nativeStorageSetItem.call(localStore, key, serialized);
+                    } else if (typeof localStore.setItem === 'function') {
+                        localStore.setItem(key, serialized);
+                    }
+                    delete _memStorageFallback[key];
+                    return;
+                } catch {
+                    try { localStore.removeItem(key); } catch {}
+                }
+            }
+            _memStorageFallback[key] = serialized;
+        };
+
+        // Always remove legacy duplicate key first to free space before rewriting
+        storage.remove('nisha_recent_searches');
+
         // 1. Cap view history to 30 items
         const hist = storage.getJSON('nisha_history', null);
         if (Array.isArray(hist) && hist.length > 30) {
-            storage.setJSON('nisha_history', hist.slice(0, 30));
+            writeTrimmedDirect('nisha_history', hist.slice(0, 30));
         }
 
         // 2. Cap seen item IDs to 200 items
         const seen = storage.getJSON('nisha_seen_items', null);
         if (Array.isArray(seen) && seen.length > 200) {
-            storage.setJSON('nisha_seen_items', seen.slice(-200));
+            writeTrimmedDirect('nisha_seen_items', seen.slice(-200));
         }
 
         // 3. Cap search history to 15 queries
         const searches = storage.getJSON('nisha_search_history', null) || storage.getJSON('nisha_recent_searches', null);
         if (Array.isArray(searches) && searches.length > 15) {
-            storage.setJSON('nisha_search_history', searches.slice(0, 15));
+            writeTrimmedDirect('nisha_search_history', searches.slice(0, 15));
         }
-        storage.remove('nisha_recent_searches');
     } catch (e) {
         console.warn('Storage cleanup notice:', e);
+    } finally {
+        _isCleaningStorage = false;
     }
 }
 
@@ -264,6 +296,7 @@ if (typeof globalThis !== 'undefined') {
                 return _memStorageFallback;
             };
             const originalSetItem = Storage.prototype.setItem;
+            _nativeStorageSetItem = originalSetItem;
             Storage.prototype.setItem = function(key, value) {
                 const fbMap = getFallbackMap(this);
                 try {

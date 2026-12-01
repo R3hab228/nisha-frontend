@@ -108,9 +108,9 @@ export async function loadAllItems() {
         cachedItems = store ? store.getJSON('nisha_cached_db', null) : null;
         if (cachedItems) {
             if (hasAction('idbSet') && Array.isArray(cachedItems) && cachedItems.length > 0) {
-                invokeAction('idbSet', 'nisha_cached_db', cachedItems).then(() => {
+                Promise.resolve(invokeAction('idbSet', 'nisha_cached_db', cachedItems)).then(() => {
                     if (window.storage) window.storage.remove('nisha_cached_db');
-                });
+                }).catch(() => {});
             }
         }
     }
@@ -277,11 +277,34 @@ export async function loadAllItems() {
     // 4. СИНХРОНИЗАЦИЯ КОРЗИНЫ
     const store = getCatalogStore();
     const userCart = (typeof cart !== 'undefined') ? cart : (window.cart || (store ? store.getJSON('nisha_cart', []) : []));
+    let cartChanged = false;
     const validCart = userCart.filter(cItem => {
         const cId = String(cItem?.id || cItem?.item_id || cItem).trim();
         return catalogById.has(cId);
     });
-    if (validCart.length !== userCart.length) {
+    if (validCart.length !== userCart.length) cartChanged = true;
+    validCart.forEach(cItem => {
+        if (!cItem || typeof cItem !== 'object') return;
+        const cId = String(cItem.id || cItem.item_id || '').trim();
+        const fresh = catalogById.get(cId);
+        if (!fresh) return;
+        const isUnavailable = fresh.status === 'sold' || fresh.status === 'reserved';
+        if (Boolean(cItem._isSold) !== isUnavailable) {
+            cItem._isSold = isUnavailable;
+            cartChanged = true;
+        }
+        if (typeof fresh.price === 'number' && fresh.price > 0 && !cItem._bargainApplied && !cItem.bargainPrice) {
+            if (Number(cItem.price) !== fresh.price) {
+                cItem.price = fresh.price;
+                cartChanged = true;
+            }
+            if (fresh.old_price !== undefined && cItem.old_price !== fresh.old_price) {
+                cItem.old_price = fresh.old_price;
+                cartChanged = true;
+            }
+        }
+    });
+    if (cartChanged) {
         if (typeof cart !== 'undefined') cart = validCart;
         window.cart = validCart;
         if (store) store.setJSON('nisha_cart', validCart);

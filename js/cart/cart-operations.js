@@ -172,7 +172,15 @@ export function addToCartWithAnimation(itemId, btnElement, event) {
     flyingImg.className = 'flying-item';
 
     if (item.images && item.images.length > 0) {
-        flyingImg.style.backgroundImage = `url('${getOptimizedImg(item)}')`;
+        const rawImg = getOptimizedImg(item);
+        const safeCssUrl = hasAction('sanitizeCssMediaUrl')
+            ? invokeAction('sanitizeCssMediaUrl', rawImg)
+            : String(rawImg || '').replace(/['"\\()\r\n]/g, '');
+        if (safeCssUrl) {
+            flyingImg.style.backgroundImage = `url('${safeCssUrl}')`;
+        } else {
+            flyingImg.style.backgroundColor = '#111';
+        }
     } else {
         flyingImg.style.backgroundColor = '#111';
     }

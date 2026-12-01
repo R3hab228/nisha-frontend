@@ -17,7 +17,6 @@ const ALLOWED_STORAGE_PREFIXES = [
     '/storage/v1/object/public/items/'
 ];
 const ALLOWED_FORMATS = new Set(['avif', 'webp', 'jpeg', 'png', 'origin']);
-const ALLOWED_STORAGE_QUERY_KEYS = new Set(['w', 'width', 'h', 'height', 'q', 'quality', 'fmt', 'format', 'download', 'v']);
 const SAFE_STORAGE_HEADERS = ['accept', 'if-none-match', 'if-modified-since', 'range'];
 const SAFE_ITEMS_HEADERS = ['apikey', 'accept', 'prefer', 'accept-profile', 'x-client-info', 'x-supabase-client'];
 const RASTER_OR_VIDEO_RE = /^(?:image\/(?:jpeg|png|webp|avif|gif)|video\/mp4)(?:;|$)/i;
@@ -75,17 +74,6 @@ function buildSafeItemsHeaders(requestHeaders) {
         clean.set('Authorization', `Bearer ${apikey}`);
     }
     return clean;
-}
-
-function buildSanitizedStorageQuery(searchParams) {
-    const clean = new URLSearchParams();
-    for (const [k, v] of searchParams.entries()) {
-        if (ALLOWED_STORAGE_QUERY_KEYS.has(k)) {
-            clean.append(k, v);
-        }
-    }
-    const str = clean.toString();
-    return str ? `?${str}` : '';
 }
 
 function stripResizeParams(searchParams) {
@@ -300,8 +288,8 @@ export default {
                 }
             }
 
-            // Direct edge-cached proxy to Supabase Storage
-            const safeSearch = buildSanitizedStorageQuery(url.searchParams);
+            // Direct edge-cached proxy to Supabase Storage (strip unused resize query params to avoid cache fragmentation)
+            const safeSearch = stripResizeParams(url.searchParams);
             const fullTargetUrl = targetUrl.toString() + safeSearch;
             const cacheKey = new Request(fullTargetUrl, { method: request.method });
             let cachedResponse = await cache.match(cacheKey);

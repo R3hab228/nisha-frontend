@@ -125,7 +125,7 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
         const activeUser = store.user;
         const sb = getSupabase();
         if (activeUser && sb) {
-            sb.from('profiles').update({ last_broadcast_id: bId }).eq('id', activeUser.id).then();
+            Promise.resolve(sb.from('profiles').update({ last_broadcast_id: bId }).eq('id', activeUser.id)).catch(() => {});
         }
     };
 

@@ -230,7 +230,11 @@ export function showToast(message, type = 'success', imgUrl = null, onClick = nu
 
     let html = buildToastThumbHtml(imgUrl, false);
     const safeMsgHtml = (typeof window !== 'undefined' && window.DOMPurify && typeof window.DOMPurify.sanitize === 'function')
-        ? window.DOMPurify.sanitize(rawMsgStr)
+        ? window.DOMPurify.sanitize(rawMsgStr, {
+            ALLOWED_TAGS: ['br', 'b', 'strong', 'i', 'em', 'span'],
+            ALLOWED_ATTR: ['class', 'style'],
+            ALLOW_DATA_ATTR: false
+        })
         : escapeHtml(rawMsgStr).replace(/\bon\w+\s*=/gi, 'data-blocked=');
     html += `<div class="toast-msg-body">${safeMsgHtml}</div>`;
 

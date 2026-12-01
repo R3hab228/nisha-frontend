@@ -366,11 +366,16 @@ async function syncBargainPopupSeenToServer(bargainData) {
     } catch {}
 
     try {
+        const seenClientId = getRuntimeFingerprint() || '';
+        const seenUserId = (window.currentUser && window.currentUser.id) ? String(window.currentUser.id) : null;
+        const seenPayload = {
+            bargainId: bargainData.bargainId || null,
+            itemId: bargainData.itemId || null,
+            ...(seenClientId ? { clientId: seenClientId } : {}),
+            ...(seenUserId ? { userId: seenUserId } : {})
+        };
         if (window.apiClient && typeof window.apiClient.post === 'function') {
-            window.apiClient.post('/api/bargains/seen', {
-                bargainId: bargainData.bargainId || null,
-                itemId: bargainData.itemId || null
-            }, { retries: 1, timeout: 8000 }).catch(() => {});
+            window.apiClient.post('/api/bargains/seen', seenPayload, { retries: 1, timeout: 8000 }).catch(() => {});
         } else {
             const backendUrl = (window.apiClient && typeof window.apiClient.getBaseUrl === 'function')
                 ? window.apiClient.getBaseUrl()
@@ -379,10 +384,7 @@ async function syncBargainPopupSeenToServer(bargainData) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 signal: (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') ? AbortSignal.timeout(6000) : undefined,
-                body: JSON.stringify({
-                    bargainId: bargainData.bargainId || null,
-                    itemId: bargainData.itemId || null
-                })
+                body: JSON.stringify(seenPayload)
             }).catch(() => {});
         }
     } catch {}
@@ -453,7 +455,7 @@ function handleIncomingSupportReply(r, sbClient) {
 
     const markAsRead = () => {
         if (r.id && sbClient) {
-            sbClient.from('support_replies').update({ is_read: true }).eq('id', r.id).then();
+            Promise.resolve(sbClient.from('support_replies').update({ is_read: true }).eq('id', r.id)).catch(() => {});
         }
     };
 
@@ -683,23 +685,25 @@ function checkUnreadSupportReplies(force = false) {
     };
 
     if (activeFp) {
-        activeSb.from('support_replies')
-            .select('id, answer_text')
-            .eq('client_id', activeFp)
-            .eq('is_read', false)
-            .then((/** @type {any} */ { data: replies, error: replErr }) => {
-                if (!replErr) processReplies(replies);
-            });
+        Promise.resolve(
+            activeSb.from('support_replies')
+                .select('id, answer_text')
+                .eq('client_id', activeFp)
+                .eq('is_read', false)
+        ).then((/** @type {any} */ { data: replies, error: replErr }) => {
+            if (!replErr) processReplies(replies);
+        }).catch(() => {});
     }
 
     if (currentUid) {
-        activeSb.from('support_replies')
-            .select('id, answer_text')
-            .eq('client_id', `user_${currentUid}`)
-            .eq('is_read', false)
-            .then((/** @type {any} */ { data: userReplies, error: uErr }) => {
-                if (!uErr) processReplies(userReplies);
-            });
+        Promise.resolve(
+            activeSb.from('support_replies')
+                .select('id, answer_text')
+                .eq('client_id', `user_${currentUid}`)
+                .eq('is_read', false)
+        ).then((/** @type {any} */ { data: userReplies, error: uErr }) => {
+            if (!uErr) processReplies(userReplies);
+        }).catch(() => {});
     }
 }
 

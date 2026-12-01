@@ -88,22 +88,23 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
             const refreshSession = sb.auth.refreshSession;
             if (typeof refreshSession === 'function') {
                 if (!inFlightSessionRefresh) {
-                    inFlightSessionRefresh = Promise.race([
-                        Promise.resolve()
-                            .then(() => refreshSession.call(sb.auth))
-                            .then((refreshed) => {
-                                const nextSess = refreshed?.data?.session || null;
-                                const nextTok = String(nextSess?.access_token || '').trim();
-                                if (!nextTok || isAccessTokenExpiring(nextSess, nextTok, 0)) return '';
-                                return nextTok;
-                            })
-                            .catch(() => ''),
-                        waitMsDelay(4000).then(() => '')
-                    ]).finally(() => {
-                        inFlightSessionRefresh = null;
-                    });
+                    inFlightSessionRefresh = Promise.resolve()
+                        .then(() => refreshSession.call(sb.auth))
+                        .then((refreshed) => {
+                            const nextSess = refreshed?.data?.session || null;
+                            const nextTok = String(nextSess?.access_token || '').trim();
+                            if (!nextTok || isAccessTokenExpiring(nextSess, nextTok, 0)) return '';
+                            return nextTok;
+                        })
+                        .catch(() => '')
+                        .finally(() => {
+                            inFlightSessionRefresh = null;
+                        });
                 }
-                const refreshedTok = await inFlightSessionRefresh;
+                const refreshedTok = await Promise.race([
+                    inFlightSessionRefresh,
+                    waitMsDelay(4000).then(() => '')
+                ]);
                 if (refreshedTok) return refreshedTok;
             }
 
@@ -177,18 +178,27 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
         }
 
         let signal;
+        /** @type {(() => void) | null} */
+        let detachSignalListeners = null;
         if (externalSignal && timeoutSig) {
             if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any === 'function') {
                 signal = AbortSignal.any([externalSignal, timeoutSig]);
             } else if (typeof AbortController !== 'undefined') {
                 const combinedCtrl = new AbortController();
-                const forward = (/** @type {AbortSignal} */ src) => {
-                    if (!combinedCtrl.signal.aborted) combinedCtrl.abort(src.reason);
+                const onExtAbort = () => {
+                    if (!combinedCtrl.signal.aborted) combinedCtrl.abort(externalSignal.reason);
                 };
-                if (externalSignal.aborted) forward(externalSignal);
-                else externalSignal.addEventListener('abort', () => forward(externalSignal), { once: true });
-                if (timeoutSig.aborted) forward(timeoutSig);
-                else timeoutSig.addEventListener('abort', () => forward(timeoutSig), { once: true });
+                const onTimeoutAbort = () => {
+                    if (!combinedCtrl.signal.aborted) combinedCtrl.abort(timeoutSig.reason);
+                };
+                if (externalSignal.aborted) onExtAbort();
+                else externalSignal.addEventListener('abort', onExtAbort, { once: true });
+                if (timeoutSig.aborted) onTimeoutAbort();
+                else timeoutSig.addEventListener('abort', onTimeoutAbort, { once: true });
+                detachSignalListeners = () => {
+                    try { externalSignal.removeEventListener('abort', onExtAbort); } catch {}
+                    try { timeoutSig.removeEventListener('abort', onTimeoutAbort); } catch {}
+                };
                 signal = combinedCtrl.signal;
             } else {
                 signal = externalSignal;
@@ -204,6 +214,10 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 if (fallbackTimer) {
                     clearTimeout(fallbackTimer);
                     fallbackTimer = null;
+                }
+                if (detachSignalListeners) {
+                    detachSignalListeners();
+                    detachSignalListeners = null;
                 }
             }
         };
@@ -332,7 +346,7 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 if (options.mode) fetchOpts.mode = options.mode;
                 if (options.keepalive) fetchOpts.keepalive = options.keepalive;
 
-                const response = await fetch(url, fetchOpts);
+                let response = await fetch(url, fetchOpts);
                 cleanup();
 
                 // Если сервер вернул 401 (например, рассинхрон часов или токен истёк в полёте) — один тихий refresh + повтор
@@ -349,9 +363,8 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                         options = { ...options, _authRetried: true };
                         const retrySig = createTimeoutSignal(timeoutMs, options.signal);
                         try {
-                            const retryResp = await fetch(url, { ...fetchOpts, headers, signal: retrySig.signal });
+                            response = await fetch(url, { ...fetchOpts, headers, signal: retrySig.signal });
                             retrySig.cleanup();
-                            return retryResp;
                         } catch (retryErr) {
                             retrySig.cleanup();
                             throw retryErr;
@@ -438,7 +451,8 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     async function request(endpoint, options = {}) {
         const url = resolveUrl(endpoint);
         const method = String(options.method || 'GET').toUpperCase();
-        const shouldDedupe = Boolean(options.dedupe);
+        // Do not share an in-flight promise when the caller passes an AbortSignal (aborting one caller must not abort another)
+        const shouldDedupe = Boolean(options.dedupe) && !options.signal;
 
         let dedupeKey = null;
         if (shouldDedupe && !isFormDataBody(options.body)) {
@@ -509,7 +523,7 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     function postForm(endpoint, formData, options = {}) {
         return request(endpoint, {
             timeout: UPLOAD_TIMEOUT_MS,
-            retries: 2,
+            retries: options.idempotencyKey ? 2 : 0,
             retryDelay: 1500,
             ...options,
             method: 'POST',
