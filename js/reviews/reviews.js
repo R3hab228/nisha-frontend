@@ -319,61 +319,25 @@ function promptOrderReview(orderId, itemName, itemImage, itemId) {
 }
 window.promptOrderReview = promptOrderReview;
 
-// Защищенная отправка отзыва (сначала бэкенд API с service_role и обходом RLS, затем фолбэк на Supabase)
-/** @param {any} payload */
+// Защищенная отправка отзыва строго через бэкенд API (service_role, валидация, rate-limit, Telegram-уведомление)
+/**
+ * @param {any} payload
+ * @returns {Promise<{ success: boolean, data?: any, error?: any }>}
+ */
 async function sendReviewPayload(payload) {
-    // 1. Приоритетный защищенный канал через бэкенд API (service_role, обход RLS, валидация, Telegram-уведомление)
-    if (window.apiClient && typeof window.apiClient.post === 'function') {
-        try {
-            const apiRes = await window.apiClient.post('/api/reviews', payload, { timeout: 12000, retries: 1 });
-            if (apiRes && apiRes.success) {
-                return { success: true, data: apiRes.data };
-            }
-            if (apiRes && apiRes.message) {
-                return { success: false, error: new Error(apiRes.message) };
-            }
-        } catch (apiErr) {
-            const errObj = /** @type {any} */ (apiErr);
-            console.warn('[REVIEWS] Backend API error, attempting direct Supabase fallback:', errObj?.message);
-            // Если клиент получил явную ошибку валидации от бэкенда (400), возвращаем ее
-            if (errObj?.status === 400 || (errObj?.message && String(errObj.message).includes('короткий'))) {
-                return { success: false, error: apiErr };
-            }
+    if (!window.apiClient || typeof window.apiClient.post !== 'function') {
+        return { success: false, error: new Error('Сервер отзывов временно недоступен') };
+    }
+
+    try {
+        const apiRes = await window.apiClient.post('/api/reviews', payload, { timeout: 12000, retries: 1 });
+        if (apiRes && apiRes.success) {
+            return { success: true, data: apiRes.data };
         }
+        return { success: false, error: new Error((apiRes && apiRes.message) || 'Не удалось сохранить отзыв') };
+    } catch (apiErr) {
+        return { success: false, error: apiErr };
     }
-
-    // 2. Фолбэк на прямой Supabase инсерт
-    const sb = getRuntimeSupabase();
-    if (!sb) {
-        return { success: false, error: new Error('База данных временно недоступна') };
-    }
-
-    const activeUser = getRuntimeUser();
-    /** @type {Record<string, any>} */
-    const directPayload = {
-        user_name: payload.user_name || payload.userName || 'User',
-        text: payload.text,
-        rating: payload.rating || 5,
-        is_published: true
-    };
-    if (payload.order_id || payload.orderId) directPayload.order_id = payload.order_id || payload.orderId;
-    if (payload.item_id || payload.itemId) directPayload.item_id = payload.item_id || payload.itemId;
-    if (payload.item_image || payload.itemImage) directPayload.item_image = payload.item_image || payload.itemImage;
-    if (activeUser && activeUser.id) directPayload.user_id = activeUser.id;
-
-    let res = await sb.from('reviews').insert([directPayload]).select();
-    if (res.error) {
-        // Если ошибка отсутствия колонки user_id в схеме, повторяем без нее
-        if (directPayload.user_id && res.error.message && res.error.message.includes('column')) {
-            delete directPayload.user_id;
-            res = await sb.from('reviews').insert([directPayload]).select();
-        }
-    }
-
-    if (res.error) {
-        return { success: false, error: res.error };
-    }
-    return { success: true, data: res.data };
 }
 window.sendReviewPayload = sendReviewPayload;
 

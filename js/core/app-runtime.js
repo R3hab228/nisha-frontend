@@ -183,6 +183,31 @@ export function initSupabaseRuntime(storage) {
         return fetch(targetUrl, opts);
     };
 
+    /**
+     * Добавляет заголовок x-client-id для прямых REST-запросов Supabase (для строгой RLS-изоляции support_replies),
+     * не затрагивая кэшируемые CDN-запросы каталога.
+     * @param {RequestInit | undefined} opts
+     * @returns {RequestInit | undefined}
+     */
+    const withClientIdHeader = (opts) => {
+        let clientId = '';
+        try {
+            if (typeof window !== 'undefined' && typeof window.getClientFingerprint === 'function') {
+                clientId = String(window.getClientFingerprint() || '').trim();
+            }
+            if (!clientId && typeof localStorage !== 'undefined') {
+                clientId = String(localStorage.getItem('nisha_client_id') || '').trim();
+            }
+        } catch {}
+        if (!clientId || clientId.length < 8) return opts;
+
+        const headers = new Headers(opts?.headers || undefined);
+        if (!headers.has('x-client-id')) {
+            headers.set('x-client-id', clientId);
+        }
+        return { ...(opts || {}), headers };
+    };
+
     _supabase = clientCreator(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
             flowType: 'pkce',
@@ -199,7 +224,10 @@ export function initSupabaseRuntime(storage) {
                         .then((res) => (res && res.ok ? res : fetchWithTimeout(url, options, 12000)))
                         .catch(() => fetchWithTimeout(url, options, 12000));
                 }
-                return fetchWithTimeout(url, options, 15000);
+                const enrichedOptions = (typeof url === 'string' && url.includes('/rest/v1/'))
+                    ? withClientIdHeader(options)
+                    : options;
+                return fetchWithTimeout(url, enrichedOptions, 15000);
             }
         }
     });

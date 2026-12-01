@@ -115,18 +115,20 @@ export async function runGenerateAndSendOTP(ctx) {
         return;
     }
 
-    // 1. Проверяем черный список
-    let blacklisted = null;
+    // 1. Проверяем черный список через защищенный серверный API (без прямого чтения таблицы blacklist)
+    let isBlacklisted = false;
     try {
-        const blRes = await sb.from('blacklist').select('phone').eq('phone', cleanPhone).limit(1);
-        blacklisted = blRes?.data || null;
+        const client = (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function')
+            ? window.apiClient
+            : _apiClient;
+        if (client && typeof client.post === 'function') {
+            const blRes = await client.post('/api/auth/check-blacklist', { phone: cleanPhone }, { timeout: 6000, retries: 1 });
+            isBlacklisted = Boolean(blRes && blRes.blacklisted);
+        }
     } catch (err) {
-        console.error('[OTP] blacklist check error:', err);
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        ctx.setOtpButtonDefault(btnOtp);
-        return;
+        console.warn('[OTP] blacklist check warning:', err);
     }
-    if (blacklisted && blacklisted.length > 0) {
+    if (isBlacklisted) {
         const statusEl = document.getElementById('otpStatus');
         const secBlockedText = tSafe('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН');
         if (statusEl) statusEl.innerHTML = `<span class="otp-status-blocked">${secBlockedText}</span>`;
@@ -178,7 +180,15 @@ export async function runGenerateAndSendOTP(ctx) {
         otpError = err;
     }
     if (otpError) {
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
+        const errText = String(otpError?.message || '');
+        if (/BLACKLISTED/i.test(errText)) {
+            const statusEl = document.getElementById('otpStatus');
+            const secBlockedText = tSafe('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН');
+            if (statusEl) statusEl.innerHTML = `<span class="otp-status-blocked">${secBlockedText}</span>`;
+            showToast(tSafe('auth.access_denied', 'Доступ запрещен'), 'error');
+        } else {
+            showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
+        }
         stopOtpCountdown();
         ctx.setOtpButtonDefault(btnOtp);
         return;

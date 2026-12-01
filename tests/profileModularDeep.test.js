@@ -403,31 +403,29 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         contacts.resetContactOtpTestFlags();
         profileState.currentUser = { id: 'user-otp-1' };
 
-        // Blacklisted phone rejection
+        // Blacklisted phone rejection (checked via backend /api/auth/check-blacklist)
         const phoneInput = document.getElementById('profilePhoneInput');
         phoneInput.value = '0991112233';
-        mockSupabase.from.mockImplementation((table) => {
-            if (table === 'blacklist') {
-                return { select: () => ({ eq: () => ({ limit: async () => ({ data: [{ phone: '+380991112233' }], error: null }) }) }) };
-            }
-            return { select: () => ({ neq: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }), ilike: () => ({ limit: async () => ({ data: [] }) }) }) }) };
-        });
+        window.apiClient = {
+            post: vi.fn(async (url) => {
+                if (url === '/api/auth/check-blacklist') return { success: true, blacklisted: true };
+                return { success: true };
+            })
+        };
+        mockSupabase.from.mockImplementation(() => (
+            { select: () => ({ neq: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }), ilike: () => ({ limit: async () => ({ data: [] }) }) }) }) }
+        ));
         await contacts.saveContactFromInput('phone', false);
         expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('ЗАБЛОКИРОВАН'), 'error');
 
         // Clean phone passes -> RPC generate_secure_otp + deep link + 10s cooldown
-        mockSupabase.from.mockImplementation((table) => {
-            if (table === 'blacklist') {
-                return { select: () => ({ eq: () => ({ limit: async () => ({ data: [], error: null }) }) }) };
-            }
-            return {
-                select: () => ({
-                    eq: () => ({ single: async () => ({ data: { phone: '+380991112233', tg: '@linked_tg' }, error: null }) }),
-                    neq: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }), ilike: () => ({ limit: async () => ({ data: [] }) }) })
-                }),
-                update: () => ({ eq: async () => ({ error: null }) })
-            };
-        });
+        mockSupabase.from.mockImplementation(() => ({
+            select: () => ({
+                eq: () => ({ single: async () => ({ data: { phone: '+380991112233', tg: '@linked_tg' }, error: null }) }),
+                neq: () => ({ eq: () => ({ limit: async () => ({ data: [] }) }), ilike: () => ({ limit: async () => ({ data: [] }) }) })
+            }),
+            update: () => ({ eq: async () => ({ error: null }) })
+        }));
         mockSupabase.rpc.mockImplementation(async (name) => {
             if (name === 'check_contact_available') return { data: true, error: null };
             if (name === 'generate_secure_otp') return { error: null };
@@ -437,6 +435,7 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
 
         window.apiClient = {
             post: vi.fn(async (url, body) => {
+                if (url === '/api/auth/check-blacklist') return { success: true, blacklisted: false };
                 if (url === '/api/auth/telegram-link-token' && body?.type === 'otp') {
                     return { success: true, token: 'otpt_mocktoken1234567890', botUrl: 'https://t.me/nisha_store1_bot?start=otpt_mocktoken1234567890' };
                 }

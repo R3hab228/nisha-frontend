@@ -531,10 +531,12 @@ export async function saveContactFromInput(type, isModal = false) {
             return;
         }
         try {
-            const { data: blacklisted } = await sb.from('blacklist').select('phone').eq('phone', clean).limit(1);
-            if (blacklisted && blacklisted.length > 0) {
-                notifyToast(tProfile('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН'), 'error');
-                return;
+            if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
+                const blRes = await window.apiClient.post('/api/auth/check-blacklist', { phone: clean }, { timeout: 6000, retries: 1 });
+                if (blRes && blRes.blacklisted) {
+                    notifyToast(tProfile('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН'), 'error');
+                    return;
+                }
             }
         } catch {}
         rpcAvailVal = clean;
@@ -597,7 +599,13 @@ export async function saveContactFromInput(type, isModal = false) {
         const { error: otpError } = await sb.rpc('generate_secure_otp', { p_phone: otpTarget });
         if (otpError) {
             console.error(`OTP generate error (${type}):`, otpError);
-            notifyToast(tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'), 'error');
+            const isBlockedErr = /BLACKLISTED/i.test(String(otpError?.message || ''));
+            notifyToast(
+                isBlockedErr
+                    ? tProfile('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН')
+                    : tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'),
+                'error'
+            );
             if (saveBtn) {
                 saveBtn.disabled = false;
                 saveBtn.textContent = '✓';

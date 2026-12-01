@@ -285,7 +285,6 @@ export async function executeOrderFinal(emailToSave) {
         const paymentMethod = (lowerPmVal.includes('200') || lowerPmVal.includes('налож') || lowerPmVal.includes('наклад') || lowerPmVal.includes('delivery') || lowerPmVal.includes('cod'))
             ? 'Наложка (предоплата 200грн)'
             : 'Полная предоплата';
-        const nameWithPayment = paymentMethod ? name + ' [' + paymentMethod + ']' : name;
 
         const currentCart = getActiveCart();
         const orderItemIds = currentCart.map(i => i.id);
@@ -470,23 +469,7 @@ export async function executeOrderFinal(emailToSave) {
                         finalOrderItems = atomicRpc.data.items;
                     }
                 } else {
-                    let { data: fbOrderId, error: orderError } = await sb.rpc('create_secure_order', rpcParams);
-
-                    if (orderError && (orderError.message.includes('p_payment_method') || orderError.message.includes('create_secure_order') || orderError.code === 'PGRST202')) {
-                        console.warn('[ЗАКАЗ] Используем обратную совместимость create_secure_order:', orderError.message);
-                        delete rpcParams.p_payment_method;
-                        rpcParams.p_name = nameWithPayment;
-                        const fallbackRes = await sb.rpc('create_secure_order', rpcParams);
-                        fbOrderId = fallbackRes.data;
-                        orderError = fallbackRes.error;
-                    }
-
-                    if (orderError) throw orderError;
-                    orderId = fbOrderId;
-
-                    try {
-                        await sb.from('orders').update({ status: 'В обработке', payment_method: paymentMethod }).eq('id', orderId);
-                    } catch {}
+                    throw atomicRpc.error || new Error('Ошибка оформления заказа');
                 }
             }
 
@@ -523,7 +506,7 @@ export async function executeOrderFinal(emailToSave) {
                     window.apiClient.post('/api/link-orders', { userId: user.id, phone: phone }, { timeout: 8000 }).catch(() => {});
                 }
 
-                if (typeof window.userProfile === 'object' && window.userProfile && !window.userProfile.phone && sb) {
+                if (isVerifiedForLink && typeof window.userProfile === 'object' && window.userProfile && !window.userProfile.phone && sb) {
                     window.userProfile.phone = phone;
                     sb.from('profiles').update({ phone: phone }).eq('id', user.id).then(() => {
                         invokeAction('renderProfilePhone', phone);
