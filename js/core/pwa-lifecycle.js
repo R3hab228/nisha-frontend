@@ -609,11 +609,16 @@ export function initPwaLifecycle() {
 
     window.addEventListener('offline', handleNetworkOffline);
     window.addEventListener('online', handleNetworkOnline);
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        handleNetworkOffline();
+    }
 }
 
 registerActions({
     dismissNetError,
     'dismiss-net-error': dismissNetError,
+    handleNetworkOffline,
+    handleNetworkOnline,
     isPwaAlreadyInstalled,
     maybeShowPostOrderPwaBroadcast
 });
