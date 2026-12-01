@@ -25,15 +25,41 @@ let _supportRepliesInitialized = false;
 let _supportInitRetries = 0;
 const MAX_SUPPORT_INIT_RETRIES = 6;
 
+/** @param {string} key @returns {string | null} */
+function safeReadChatStorage(key) {
+    try {
+        const st = typeof window !== 'undefined' ? (window.storage || window.safeStorage) : null;
+        if (st && typeof st.get === 'function') {
+            const val = st.get(key);
+            if (val !== null && val !== undefined) return String(val);
+        }
+        return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null;
+    } catch {
+        return null;
+    }
+}
+
+/** @param {string} key @param {string} val */
+function safeWriteChatStorage(key, val) {
+    try {
+        const st = typeof window !== 'undefined' ? (window.storage || window.safeStorage) : null;
+        if (st && typeof st.set === 'function') {
+            st.set(key, val);
+            return;
+        }
+        if (typeof localStorage !== 'undefined') localStorage.setItem(key, val);
+    } catch {}
+}
+
 /** @param {string | number} key */
 function hasSeenBargainPopup(key) {
     if (!key) return false;
     try {
-        const raw = localStorage.getItem(BARGAIN_SEEN_STORAGE_KEY);
+        const raw = safeReadChatStorage(BARGAIN_SEEN_STORAGE_KEY);
         if (!raw) return false;
         const list = JSON.parse(raw);
         return Array.isArray(list) && list.includes(String(key));
-    } catch (e) {
+    } catch {
         return false;
     }
 }
@@ -42,12 +68,12 @@ function hasSeenBargainPopup(key) {
 function markBargainPopupAsSeen(key) {
     if (!key) return;
     try {
-        const raw = localStorage.getItem(BARGAIN_SEEN_STORAGE_KEY);
+        const raw = safeReadChatStorage(BARGAIN_SEEN_STORAGE_KEY);
         const list = raw ? JSON.parse(raw) : [];
         if (!list.includes(String(key))) {
             list.push(String(key));
             if (list.length > 100) list.shift();
-            localStorage.setItem(BARGAIN_SEEN_STORAGE_KEY, JSON.stringify(list));
+            safeWriteChatStorage(BARGAIN_SEEN_STORAGE_KEY, JSON.stringify(list));
         }
     } catch {}
 }
@@ -57,7 +83,7 @@ function isSupportReplySeen(id) {
     if (!id) return false;
     if (_shownSupportReplyIds.has(String(id))) return true;
     try {
-        const raw = localStorage.getItem(SUPPORT_REPLY_SEEN_STORAGE_KEY);
+        const raw = safeReadChatStorage(SUPPORT_REPLY_SEEN_STORAGE_KEY);
         if (raw) {
             const list = JSON.parse(raw);
             if (Array.isArray(list) && list.includes(String(id))) return true;
@@ -71,12 +97,12 @@ function markSupportReplyAsSeen(id) {
     if (!id) return;
     _shownSupportReplyIds.add(String(id));
     try {
-        const raw = localStorage.getItem(SUPPORT_REPLY_SEEN_STORAGE_KEY);
+        const raw = safeReadChatStorage(SUPPORT_REPLY_SEEN_STORAGE_KEY);
         const list = raw ? JSON.parse(raw) : [];
         if (!list.includes(String(id))) {
             list.push(String(id));
             if (list.length > 100) list.shift();
-            localStorage.setItem(SUPPORT_REPLY_SEEN_STORAGE_KEY, JSON.stringify(list));
+            safeWriteChatStorage(SUPPORT_REPLY_SEEN_STORAGE_KEY, JSON.stringify(list));
         }
     } catch {}
 }

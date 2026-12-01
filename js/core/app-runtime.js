@@ -1,8 +1,8 @@
 // @ts-check
 // ==========================================
 // NISHA CORE — APPLICATION RUNTIME CONTROLLERS
-// Плавный скролл Lenis (desktop), FAB-скролл, инициализация клиента Supabase,
-// телефонные маски IMask и отложенный @formkit/auto-animate.
+// Плавный скролл Lenis (desktop), FAB-скролл, инициализация клиента Supabase
+// и телефонные маски IMask.
 // ==========================================
 
 import { emitAppEvent, invokeAction } from './action-registry.js';
@@ -142,6 +142,9 @@ export function initFabScrollBehavior() {
             window.requestAnimationFrame(() => {
                 if (!fabEl) fabEl = document.querySelector('.fab-propose');
                 const currentScrollY = window.scrollY || document.documentElement.scrollTop;
+                if (currentScrollY > 30) {
+                    /** @type {any} */ (window).__nishaUserScrolledEarly = true;
+                }
 
                 if (Math.abs(currentScrollY - lastScrollY) > 12) {
                     const isScrollingDown = currentScrollY > lastScrollY && currentScrollY > 150;
@@ -354,39 +357,8 @@ export function initPhoneInputMasks() {
 }
 
 /**
- * Отложенно подключает @formkit/auto-animate к сетке истории просмотров.
+ * Устаревший хук (заменён на нативные CSS @starting-style переходы в css/09-view-transitions-features.css).
  */
 export function scheduleHistoryAutoAnimate() {
-    const initAutoAnimate = async () => {
-        const hGrid = /** @type {any} */ (document.getElementById('historyGrid'));
-        if (!hGrid) return;
-        const g = /** @type {any} */ (globalThis);
-        const animFn = (typeof window !== 'undefined' && window.autoAnimate) || (typeof g.autoAnimate === 'function' ? g.autoAnimate : null);
-        if (animFn) {
-            hGrid._nishaAutoAnimateCtrl = animFn(hGrid) || null;
-        } else {
-            try {
-                const mod = await import('@formkit/auto-animate');
-                const fn = mod.default || /** @type {any} */ (mod).autoAnimate || mod;
-                if (typeof fn === 'function') {
-                    window.autoAnimate = fn;
-                    hGrid._nishaAutoAnimateCtrl = fn(hGrid) || null;
-                }
-            } catch {
-                try {
-                    const fallbackUrl = 'https://cdn.jsdelivr.net/npm/@formkit/auto-animate@0.8.2/index.min.js';
-                    const fallbackMod = await import(/* @vite-ignore */ fallbackUrl);
-                    if (fallbackMod && fallbackMod.default) {
-                        window.autoAnimate = fallbackMod.default;
-                        hGrid._nishaAutoAnimateCtrl = fallbackMod.default(hGrid) || null;
-                    }
-                } catch {}
-            }
-        }
-    };
-    if ('requestIdleCallback' in window) {
-        requestIdleCallback(initAutoAnimate, { timeout: 3000 });
-    } else {
-        setTimeout(initAutoAnimate, 1500);
-    }
+    // No-op: переходы карточек истории выполняются нативным CSS без JS-библиотеки
 }

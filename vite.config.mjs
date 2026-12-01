@@ -197,7 +197,6 @@ export default defineConfig({
             if (id.includes('driver.js')) return 'feature-driver';
             if (id.includes('sortablejs')) return 'feature-sortable';
             if (id.includes('jsbarcode')) return 'feature-jsbarcode';
-            if (id.includes('auto-animate')) return 'feature-autoanimate';
             if (id.includes('lenis')) return 'feature-lenis';
             if (id.includes('fuse.js')) return 'feature-fuse';
             if (id.includes('imask')) return 'feature-imask';
@@ -229,6 +228,9 @@ export default defineConfig({
           }
           if (id.includes('/js/catalog/live-search') || id.includes('\\js\\catalog\\live-search')) {
             return 'app-search';
+          }
+          if (id.includes('/js/catalog/catalog-ui-info') || id.includes('\\js\\catalog\\catalog-ui-info')) {
+            return 'app-catalog-info';
           }
           if (id.includes('/js/catalog/') || id.includes('\\js\\catalog\\')) {
             return 'app-catalog';

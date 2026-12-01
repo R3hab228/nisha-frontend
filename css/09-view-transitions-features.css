@@ -384,3 +384,18 @@ html.keyboard-open #liveSearchDropdown {
 html.low-power-mode header:not(.driver-popover-title) {
     animation: none !important;
 }
+
+/* Native zero-JS entrance transition for recently viewed history cards (replaces @formkit/auto-animate) */
+@supports (transition-behavior: allow-discrete) {
+    @media (prefers-reduced-motion: no-preference) {
+        #historyGrid .history-card {
+            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @starting-style {
+            #historyGrid .history-card {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+        }
+    }
+}

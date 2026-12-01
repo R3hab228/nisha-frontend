@@ -532,6 +532,15 @@ const preloadSecondaryModules = () => {
     }, 1200);
 };
 
+const loadCatalogInfoModule = registerLazyModuleBridge(
+    () => import('../catalog/catalog-ui-info.js'),
+    [
+        ['showBadgeInfo', 'show-badge-info'],
+        'flushPendingBroadcast',
+        'startOnboardingTour'
+    ]
+);
+
 registerAction('prewarmProductModule', () => {
     loadProductModule();
 });
@@ -548,6 +557,7 @@ export {
     loadProfileModalModule,
     loadSoundModule,
     loadLiveSearchModule,
+    loadCatalogInfoModule,
     loadDropModule,
     loadReviewsModule,
     loadChatModule,

@@ -5,6 +5,8 @@
 // Win95-полоской бесплатной доставки и промо-баннером.
 // ==========================================
 
+import '../../css/lazy-feature-flags.css';
+
 /**
  * @typedef {Object} FeatureFlagReader
  * @property {(flagKey: string, defaultValue?: boolean) => boolean} isFeatureEnabled

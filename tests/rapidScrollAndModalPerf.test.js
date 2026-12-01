@@ -101,10 +101,10 @@ describe('Rapid Scroll, Fast Open/Close Modal Stability & Instant Cold-Open (Ord
         expect(suppressIdx).toBeGreaterThan(addIdx);
         expect(suppressIdx).toBeLessThan(setJsonIdx);
 
-        // 2. renderHistory disables @formkit/auto-animate during bulk replaceChildren and defers VanillaTilt init
-        expect(productHistorySrc).toContain('autoAnimCtrl.disable()');
+        // 2. renderHistory defers native rAF tilt init and uses zero @formkit/auto-animate dependency
         expect(productHistorySrc).toContain('initHistoryTiltWhenIdle');
-        expect(appRuntimeSrc).toContain('_nishaAutoAnimateCtrl');
+        expect(productHistorySrc).not.toContain('vanilla-tilt');
+        expect(appRuntimeSrc).not.toContain('@formkit/auto-animate');
 
         // 3. Lenis resets stale timestamp on stop/start & clamps deltaTime gap, and defers resize to rAF (no sync layout thrash)
         expect(appRuntimeSrc).toContain('lenis.time = 0');

@@ -170,7 +170,7 @@ export async function startOnboardingTour() {
         }
 
         const currentScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-        if (currentScrollY > 30) {
+        if (currentScrollY > 30 || Boolean(/** @type {any} */ (window).__nishaUserScrolledEarly)) {
             stopTourWait();
             store.set('nisha_tour_done', 'true');
             flushPendingBroadcast();

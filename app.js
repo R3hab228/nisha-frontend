@@ -21,8 +21,7 @@ import {
     initDesktopLenisController,
     initFabScrollBehavior,
     initSupabaseRuntime,
-    initPhoneInputMasks,
-    scheduleHistoryAutoAnimate
+    initPhoneInputMasks
 } from './js/core/app-runtime.js';
 import { createSiteBroadcastController } from './js/core/app-broadcast.js';
 
@@ -287,7 +286,6 @@ async function initApp() {
         const langPromise = initAppLanguage();
 
         initPhoneInputMasks();
-        scheduleHistoryAutoAnimate();
 
         if (typeof window.checkRules === 'function') window.checkRules();
         if (typeof window.updateCartUI === 'function') window.updateCartUI();

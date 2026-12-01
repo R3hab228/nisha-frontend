@@ -29,6 +29,7 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
 
         expect(viteCfg).toContain("return 'app-measurements'");
         expect(viteCfg).toContain("return 'app-pwa'");
+        expect(viteCfg).toContain("return 'app-catalog-info'");
         expect(viteCfg).toContain('auth-otp-flow');
         expect(viteCfg).toContain('syncLocalesPlugin()');
         expect(profileBundle).toContain('lazy-profile-modal.css');

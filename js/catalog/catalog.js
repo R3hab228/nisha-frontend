@@ -5,4 +5,5 @@
 // ==========================================
 
 export * from './catalog-core.js';
+export * from './catalog-ui-info.js';
 export * from './measurements.js';

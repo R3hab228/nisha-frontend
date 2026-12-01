@@ -366,13 +366,6 @@ export function renderHistory() {
         return;
     }
 
-    // Отключаем @formkit/auto-animate на время массовой перестройки 30 карточек,
-    // чтобы не запускать 60 getBoundingClientRect + Web Animations на каждом обновлении истории.
-    const autoAnimCtrl = container._nishaAutoAnimateCtrl;
-    if (autoAnimCtrl && typeof autoAnimCtrl.disable === 'function') {
-        try { autoAnimCtrl.disable(); } catch {}
-    }
-
     if (typeof container.replaceChildren === 'function') container.replaceChildren();
     else container.innerHTML = '';
 
@@ -484,22 +477,11 @@ export function renderHistory() {
 
     if (renderedCount === 0) {
         section.style.display = 'none';
-        if (autoAnimCtrl && typeof autoAnimCtrl.enable === 'function') {
-            try { autoAnimCtrl.enable(); } catch {}
-        }
         return;
     }
 
     section.style.display = 'block';
     container.appendChild(fragment);
-
-    if (autoAnimCtrl && typeof autoAnimCtrl.enable === 'function') {
-        const reenableAnim = () => {
-            try { autoAnimCtrl.enable(); } catch {}
-        };
-        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reenableAnim);
-        else setTimeout(reenableAnim, 32);
-    }
 
     if (_historyTiltTimer !== null) {
         clearTimeout(_historyTiltTimer);
