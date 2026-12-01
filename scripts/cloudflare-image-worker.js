@@ -10,8 +10,56 @@
  */
 
 const SUPABASE_ORIGIN = 'https://nmpuefxqtkhvtltdvllz.supabase.co';
-const ALLOWED_PATH_PREFIXES = ['/storage/v1/object/public/'];
+const ALLOWED_PATH_PREFIXES = [
+    '/storage/v1/object/public/items-images/',
+    '/storage/v1/object/public/proposals/',
+    '/storage/v1/object/public/items/'
+];
 const ALLOWED_FORMATS = new Set(['avif', 'webp', 'jpeg', 'png', 'origin']);
+const ALLOWED_QUERY_KEYS = new Set(['w', 'width', 'h', 'height', 'q', 'quality', 'fmt', 'format', 'download', 'v']);
+const SAFE_FORWARD_HEADERS = ['accept', 'if-none-match', 'if-modified-since', 'range'];
+const RASTER_OR_VIDEO_RE = /^(?:image\/(?:jpeg|png|webp|avif|gif)|video\/mp4)(?:;|$)/i;
+
+function buildSafeOriginHeaders(requestHeaders) {
+    const clean = new Headers();
+    for (const key of SAFE_FORWARD_HEADERS) {
+        const val = requestHeaders.get(key);
+        if (val) clean.set(key, val);
+    }
+    return clean;
+}
+
+function buildSanitizedQuery(searchParams) {
+    const clean = new URLSearchParams();
+    for (const [k, v] of searchParams.entries()) {
+        if (ALLOWED_QUERY_KEYS.has(k)) {
+            clean.append(k, v);
+        }
+    }
+    const str = clean.toString();
+    return str ? `?${str}` : '';
+}
+
+function hasPathTraversal(pathname) {
+    const lower = pathname.toLowerCase();
+    if (lower.includes('..') || lower.includes('%2e') || lower.includes('%2f') || lower.includes('%5c') || lower.includes('\\')) {
+        return true;
+    }
+    try {
+        const decoded = decodeURIComponent(pathname);
+        if (decoded.includes('..') || decoded.includes('\\')) return true;
+    } catch {
+        return true;
+    }
+    return false;
+}
+
+function applySafeContentSecurity(headers) {
+    const ct = (headers.get('Content-Type') || '').trim();
+    if (!RASTER_OR_VIDEO_RE.test(ct)) {
+        headers.set('Content-Security-Policy', 'sandbox');
+    }
+}
 
 function resolveTargetFormat(url, request) {
     const explicitFmt = (url.searchParams.get('fmt') || url.searchParams.get('format') || '').toLowerCase().trim();
@@ -42,11 +90,12 @@ export default {
         }
 
         const url = new URL(request.url);
-        if (!ALLOWED_PATH_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
+        if (hasPathTraversal(url.pathname) || !ALLOWED_PATH_PREFIXES.some(prefix => url.pathname.startsWith(prefix))) {
             return new Response('Forbidden', { status: 403 });
         }
 
         const targetUrl = new URL(url.pathname, SUPABASE_ORIGIN);
+        const safeOriginHeaders = buildSafeOriginHeaders(request.headers);
 
         // Parse query params for resizing
         const width = url.searchParams.get('w') || url.searchParams.get('width');
@@ -60,6 +109,8 @@ export default {
 
         // Cloudflare Image Resizing options
         if (isImage && (hasResizeParams || width)) {
+            const parsedWidth = width ? Number.parseInt(width, 10) : NaN;
+            const parsedHeight = height ? Number.parseInt(height, 10) : NaN;
             const cfOptions = {
                 cacheEverything: true,
                 cacheTtl: 2592000,
@@ -70,12 +121,16 @@ export default {
                     metadata: 'none',
                 }
             };
-            if (width) cfOptions.image.width = Math.min(2400, Math.max(32, Number.parseInt(width, 10)));
-            if (height) cfOptions.image.height = Math.min(2400, Math.max(32, Number.parseInt(height, 10)));
+            if (Number.isFinite(parsedWidth) && parsedWidth > 0) {
+                cfOptions.image.width = Math.min(2400, Math.max(32, parsedWidth));
+            }
+            if (Number.isFinite(parsedHeight) && parsedHeight > 0) {
+                cfOptions.image.height = Math.min(2400, Math.max(32, parsedHeight));
+            }
 
             try {
                 const response = await fetch(targetUrl.toString(), {
-                    headers: request.headers,
+                    headers: safeOriginHeaders,
                     cf: cfOptions
                 });
 
@@ -85,6 +140,7 @@ export default {
                     newHeaders.set('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400, immutable');
                     newHeaders.set('Vary', 'Accept');
                     newHeaders.set('X-Content-Type-Options', 'nosniff');
+                    applySafeContentSecurity(newHeaders);
                     return new Response(response.body, {
                         status: response.status,
                         headers: newHeaders
@@ -98,13 +154,14 @@ export default {
 
         // Direct edge-cached proxy to Supabase Storage
         const cache = caches.default;
-        const fullTargetUrl = targetUrl.toString() + url.search;
-        const cacheKey = new Request(fullTargetUrl, request);
+        const safeSearch = buildSanitizedQuery(url.searchParams);
+        const fullTargetUrl = targetUrl.toString() + safeSearch;
+        const cacheKey = new Request(fullTargetUrl, { method: request.method });
         let cachedResponse = await cache.match(cacheKey);
 
         if (!cachedResponse) {
             const originResponse = await fetch(fullTargetUrl, {
-                headers: request.headers,
+                headers: safeOriginHeaders,
                 cf: {
                     cacheTtl: 2592000,
                     cacheEverything: true
@@ -114,6 +171,10 @@ export default {
             const newHeaders = new Headers(originResponse.headers);
             newHeaders.set('Access-Control-Allow-Origin', '*');
             newHeaders.set('X-Content-Type-Options', 'nosniff');
+            if (isImage) {
+                newHeaders.set('Vary', 'Accept');
+            }
+            applySafeContentSecurity(newHeaders);
             if (originResponse.ok) {
                 newHeaders.set('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400, immutable');
             }

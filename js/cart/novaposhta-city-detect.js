@@ -24,12 +24,18 @@ import { tSafe } from '../core/runtime-env.js';
 
 /** @type {{ typed: string, promise: Promise<string> } | null} */
 let _ensureCityInFlight = null;
+let _citySearchSeq = 0;
 
 /**
  * Очищает выбранный город и сбрасывает зависимое поле отделения.
  * @param {Event} [e]
  */
 export function clearNPCityInput(e) {
+    if (cartState.citySearchTimeout) {
+        clearTimeout(cartState.citySearchTimeout);
+        cartState.citySearchTimeout = null;
+    }
+    _citySearchSeq += 1;
     if (e) {
         if (typeof e.preventDefault === 'function') e.preventDefault();
         if (typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -160,8 +166,10 @@ export function renderCitySearchResults(data) {
  * @returns {Promise<void>}
  */
 export async function searchNPCity(query) {
+    const reqSeq = ++_citySearchSeq;
     const normKey = 'city_' + query.trim().toLowerCase();
     const cached = await getNPStorageAsync(normKey);
+    if (reqSeq !== _citySearchSeq) return;
     if (cached) {
         renderCitySearchResults(cached);
         return;
@@ -174,11 +182,13 @@ export async function searchNPCity(query) {
             methodProperties: { CityName: query, Limit: '10' }
         }, { timeout: 10000, retries: 1, dedupe: true });
 
+        if (reqSeq !== _citySearchSeq) return;
         if (data && data.success) {
             setNPStorage(normKey, data);
         }
         renderCitySearchResults(data || { success: false });
     } catch (e) {
+        if (reqSeq !== _citySearchSeq) return;
         console.error('Ошибка поиска города НП', e);
         const cd = document.getElementById('cityDropdown');
         if (cd) cd.style.display = 'none';

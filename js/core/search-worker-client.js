@@ -126,9 +126,30 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
 
             if (worker) {
                 const reqId = ++requestIdCounter;
+                // Отправляем в воркер только поля, нужные для поиска и карточек живого поиска (без description/thumbhash/_measCache)
+                const slimItems = items.map(it => it ? ({
+                    id: it.id,
+                    name: it.name,
+                    brand: it.brand,
+                    size: it.size,
+                    category: it.category,
+                    price: it.price,
+                    old_price: it.old_price,
+                    is_sale: it.is_sale,
+                    is_top: it.is_top,
+                    top_until: it.top_until,
+                    is_bargain: it.is_bargain,
+                    min_bargain_price: it.min_bargain_price,
+                    status: it.status,
+                    condition: it.condition,
+                    created_at: it.created_at,
+                    views_count: it.views_count,
+                    thumbnails: Array.isArray(it.thumbnails) && it.thumbnails.length > 0 ? [it.thumbnails[0]] : [],
+                    images: Array.isArray(it.images) && it.images.length > 0 ? [it.images[0]] : []
+                }) : it);
                 worker.postMessage({
                     type: 'SET_ITEMS',
-                    items: items,
+                    items: slimItems,
                     requestId: reqId
                 });
             }

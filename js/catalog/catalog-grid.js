@@ -281,6 +281,9 @@ export function initGridEventDelegation() {
         }
     });
 
+    /** @type {Element | null} */
+    let noTooltipCard = null;
+
     grid.addEventListener('mousemove', (e) => {
         if (!currentTooltipCard) return;
         const isTooltipOpen = () => Boolean(
@@ -296,10 +299,15 @@ export function initGridEventDelegation() {
         }
 
         if (!isTooltipOpen()) {
+            if (noTooltipCard === currentTooltipCard) return;
             const id = currentTooltipCard.getAttribute('data-id');
             const item = window.allItems && window.allItems.find(i => String(i.id) === String(id));
             if (item) {
                 invokeAction('showItemMeasurementsTooltip', item, e);
+            }
+            if (!isTooltipOpen()) {
+                noTooltipCard = currentTooltipCard;
+                return;
             }
         }
 
@@ -309,6 +317,7 @@ export function initGridEventDelegation() {
     grid.addEventListener('mouseout', (e) => {
         if (!currentTooltipCard) return;
         if (!e.relatedTarget || !currentTooltipCard.contains(/** @type {Node} */ (e.relatedTarget))) {
+            noTooltipCard = null;
             if (hoverIntentTimer) {
                 clearTimeout(hoverIntentTimer);
                 hoverIntentTimer = null;

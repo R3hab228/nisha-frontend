@@ -119,7 +119,8 @@ export async function executeToggleFav(itemId) {
     if (sb && profileState.currentUser) {
         try {
             if (isFav) {
-                await sb.from('favorites').delete().match({ user_id: profileState.currentUser.id, item_id: itemId });
+                const delRes = await sb.from('favorites').delete().match({ user_id: profileState.currentUser.id, item_id: itemId });
+                if (delRes && delRes.error) throw delRes.error;
                 const favToastDelFn = getGlobalFn('showFavoriteToast');
                 if (favToastDelFn) {
                     favToastDelFn(itemObj, false, imgUrl);
@@ -127,7 +128,8 @@ export async function executeToggleFav(itemId) {
                     notifyToast(tProfile('messages.fav_remove', 'Удалено из избранного'), 'success', imgUrl);
                 }
             } else {
-                await sb.from('favorites').insert([{ user_id: profileState.currentUser.id, item_id: itemId }]);
+                const insRes = await sb.from('favorites').insert([{ user_id: profileState.currentUser.id, item_id: itemId }]);
+                if (insRes && insRes.error) throw insRes.error;
                 const favToastAddFn = getGlobalFn('showFavoriteToast');
                 if (favToastAddFn) {
                     favToastAddFn(itemObj, true, imgUrl);
@@ -137,6 +139,18 @@ export async function executeToggleFav(itemId) {
             }
         } catch (err) {
             console.error('Ошибка лайка:', err);
+            // Откатываем оптимистичное состояние при ошибке записи в БД
+            persistFavoritesCache(currentFavs);
+            if (typeof document !== 'undefined') {
+                const gridStar = document.querySelector(`.item-card[data-id="${itemId}"] .fav-star`);
+                if (gridStar) gridStar.classList.toggle('active', isFav);
+                const opened = getRuntimeOpenedItem();
+                if (opened && opened.id === itemId) {
+                    const modalStar = document.getElementById('modalFavStar');
+                    if (modalStar) modalStar.classList.toggle('active', isFav);
+                }
+            }
+            notifyToast(tProfile('messages.fav_sync_error', 'Не удалось сохранить избранное'), 'error');
         }
     }
 }

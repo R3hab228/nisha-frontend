@@ -513,10 +513,12 @@ function runViewTransitionFallback(updateFn) {
         };
     } catch (err) {
         console.error('[ViewTransitions] updateFn failed in fallback:', err);
+        const rejected = Promise.reject(err);
+        rejected.catch(() => {});
         return {
-            finished: Promise.reject(err),
+            finished: rejected,
             ready: Promise.resolve(),
-            updateCallbackDone: Promise.reject(err),
+            updateCallbackDone: rejected,
             skipTransition: () => {}
         };
     }

@@ -51,13 +51,13 @@ function escapeHistoryCssUrl(rawUrl) {
  * @returns {number} Count of newly scheduled image preloads
  */
 export function preloadSimilarItemsImages() {
+    if (_pendingSimilarImgUrls.length === 0) return 0;
     if (typeof document !== 'undefined') {
         /** @type {NodeListOf<HTMLImageElement>} */ (document.querySelectorAll('.similar-slide-img[loading="lazy"]')).forEach(imgEl => {
             imgEl.loading = 'eager';
             imgEl.setAttribute('loading', 'eager');
         });
     }
-    if (_pendingSimilarImgUrls.length === 0) return 0;
 
     const urls = _pendingSimilarImgUrls.splice(0, _pendingSimilarImgUrls.length);
     let started = 0;
@@ -194,9 +194,10 @@ export function renderSimilarItems(item) {
             }
             const simBargain = /** @type {any} */ (s.status === 'available' ? getAcceptedBargain(s.id) : null);
             if (simBargain && simBargain.acceptedPrice) {
-                const origSimPrice = getEscHtml(simBargain.originalPrice || s.price);
-                const accSimPrice = getEscHtml(simBargain.acceptedPrice);
-                miniPriceHTML = `<span class="history-old-price history-old-price--bargain">${origSimPrice} ${curr}</span><span class="history-current-price--bargain">${accSimPrice} ${curr}</span>`;
+                const origSimRaw = simBargain.originalPrice || s.price;
+                const origSimPrice = (typeof formatPrice === 'function') ? formatPrice(origSimRaw) : `${getEscHtml(origSimRaw)} ${curr}`;
+                const accSimPrice = (typeof formatPrice === 'function') ? formatPrice(simBargain.acceptedPrice) : `${getEscHtml(simBargain.acceptedPrice)} ${curr}`;
+                miniPriceHTML = `<span class="history-old-price history-old-price--bargain">${origSimPrice}</span><span class="history-current-price--bargain">${accSimPrice}</span>`;
             }
 
             const isUnseen = !seenItemsIds.includes(s.id) && s.status === 'available';
@@ -208,7 +209,7 @@ export function renderSimilarItems(item) {
             if (s.status === 'sold') {
                 statusOverlayHTML = `<div class="sold-badge" style="font-size: 14px !important; letter-spacing: 2px !important; padding: 2px 8px !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) rotate(-15deg) !important; z-index: 10;">SOLD</div>`;
                 imageFilter = 'filter: grayscale(80%) brightness(0.5);';
-                miniPriceHTML = `<span style="color:#888; text-decoration:line-through;">${getEscHtml(s.price)} ${curr}</span>`;
+                miniPriceHTML = `<span style="color:#888; text-decoration:line-through;">${formattedSimilarPrice}</span>`;
             } else if (s.status === 'reserved') {
                 statusOverlayHTML = `<div class="reserved-badge" style="font-size: 11px !important; letter-spacing: 1px !important; padding: 2px 4px !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) rotate(-15deg) !important; z-index: 10;">RESERVED</div>`;
                 imageFilter = 'filter: brightness(0.6);';

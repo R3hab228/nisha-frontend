@@ -159,7 +159,21 @@ function handleLiveSearch() {
     const searchTerm = searchInput.value.trim();
 
     if (searchTerm.length === 0) {
-        showSearchHistory();
+        const history = storage ? /** @type {any} */ (storage).getJSON('nisha_search_history', []) : [];
+        if (Array.isArray(history) && history.length >= 4) {
+            showSearchHistory();
+        } else {
+            if (dropdown) {
+                hidePopoverSafe(dropdown);
+                dropdown.style.display = 'none';
+                dropdown.style.removeProperty('position');
+                dropdown.style.removeProperty('top');
+                dropdown.style.removeProperty('left');
+                dropdown.style.removeProperty('width');
+            }
+            document.body.classList.remove('search-lock');
+            if (hasAction('startLenis')) invokeAction('startLenis');
+        }
         return; 
     }
 
@@ -466,15 +480,25 @@ if (typeof document !== 'undefined') {
     }
 }
 
-// Reposition live search dropdown on orientation, resize, visualViewport change, and page scroll
+// Reposition live search dropdown on orientation, resize, visualViewport change, and page scroll (rAF-throttled)
 if (typeof window !== 'undefined') {
-    const handleReposition = () => {
+    let _repositionRafId = 0;
+    const runReposition = () => {
+        _repositionRafId = 0;
         const dropdown = document.getElementById('liveSearchDropdown');
         if (dropdown && (
             isPopoverOpenSafe(dropdown) ||
             (dropdown.style && dropdown.style.display === 'block')
         )) {
             positionLiveSearchDropdown(dropdown);
+        }
+    };
+    const handleReposition = () => {
+        if (_repositionRafId) return;
+        if (typeof requestAnimationFrame === 'function') {
+            _repositionRafId = requestAnimationFrame(runReposition);
+        } else {
+            runReposition();
         }
     };
 

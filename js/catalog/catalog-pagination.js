@@ -349,6 +349,8 @@ export async function renderNextBatch(targetMobileCount = 0) {
     const fragment = document.createDocumentFragment();
     /** @type {Element[]} */
     const newVideoElements = [];
+    /** @type {HTMLImageElement[]} */
+    const newCardImages = [];
 
     for (let i = startIndex; i < endIndex; i++) {
         try {
@@ -359,6 +361,8 @@ export async function renderNextBatch(targetMobileCount = 0) {
                 fragment.appendChild(card);
                 const vids = card.querySelectorAll('.grid-lazy-video');
                 vids.forEach(v => newVideoElements.push(v));
+                const imgs = card.querySelectorAll('img.card-slide-img');
+                imgs.forEach(imgEl => newCardImages.push(/** @type {HTMLImageElement} */ (imgEl)));
             }
         } catch (err) { console.error(err); }
         const shouldYield = isMobile
@@ -419,8 +423,7 @@ export async function renderNextBatch(targetMobileCount = 0) {
 
     if (hasAction('yieldToMain')) await invokeAction('yieldToMain');
     if (batchSeq !== _renderBatchSeq) return;
-    grid.querySelectorAll('img.card-slide-img').forEach(el => {
-        const img = /** @type {HTMLImageElement} */ (el);
+    newCardImages.forEach(img => {
         if (img.complete && img.naturalWidth > 0 && img.style.opacity !== '1') {
             markCardImageLoaded(img);
         }

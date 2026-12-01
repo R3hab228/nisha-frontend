@@ -18,6 +18,30 @@ import {
     toCDN
 } from './orders-state.js';
 
+/** @type {WeakMap<any[], { byId: Map<string, any>, byName: Map<string, any> }>} */
+const _catalogIndexCache = new WeakMap();
+
+/** @param {any[]} catalog */
+function getCatalogLookupIndex(catalog) {
+    let idx = _catalogIndexCache.get(catalog);
+    if (!idx) {
+        const byId = new Map();
+        const byName = new Map();
+        for (let i = 0; i < catalog.length; i++) {
+            const p = catalog[i];
+            if (!p) continue;
+            if (p.id !== undefined && p.id !== null) byId.set(String(p.id), p);
+            if (p.name && typeof p.name === 'string') {
+                const key = p.name.trim().toLowerCase();
+                if (key && !byName.has(key)) byName.set(key, p);
+            }
+        }
+        idx = { byId, byName };
+        _catalogIndexCache.set(catalog, idx);
+    }
+    return idx;
+}
+
 /**
  * @param {any} item
  * @returns {string}
@@ -49,8 +73,10 @@ export function getOrderItemImage(item) {
 
     const getCatalogFn = resolveAction('getCatalog');
     const catalog = getCatalogFn ? getCatalogFn() : ((typeof window !== 'undefined' && window.catalog) || []);
-    if (Array.isArray(catalog)) {
-        const catalogItem = catalog.find(p => (item.id && p && p.id === item.id) || (item.name && p && p.name && p.name.trim().toLowerCase() === item.name.trim().toLowerCase()));
+    if (Array.isArray(catalog) && catalog.length > 0) {
+        const { byId, byName } = getCatalogLookupIndex(catalog);
+        const catalogItem = (item.id !== undefined && item.id !== null && byId.get(String(item.id)))
+            || (item.name && typeof item.name === 'string' ? byName.get(item.name.trim().toLowerCase()) : null);
         if (catalogItem) {
             const optImgFn = resolveAction('getOptimizedImageUrl');
             let foundUrl = '';
@@ -430,27 +456,31 @@ export async function fetchMyOrders() {
             return;
         }
 
-        const { data: vResult } = await sb.rpc('check_otp_verified', { p_phone: phone });
-        const otpCheck = vResult ? [{ is_verified: true }] : [];
-        if (!otpCheck || otpCheck.length === 0 || !otpCheck.at(0)?.is_verified) {
-            const deniedOtpMsg = tSafe('orders_modal.access_denied_otp', { defaultValue: 'Сначала подтвердите, что это ваш номер телефона.' });
-            const verifyBotMsg = tSafe('orders_modal.verify_bot_btn', { defaultValue: 'ПОДТВЕРДИТЬ НОМЕР В БОТЕ' });
-            renderOrdersErrorCard(listArea, {
-                code: 'ACCESS_DENIED.SYS',
-                messageHtml: deniedOtpMsg,
-                actionHtml: `<button type="button" class="cart-checkout-btn btn-target" data-action="verify-orders-phone" data-phone="${escAttr(phone)}">[ ${escHtml(verifyBotMsg)} ]</button>`
-            });
-            return;
-        }
+        try {
+            const { data: vResult } = await sb.rpc('check_otp_verified', { p_phone: phone });
+            const otpCheck = vResult ? [{ is_verified: true }] : [];
+            if (!otpCheck || otpCheck.length === 0 || !otpCheck.at(0)?.is_verified) {
+                const deniedOtpMsg = tSafe('orders_modal.access_denied_otp', { defaultValue: 'Сначала подтвердите, что это ваш номер телефона.' });
+                const verifyBotMsg = tSafe('orders_modal.verify_bot_btn', { defaultValue: 'ПОДТВЕРДИТЬ НОМЕР В БОТЕ' });
+                renderOrdersErrorCard(listArea, {
+                    code: 'ACCESS_DENIED.SYS',
+                    messageHtml: deniedOtpMsg,
+                    actionHtml: `<button type="button" class="cart-checkout-btn btn-target" data-action="verify-orders-phone" data-phone="${escAttr(phone)}">[ ${escHtml(verifyBotMsg)} ]</button>`
+                });
+                return;
+            }
 
-        const cleanPhone = phone.replace(/[^\d]/g, '');
-        const { data, error } = await sb.rpc('get_orders_by_phone', { search_phone: cleanPhone });
-        setOrdersData(data || []);
-        fetchError = error;
+            const cleanPhone = phone.replace(/[^\d]/g, '');
+            const { data, error } = await sb.rpc('get_orders_by_phone', { search_phone: cleanPhone });
+            setOrdersData(data || []);
+            fetchError = error;
 
-        const nextGuestOrders = getOrdersData();
-        if (nextGuestOrders.length > 0) {
-            try { if (store) store.setJSON('nisha_cached_orders', nextGuestOrders); } catch {}
+            const nextGuestOrders = getOrdersData();
+            if (nextGuestOrders.length > 0) {
+                try { if (store) store.setJSON('nisha_cached_orders', nextGuestOrders); } catch {}
+            }
+        } catch (guestErr) {
+            fetchError = guestErr;
         }
     }
 

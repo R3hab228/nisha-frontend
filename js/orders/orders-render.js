@@ -474,7 +474,7 @@ export function renderFilteredOrders() {
                 <span class="order-select-corner" aria-hidden="true"></span>
                 <div class="order-header">
                     <div class="order-id-wrap">
-                        <span class="order-id">${orderPrefix}${(String(order.id || '').split('-').at(0) || '').toUpperCase()}</span>
+                        <span class="order-id">${escHtml(orderPrefix)}${escHtml((String(order.id || '').split('-').at(0) || '').toUpperCase())}</span>
                         ${date ? `<span class="order-date">${date}</span>` : ''}
                     </div>
                     <span class="order-status status-${escAttr(statusSlug)}" data-raw-status="${escAttr(order.status || '')}">${escHtml(fmtStatus)}</span>

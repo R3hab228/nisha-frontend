@@ -59,7 +59,18 @@ export function collectSupportBugContext() {
     const lang = (i18n && i18n.language)
         ? String(i18n.language).slice(0, 10)
         : String(document?.documentElement?.lang || 'ua').slice(0, 10);
-    const url = `${window.location.pathname || '/'}${window.location.search || ''}`.slice(0, 300);
+    let safeSearch = '';
+    try {
+        if (window.location.search) {
+            const sp = new URLSearchParams(window.location.search);
+            for (const secretKey of ['code', 'token', 'token_hash', 'access_token', 'refresh_token', 'type', 'error_description']) {
+                sp.delete(secretKey);
+            }
+            const qs = sp.toString();
+            if (qs) safeSearch = `?${qs}`;
+        }
+    } catch {}
+    const url = `${window.location.pathname || '/'}${safeSearch}`.slice(0, 300);
     return { device, lang, url };
 }
 

@@ -165,7 +165,14 @@ function renderTrustBadges(item) {
  * @param {string|number} itemId
  * @returns {Promise<void>}
  */
+let _openModalReqSeq = 0;
+
+/**
+ * @param {string|number} itemId
+ * @returns {Promise<void>}
+ */
 export async function openProductModalById(itemId) {
+    const reqSeq = ++_openModalReqSeq;
     invokeAction('hideItemMeasurementsTooltip');
     const catalog = /** @type {any[]} */ (getCatalogItems());
     const item = catalog.find(i => String(i.id) === String(itemId));
@@ -176,7 +183,7 @@ export async function openProductModalById(itemId) {
         : null;
 
     const onFullItemLoaded = (/** @type {any} */ fullItem) => {
-        if (!fullItem) return;
+        if (!fullItem || reqSeq !== _openModalReqSeq) return;
         const active = /** @type {any} */ (getActiveOpenedItem());
         if (active && String(active.id) === String(fullItem.id)) {
             const hadNoImages = (!active.images || active.images.length === 0) && (!active.thumbnails || active.thumbnails.length === 0);
@@ -211,7 +218,7 @@ export async function openProductModalById(itemId) {
             if (fullItem.description && String(active.description || '') !== String(fullItem.description || '')) {
                 const descContainer = document.querySelector('.modal-desc');
                 if (descContainer) {
-                    const qaMarker = '<!-- Блок Вопросов и Ответов (Q&A) -->';
+                    const qaMarker = '<!-- БЛОК ВОПРОСОВ И ОТВЕТОВ (АККОРДЕОН) -->';
                     const qaIndex = descContainer.innerHTML.includes(qaMarker)
                         ? descContainer.innerHTML.indexOf(qaMarker)
                         : descContainer.innerHTML.indexOf('<div id="qaWrapper"');
@@ -244,10 +251,19 @@ export async function openProductModalById(itemId) {
     }
 
     if (prewarmedPromise) {
-        prewarmedPromise.then(onFullItemLoaded).catch(() => {});
+        prewarmedPromise.then((/** @type {any} */ full) => {
+            if (reqSeq !== _openModalReqSeq || !full) return;
+            if (!item) {
+                closeSecondaryOverlays();
+                openProductModal(full);
+                return;
+            }
+            onFullItemLoaded(full);
+        }).catch(() => {});
     } else if (getSupabaseClient()) {
         try {
             const full = await fetchFullItemFromDb(itemId);
+            if (reqSeq !== _openModalReqSeq) return;
             if (!item && full) {
                 closeSecondaryOverlays();
                 openProductModal(full);

@@ -15,7 +15,8 @@ import {
     removeSoldItemFromCart,
     removeCatalogCardsWithoutJerk,
     handleRealtimeCatalogEvent,
-    initCatalogRealtimeSubscription
+    initCatalogRealtimeSubscription,
+    isCatalogRealtimeHealthy
 } from './catalog-realtime.js';
 
 export {
@@ -304,12 +305,12 @@ export async function syncCriticalStatuses() {
             let syncRes = await sb.from('items')
                 .select(SYNC_COLS_WITH_BARGAIN)
                 .order('created_at', { ascending: false })
-                .limit(999);
+                .limit(1000);
             if (isMissingColumnError(syncRes.error, ['is_bargain', 'min_bargain_price'])) {
                 syncRes = await sb.from('items')
                     .select(SYNC_COLS_LEGACY)
                     .order('created_at', { ascending: false })
-                    .limit(999);
+                    .limit(1000);
             }
             const { data, error } = syncRes;
 
@@ -515,8 +516,13 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && !_catalo
         if (hasAction('syncUserBargains')) invokeAction('syncUserBargains');
     };
 
+    let _syncTickCount = 0;
     window._catalogSyncIntervalId = setInterval(() => {
         if (document.visibilityState === 'visible' && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            _syncTickCount += 1;
+            // При активном Realtime WebSocket сокращаем частоту REST-опроса в 2 раза (раз в 50с), сохраняя резервный синк
+            const isRealtimeHealthy = isCatalogRealtimeHealthy();
+            if (isRealtimeHealthy && (_syncTickCount % 2 === 1)) return;
             syncCriticalStatuses();
         }
     }, 25000);

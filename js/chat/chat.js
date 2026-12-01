@@ -301,21 +301,32 @@ async function syncBargainPopupSeenToServer(bargainData) {
     const offerKey = String(bargainData.bargainId || ('accepted_' + bargainData.itemId + '_' + bargainData.acceptedPrice));
     markBargainPopupAsSeen(offerKey);
 
+    const escapeIlikeVal = (/** @type {any} */ v) => String(v || '').replace(/[\\%_"]/g, '');
+
     try {
         const globalGetSupabase = /** @type {any} */ (globalThis).getSupabase;
         const activeSb = (typeof globalGetSupabase === 'function' ? globalGetSupabase() : null) || window.supabaseClient;
-        if (activeSb) {
-            if (bargainData.bargainId) {
-                activeSb.from('support_replies')
-                    .update({ is_read: true })
-                    .ilike('answer_text', `%"bargainId":"${bargainData.bargainId}"%`)
-                    .then();
+        const activeFp = getRuntimeFingerprint();
+        const currentUid = (window.currentUser && window.currentUser.id) ? String(window.currentUser.id) : null;
+        const ownerIds = [activeFp, currentUid ? `user_${currentUid}` : null].filter(Boolean);
+        if (activeSb && ownerIds.length > 0) {
+            const safeBargainId = escapeIlikeVal(bargainData.bargainId);
+            const safeItemId = escapeIlikeVal(bargainData.itemId);
+            if (safeBargainId) {
+                Promise.resolve(
+                    activeSb.from('support_replies')
+                        .update({ is_read: true })
+                        .in('client_id', ownerIds)
+                        .ilike('answer_text', `%"bargainId":"${safeBargainId}"%`)
+                ).catch(() => {});
             }
-            if (bargainData.itemId) {
-                activeSb.from('support_replies')
-                    .update({ is_read: true })
-                    .ilike('answer_text', `%"itemId":"${bargainData.itemId}"%`)
-                    .then();
+            if (safeItemId) {
+                Promise.resolve(
+                    activeSb.from('support_replies')
+                        .update({ is_read: true })
+                        .in('client_id', ownerIds)
+                        .ilike('answer_text', `%"itemId":"${safeItemId}"%`)
+                ).catch(() => {});
             }
         }
     } catch {}
@@ -529,7 +540,10 @@ function handleIncomingSupportReply(r, sbClient) {
     }
 
     const escFn = resolveAction('escapeHtml');
-    const safeAnswer = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(r.answer_text) : (escFn ? escFn(r.answer_text) : r.answer_text);
+    const rawAns = String(r.answer_text ?? '');
+    const safeAnswer = (typeof DOMPurify !== 'undefined' && typeof DOMPurify.sanitize === 'function')
+        ? DOMPurify.sanitize(rawAns, { ALLOW_DATA_ATTR: false })
+        : (escFn ? escFn(rawAns) : rawAns.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'));
     const replyTitle = tSafe('support.reply_title', 'Ответ от Поддержки:');
     const replyReadBtn = tSafe('support.reply_btn_read', '[ ПРОЧИТАНО ]');
     invokeAction('playSound', 'balloon', { kind: 'broadcast' });
@@ -610,11 +624,17 @@ function debugChatLog(...args) {
     }
 }
 
-function checkUnreadSupportReplies() {
+let _lastSupportRepliesCheckAt = 0;
+
+function checkUnreadSupportReplies(force = false) {
     const activeSb = getRuntimeSupabase();
     const activeFp = getRuntimeFingerprint();
     const currentUid = (window.currentUser && window.currentUser.id) ? String(window.currentUser.id) : null;
     if (!activeSb || (!activeFp && !currentUid)) return;
+
+    const now = Date.now();
+    if (!force && (now - _lastSupportRepliesCheckAt < 5000)) return;
+    _lastSupportRepliesCheckAt = now;
 
 
     /** @param {import('../core/types.js').NishaSupportReply[] | null} replies */
@@ -646,20 +666,39 @@ function checkUnreadSupportReplies() {
     }
 }
 
+/** @type {string | null} */
+let _userSupportChannelUserId = null;
+
+function unsubscribeUserRealtime() {
+    const activeSb = getRuntimeSupabase();
+    if (_userSupportChannel && activeSb && typeof activeSb.removeChannel === 'function') {
+        try { activeSb.removeChannel(_userSupportChannel); } catch {}
+    }
+    _userSupportChannel = null;
+    _userSupportChannelUserId = null;
+}
+window.unsubscribeUserRealtime = unsubscribeUserRealtime;
+
 /** @param {string | number} userId */
 function subscribeUserRealtime(userId) {
     const activeSb = getRuntimeSupabase();
-    if (!userId || !activeSb) return;
-    const channelName = `support-replies-user-${userId}`;
+    const uid = String(userId || '');
+    if (!uid || !activeSb) return;
+    if (_userSupportChannel && _userSupportChannelUserId === uid) {
+        const st = _userSupportChannel.state;
+        if (!st || st === 'joined' || st === 'joining') return;
+    }
+    const channelName = `support-replies-user-${uid}`;
     if (_userSupportChannel) {
         try { activeSb.removeChannel(_userSupportChannel); } catch {}
     }
+    _userSupportChannelUserId = uid;
     _userSupportChannel = activeSb.channel(channelName)
         .on('postgres_changes', {
             event: 'INSERT',
             schema: 'public',
             table: 'support_replies',
-            filter: `client_id=eq.user_${userId}`
+            filter: `client_id=eq.user_${uid}`
         }, (/** @type {any} */ payload) => {
             debugChatLog('[СИСТЕМА ОТВЕТОВ] Пришло новое сообщение (user) Online:', payload.new);
             handleIncomingSupportReply(payload.new, activeSb);

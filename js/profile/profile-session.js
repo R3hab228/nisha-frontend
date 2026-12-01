@@ -84,6 +84,11 @@ export function openProfileModal() {
 }
 bindWindowFn('openProfileModal', openProfileModal);
 
+/** @type {string | null} */
+let _orderStatusChannelUserId = null;
+/** @type {string | null} */
+let _qaUpdatesChannelUserId = null;
+
 /**
  * Resets profile UI, favorites, and contacts to signed-out state.
  */
@@ -99,6 +104,9 @@ export function resetSignedOutProfileUI() {
             profileState.qaUpdatesChannel = null;
         }
     }
+    _orderStatusChannelUserId = null;
+    _qaUpdatesChannelUserId = null;
+    try { getGlobalFn('unsubscribeUserRealtime')?.(); } catch {}
     if (typeof window !== 'undefined') {
         if (window.profileOtpPollInterval) {
             clearInterval(window.profileOtpPollInterval);
@@ -108,8 +116,18 @@ export function resetSignedOutProfileUI() {
             clearInterval(window.profileTgPollInterval);
             window.profileTgPollInterval = null;
         }
-        window.profileSelectedCityRef = '';
-        window.profileSelectedBranchRef = '';
+        if (window.profileSelectedCityRef && typeof window.profileSelectedCityRef === 'object') {
+            window.profileSelectedCityRef.desktop = '';
+            window.profileSelectedCityRef.modal = '';
+        } else {
+            window.profileSelectedCityRef = { desktop: '', modal: '' };
+        }
+        if (window.profileSelectedBranchRef && typeof window.profileSelectedBranchRef === 'object') {
+            window.profileSelectedBranchRef.desktop = '';
+            window.profileSelectedBranchRef.modal = '';
+        } else {
+            window.profileSelectedBranchRef = { desktop: '', modal: '' };
+        }
     }
     profileState.currentUser = null;
     profileState.userProfile = null;
@@ -346,9 +364,16 @@ function syncOrderUpdateCachesAndCatalog(payload) {
  * @param {string} userId
  */
 export function subscribeOrderStatusUpdates(sb, userId) {
+    const uid = String(userId || '');
+    if (!uid) return;
+    if (profileState.orderStatusChannel && _orderStatusChannelUserId === uid) {
+        const st = profileState.orderStatusChannel.state;
+        if (!st || st === 'joined' || st === 'joining') return;
+    }
     if (profileState.orderStatusChannel && typeof sb.removeChannel === 'function') {
         sb.removeChannel(profileState.orderStatusChannel);
     }
+    _orderStatusChannelUserId = uid;
     const terminalFn = getGlobalFn('showTerminalModal');
     profileState.orderStatusChannel = sb.channel('order-status-updates')
         .on('postgres_changes', {
@@ -456,9 +481,16 @@ export function subscribeOrderStatusUpdates(sb, userId) {
  * @param {string} userId
  */
 export function subscribeQaUpdates(sb, userId) {
+    const uid = String(userId || '');
+    if (!uid) return;
+    if (profileState.qaUpdatesChannel && _qaUpdatesChannelUserId === uid) {
+        const st = profileState.qaUpdatesChannel.state;
+        if (!st || st === 'joined' || st === 'joining') return;
+    }
     if (profileState.qaUpdatesChannel && typeof sb.removeChannel === 'function') {
         sb.removeChannel(profileState.qaUpdatesChannel);
     }
+    _qaUpdatesChannelUserId = uid;
     const terminalFn = getGlobalFn('showTerminalModal');
     profileState.qaUpdatesChannel = sb.channel('qa-updates')
         .on('postgres_changes', {
@@ -727,8 +759,10 @@ async function _runCheckSession() {
             subscribeQaUpdates(sb, currentUser.id);
         }
 
-        await loadFavorites();
-        await syncProfileAbandonedCart(profileState.userProfile);
+        await Promise.all([
+            loadFavorites(),
+            syncProfileAbandonedCart(profileState.userProfile)
+        ]);
 
         if (currentUser?.id) {
             getGlobalFn('subscribeUserRealtime')?.(currentUser.id);

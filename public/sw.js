@@ -143,16 +143,14 @@ self.addEventListener('fetch', event => {
     // Проверяем происхождение запроса
     const isSameOrigin = url.origin === self.location.origin;
     const isAllowedCdn = (
-        url.hostname === 'cdn.jsdelivr.net' || 
+        url.hostname === 'cdn.jsdelivr.net' ||
         url.hostname === 'cdnjs.cloudflare.com' ||
-        url.hostname === 'unpkg.com' ||
         url.hostname === 'fonts.googleapis.com' ||
         url.hostname === 'fonts.gstatic.com'
     );
     const isAllowedBackend = (
-        url.hostname === 'supabase.co' || url.hostname.endsWith('.supabase.co') ||
-        url.hostname === 'cdn.nisha-store.shop' ||
-        url.hostname === 'workers.dev' || url.hostname.endsWith('.workers.dev')
+        url.hostname === 'nmpuefxqtkhvtltdvllz.supabase.co' ||
+        url.hostname === 'cdn.nisha-store.shop'
     );
 
     // Сторонние сервисы (аналитика Clarity, TikTok Pixel, GeoJS, Turnstile и сторонние трекеры) НЕ перехватываем в SW!
@@ -190,18 +188,20 @@ self.addEventListener('fetch', event => {
     }
 
     // --- ПЕРЕХВАТ SUPABASE API ДЛЯ ОФЛАЙНА (ТОЛЬКО ПУБЛИЧНЫЙ КАТАЛОГ, БЕЗ ПРОФИЛЕЙ И ЗАКАЗОВ) ---
-    const isSupabaseRestApi = (url.hostname.endsWith('.supabase.co') || url.hostname === 'cdn.nisha-store.shop' || url.hostname.endsWith('.workers.dev')) &&
+    const isSupabaseRestApi = (url.hostname === 'nmpuefxqtkhvtltdvllz.supabase.co' || url.hostname === 'cdn.nisha-store.shop') &&
         (url.pathname.includes('/rest/v1/items') || url.pathname.includes('/rest/v1/reviews') || url.pathname.includes('/rest/v1/item_questions'));
     if (isSupabaseRestApi) {
         event.respondWith(
             fetch(event.request).then(networkResponse => {
                 if (networkResponse && networkResponse.status === 200) {
                     const responseToCache = networkResponse.clone();
-                    caches.open(API_CACHE).then(cache => {
-                        cache.put(event.request, responseToCache).then(() => {
-                            scheduleTrimCache(API_CACHE, 80);
-                        }).catch(() => {});
-                    }).catch(() => {});
+                    event.waitUntil(
+                        caches.open(API_CACHE).then(cache =>
+                            cache.put(event.request, responseToCache).then(() => {
+                                scheduleTrimCache(API_CACHE, 80);
+                            })
+                        ).catch(() => {})
+                    );
                 }
                 return networkResponse;
             }).catch(() => {
@@ -215,8 +215,8 @@ self.addEventListener('fetch', event => {
         return; 
     }
 
-    // --- ИЗОБРАЖЕНИЯ (Cache-First + Лимит) ---
-    const isImage = (url.hostname === 'cdn.nisha-store.shop' || url.hostname.endsWith('.workers.dev') || url.hostname.endsWith('.supabase.co')) &&
+    // --- ИЗОБРАЖЕНИЯ (Cache-First + Лимит, без кэширования opaque-ответов) ---
+    const isImage = (url.hostname === 'cdn.nisha-store.shop' || url.hostname === 'nmpuefxqtkhvtltdvllz.supabase.co') &&
                     (url.pathname.includes('/storage/') || /\.(webp|jpg|jpeg|png|gif|svg|avif|ico)$/i.test(url.pathname)) &&
                     !url.pathname.includes('/rest/v1/');
     
@@ -226,13 +226,15 @@ self.addEventListener('fetch', event => {
                 if (cachedResponse) return cachedResponse;
                 
                 return fetch(event.request).then(networkResponse => {
-                    if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 0)) {
+                    if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
                         const responseToCache = networkResponse.clone();
-                        caches.open(IMAGE_CACHE).then(cache => {
-                            return cache.put(event.request, responseToCache).then(() => {
-                                scheduleTrimCache(IMAGE_CACHE, 150);
-                            });
-                        }).catch(() => {});
+                        event.waitUntil(
+                            caches.open(IMAGE_CACHE).then(cache =>
+                                cache.put(event.request, responseToCache).then(() => {
+                                    scheduleTrimCache(IMAGE_CACHE, 150);
+                                })
+                            ).catch(() => {})
+                        );
                     }
                     return networkResponse;
                 }).catch(() => {
@@ -288,14 +290,19 @@ self.addEventListener('fetch', event => {
         (async () => {
             try {
                 const isForceFresh = event.request.cache === 'reload' || url.searchParams.has('_sw_upd');
+                const cacheTargetKey = (url.searchParams.has('_sw_upd') && event.request.mode === 'navigate')
+                    ? new Request(url.origin + (url.pathname || '/'))
+                    : event.request;
 
                 // Если запрос навигационный и браузер заранее загрузил HTML параллельно старту SW (кроме принудительного обновления)
                 if (!isForceFresh && event.request.mode === 'navigate' && event.preloadResponse) {
                     try {
                         const preloadResponse = await event.preloadResponse;
-                        if (preloadResponse && (preloadResponse.status === 200 || preloadResponse.type === 'opaque')) {
+                        if (preloadResponse && preloadResponse.status === 200 && preloadResponse.type !== 'opaque') {
                             const responseToCache = preloadResponse.clone();
-                            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache)).catch(() => {});
+                            event.waitUntil(
+                                caches.open(CACHE_NAME).then(cache => cache.put(cacheTargetKey, responseToCache)).catch(() => {})
+                            );
                             return preloadResponse;
                         }
                     } catch (_) {}
@@ -309,12 +316,11 @@ self.addEventListener('fetch', event => {
                 // Проверяем наличие в кэше на случай медленной сети / офлайна (точное совпадение URL + query)
                 const cachedResponse = await caches.match(event.request);
 
-                const canCacheNetworkResponse = (res) => Boolean(res && res.status === 200 && (
+                const canCacheNetworkResponse = (res) => Boolean(res && res.status === 200 && res.type !== 'opaque' && (
                     res.type === 'basic' ||
                     (res.type === 'cors' && (
                         url.hostname === 'cdn.jsdelivr.net' ||
-                        url.hostname === 'cdnjs.cloudflare.com' ||
-                        url.hostname === 'unpkg.com'
+                        url.hostname === 'cdnjs.cloudflare.com'
                     ))
                 ));
 
@@ -329,7 +335,7 @@ self.addEventListener('fetch', event => {
                         clearTimeout(timeoutId);
                         if (timedOut && canCacheNetworkResponse(res)) {
                             const clone = res.clone();
-                            return caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
+                            return caches.open(CACHE_NAME).then(cache => cache.put(cacheTargetKey, clone)).catch(() => {});
                         }
                         return res;
                     }).catch(() => null);
@@ -343,7 +349,7 @@ self.addEventListener('fetch', event => {
                     ]);
 
                     if (!networkResponse) {
-                        bgUpdatePromise.catch(() => {});
+                        event.waitUntil(bgUpdatePromise.catch(() => {}));
                         return cachedResponse;
                     }
                 } else {
@@ -353,7 +359,9 @@ self.addEventListener('fetch', event => {
 
                 if (canCacheNetworkResponse(networkResponse)) {
                     const responseToCache = networkResponse.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache)).catch(() => {});
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then(cache => cache.put(cacheTargetKey, responseToCache)).catch(() => {})
+                    );
                 }
 
                 if (networkResponse && networkResponse.status === 200) {
@@ -468,25 +476,21 @@ self.addEventListener('notificationclick', event => {
     const PROD_ORIGIN = 'https://www.nisha-store.shop';
     const rawTarget = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/';
     
-    // Всегда направляем пользователя на официальный домен www.nisha-store.shop, а не на технический Vercel превью
-    let targetUrl = rawTarget;
-    if (targetUrl.startsWith('/')) {
-        targetUrl = PROD_ORIGIN + (targetUrl === '/' ? '/' : targetUrl);
-    } else {
-        if (typeof URL !== 'undefined' && typeof URL.canParse === 'function' && !URL.canParse(targetUrl)) {
-            targetUrl = PROD_ORIGIN + '/';
-        } else {
-            try {
-                const parsed = new URL(targetUrl);
-                if (parsed.hostname.includes('vercel.app') || (parsed.hostname !== 'www.nisha-store.shop' && parsed.hostname !== 'nisha-store.shop')) {
-                    parsed.protocol = 'https:';
-                    parsed.hostname = 'www.nisha-store.shop';
-                    parsed.port = '';
-                    targetUrl = parsed.toString();
+    // Всегда направляем пользователя на официальный домен www.nisha-store.shop, отклоняя не-HTTP(S) схемы (javascript:, data:)
+    let targetUrl = PROD_ORIGIN + '/';
+    const rawStr = typeof rawTarget === 'string' ? rawTarget.trim() : '';
+    if (rawStr.startsWith('/') && !rawStr.startsWith('//')) {
+        targetUrl = PROD_ORIGIN + rawStr;
+    } else if (rawStr) {
+        try {
+            if (typeof URL === 'undefined' || typeof URL.canParse !== 'function' || URL.canParse(rawStr)) {
+                const parsed = new URL(rawStr);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    targetUrl = new URL(parsed.pathname + parsed.search + parsed.hash, PROD_ORIGIN).href;
                 }
-            } catch(e) {
-                targetUrl = PROD_ORIGIN + '/';
             }
+        } catch (_) {
+            targetUrl = PROD_ORIGIN + '/';
         }
     }
 

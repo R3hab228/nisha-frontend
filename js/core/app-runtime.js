@@ -15,6 +15,31 @@ export function initDesktopLenisController() {
     /** @type {any} */
     let lenis = null;
 
+    /** @type {number | null} */
+    let lenisRafId = null;
+
+    /** @param {number} time */
+    function runLenisRaf(time) {
+        if (!lenis) {
+            lenisRafId = null;
+            return;
+        }
+        lenis.raf(time);
+        lenisRafId = requestAnimationFrame(runLenisRaf);
+    }
+
+    function ensureLenisLoop() {
+        if (!lenis || lenisRafId !== null || typeof requestAnimationFrame !== 'function') return;
+        lenisRafId = requestAnimationFrame(runLenisRaf);
+    }
+
+    function pauseLenisLoop() {
+        if (lenisRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(lenisRafId);
+            lenisRafId = null;
+        }
+    }
+
     /** @param {any} LenisClass */
     function initDesktopLenis(LenisClass) {
         if (!LenisClass || lenis || window.innerWidth <= 900) return;
@@ -24,13 +49,7 @@ export function initDesktopLenisController() {
             smoothWheel: true
         });
         window.lenis = lenis;
-
-        /** @param {number} time */
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
+        ensureLenisLoop();
     }
 
     if (typeof window !== 'undefined' && window.innerWidth > 900) {
@@ -49,6 +68,7 @@ export function initDesktopLenisController() {
     }
 
     function stopLenis() {
+        pauseLenisLoop();
         if (lenis) {
             try {
                 if (typeof lenis.scrollTo === 'function' && typeof window !== 'undefined') {
@@ -68,6 +88,7 @@ export function initDesktopLenisController() {
                 }
             } catch {}
             Object.getPrototypeOf(lenis).start.call(lenis);
+            ensureLenisLoop();
         }
     }
 
@@ -192,12 +213,11 @@ export function initSupabaseRuntime(storage) {
     const withClientIdHeader = (opts) => {
         let clientId = '';
         try {
-            if (typeof window !== 'undefined' && typeof window.getClientFingerprint === 'function') {
-                clientId = String(window.getClientFingerprint() || '').trim();
-            }
-            if (!clientId && typeof localStorage !== 'undefined') {
-                clientId = String(localStorage.getItem('nisha_client_id') || '').trim();
-            }
+            const fp = clientFingerprint ||
+                (typeof window !== 'undefined' && window.clientFingerprint) ||
+                (storage && typeof storage.get === 'function' ? storage.get('nisha_visitor_id') : '') ||
+                (typeof localStorage !== 'undefined' ? localStorage.getItem('nisha_visitor_id') : '');
+            clientId = String(fp || '').trim();
         } catch {}
         if (!clientId || clientId.length < 8) return opts;
 

@@ -152,13 +152,21 @@ export function resetPaymentDropdownStyles(pd) {
 export function closePaymentDropdown() {
     const pd = document.getElementById('paymentDropdown');
     const display = document.getElementById('paymentDisplay');
+    const isDisplayOpen = Boolean(display && display.classList.contains('is-open'));
+    let isPopoverOpen = false;
+    if (pd && typeof pd.matches === 'function') {
+        try { isPopoverOpen = pd.matches(':popover-open'); } catch {}
+    }
+    const isVisibleStyle = Boolean(pd && pd.style.display && pd.style.display !== 'none');
+    if (!isDisplayOpen && !isPopoverOpen && !isVisibleStyle) return;
+
     const arrow = document.getElementById('paymentArrow');
     if (display) display.classList.remove('is-open');
     if (arrow) arrow.style.transform = 'rotate(0deg)';
     if (hasAction('hidePopoverSafe')) {
         invokeAction('hidePopoverSafe', pd);
     } else if (pd && typeof pd.hidePopover === 'function') {
-        try { if (pd.matches && pd.matches(':popover-open')) pd.hidePopover(); } catch {}
+        try { if (isPopoverOpen) pd.hidePopover(); } catch {}
     }
     resetPaymentDropdownStyles(pd);
 }
@@ -293,6 +301,8 @@ export function initPaymentPopoverSync() {
     }
 }
 
+let _promoApplySeq = 0;
+
 /**
  * Применяет промокод через API `/api/check-promo` и пересчитывает итог корзины.
  * @returns {Promise<void>}
@@ -306,6 +316,7 @@ export async function applyPromoCode() {
 
     if (!input) return;
 
+    const reqSeq = ++_promoApplySeq;
     if (btn) btn.textContent = '...';
 
     const currentCart = getActiveCart();
@@ -316,6 +327,7 @@ export async function applyPromoCode() {
             code: input,
             cartTotal: originalTotal
         }, { timeout: 10000, retries: 1 });
+        if (reqSeq !== _promoApplySeq) return;
 
         const store = getRuntimeStorage();
         const currentLang = store ? store.get('nisha_lang', 'ua') : 'ua';

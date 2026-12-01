@@ -207,7 +207,9 @@ export async function runGenerateAndSendOTP(ctx) {
                 type: 'otp',
                 phone: cleanPhone
             }, { timeout: 8000, retries: 1 });
-            if (tokenRes && tokenRes.botUrl) tgLink = tokenRes.botUrl;
+            if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
+                tgLink = tokenRes.botUrl;
+            }
         }
     } catch (tokenErr) {
         console.warn('[OTP] telegram-link-token fallback:', tokenErr);

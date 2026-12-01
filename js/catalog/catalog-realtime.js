@@ -425,3 +425,8 @@ export function initCatalogRealtimeSubscription() {
         _catalogRealtimeChannel = null;
     }
 }
+
+/** @returns {boolean} */
+export function isCatalogRealtimeHealthy() {
+    return Boolean(_catalogRealtimeChannel && _catalogRealtimeChannel.state === 'joined');
+}

@@ -170,7 +170,10 @@ export function sanitizeHtmlMediaUrl(rawUrl) {
             if (!URL.canParse(trimmed, base)) return null;
         }
         const u = new URL(trimmed, base);
-        if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'data:') {
+        if (u.protocol === 'https:' || u.protocol === 'http:') {
+            return u.href;
+        }
+        if (u.protocol === 'data:' && /^data:image\/(?:png|jpe?g|webp|gif|avif);base64,[a-z0-9+/=\s]+$/i.test(u.href)) {
             return u.href;
         }
         return null;

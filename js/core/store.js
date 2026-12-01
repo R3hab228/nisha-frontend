@@ -469,14 +469,6 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
                 const c = target.get('cart') || [];
                 return c.reduce((/** @type {number} */ sum, /** @type {any} */ item) => sum + (Number(item.price) || 0), 0);
             }
-            if (prop === 'lastCartItem') {
-                const c = target.get('cart') || [];
-                return c.at(-1) || null;
-            }
-            if (prop === 'lastHistoryItem') {
-                const h = target.get('history') || [];
-                return h.at(-1) || null;
-            }
             return undefined;
         },
         set(target, prop, value) {

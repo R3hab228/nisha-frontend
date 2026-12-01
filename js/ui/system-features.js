@@ -85,11 +85,19 @@ let _pendingBroadcastIntervalId = null;
 
 function runPendingNotificationsTick() {
     if (document.hidden) return;
+    const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
+    const hasPendingBargain = Boolean(
+        typeof checkPendingBargainNotification === 'function' &&
+        (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
+    );
+    if (!hasPendingBroadcast && !hasPendingBargain) return;
+
     const inFeed = isUserInProductFeed();
-    if (pendingBroadcastQueue && inFeed) {
+    if (!inFeed) return;
+    if (hasPendingBroadcast) {
         checkPendingBroadcast();
     }
-    if (typeof checkPendingBargainNotification === 'function' && inFeed && (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))) {
+    if (hasPendingBargain) {
         checkPendingBargainNotification();
     }
 }
@@ -268,6 +276,7 @@ function acceptRules() {
 
 // === EASTER EGG ===
 function triggerEasterEgg() {
+    if (window.isHacked) return;
     window.isHacked = true;
     const overlay = document.getElementById('glitchOverlay');
     
@@ -287,7 +296,9 @@ function triggerEasterEgg() {
     
     const activeCart = getActiveCart();
     activeCart.forEach(item => { 
-        item.price = Math.floor(item.price * 0.9); 
+        if (!item || item.bargainPrice || item._hackDiscountApplied) return;
+        item.price = Math.floor(item.price * 0.9);
+        item._hackDiscountApplied = true;
     });
     if (storage && typeof /** @type {any} */ (storage).setJSON === 'function') /** @type {any} */ (storage).setJSON('nisha_cart', activeCart);
     syncCartToServer();
@@ -444,7 +455,7 @@ document.addEventListener('keydown', function(e) {
                     try {
                         taEl.dispatchEvent(new Event('input', { bubbles: true }));
                     } catch {}
-                    if (typeof updateCharCount === 'function') {
+                    if (taEl.id === 'propDesc' && typeof updateCharCount === 'function') {
                         updateCharCount(activeEl);
                     }
 

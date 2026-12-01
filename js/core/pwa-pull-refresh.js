@@ -155,7 +155,7 @@ export function initPwaPullToRefresh() {
         }
 
         const hasOpenOverlay = Boolean(
-            document.querySelector && document.querySelector('.modal.active, .modal-overlay.active, .pswp--open, .lightbox-overlay.active, #orderSuccessOverlay[style*="display: block"], #orderSuccessOverlay[style*="display: flex"]')
+            document.querySelector && document.querySelector('.modal.active, .modal-overlay.is-open, .modal-overlay.active, .pswp--open, .lightbox-overlay.active, #orderSuccessOverlay[style*="display: block"], #orderSuccessOverlay[style*="display: flex"]')
         );
         if (hasOpenOverlay) return false;
 
@@ -264,6 +264,14 @@ export function initPwaPullToRefresh() {
         }, 280);
     }
 
+    const win = /** @type {any} */ (window);
+    if (win.__nishaPtrAbort && typeof win.__nishaPtrAbort.abort === 'function') {
+        try { win.__nishaPtrAbort.abort(); } catch {}
+    }
+    const ptrCtrl = typeof AbortController === 'function' ? new AbortController() : null;
+    if (ptrCtrl) win.__nishaPtrAbort = ptrCtrl;
+    const ptrSig = ptrCtrl ? { signal: ptrCtrl.signal } : {};
+
     window.addEventListener('touchstart', (e) => {
         if (!isEligibleForPull()) {
             touchActive = false;
@@ -290,17 +298,10 @@ export function initPwaPullToRefresh() {
         isPulling = false;
         hapticDone = false;
         currentPullDistance = 0;
-    }, { passive: true });
+    }, { passive: true, ...ptrSig });
 
     window.addEventListener('touchmove', (e) => {
         if (!touchActive || isRefreshing || !container) return;
-
-        const target = e.target;
-        if (isRestrictedOrScrollableTarget(target)) {
-            touchActive = false;
-            if (isPulling) resetPull();
-            return;
-        }
 
         const touch = e.touches && e.touches[0];
         if (!touch) return;
@@ -349,7 +350,7 @@ export function initPwaPullToRefresh() {
                 hapticDone = false;
             }
         }
-    }, { passive: false });
+    }, { passive: false, ...ptrSig });
 
     const handleTouchEnd = () => {
         if (!touchActive) return;
@@ -364,8 +365,8 @@ export function initPwaPullToRefresh() {
         }
     };
 
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true, ...ptrSig });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true, ...ptrSig });
 
     window.__pwaPullRefresh = {
         triggerRefresh,

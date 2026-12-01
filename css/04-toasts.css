@@ -1,13 +1,13 @@
 .toast-container { position: fixed; top: calc(20px + env(safe-area-inset-top, 0px)); right: calc(20px + env(safe-area-inset-right, 0px)); z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none;}
 .toast { background: rgba(10, 10, 10, 0.96); border: 1px solid var(--accent-green); color: #fff; padding: 8px 12px; font-family: var(--font-mono); font-size: 11px; line-height: 1.3; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0,255,0,0.15); border-left: 3px solid var(--accent-green); border-radius: 3px; display: flex; align-items: center; gap: 8px; animation: slideInRight 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; max-width: 290px; width: auto; min-height: 46px; height: auto; box-sizing: border-box; word-break: break-word; overflow-wrap: anywhere; position: relative; overflow: hidden; pointer-events: auto; }
 .toast.toast-leaving { animation: slideOutRightSmooth 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
-.toast::after { content: ''; position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent-green); width: 100%; animation: toastTimer 2.5s linear forwards; }
+.toast::after { content: ''; position: absolute; bottom: 0; left: 0; height: 2px; background: var(--accent-green); width: 100%; transform-origin: left center; animation: toastTimer 2.5s linear forwards; }
 .toast:hover::after,
 .toast.toast-paused::after { animation-play-state: paused !important; }
 .toast.error::after { background: var(--accent-red); }
 .toast.info::after { background: var(--accent-yellow, #ffcc00); }
 .toast.warning::after { background: var(--accent-yellow, #ffcc00); }
-@keyframes toastTimer { 0% { width: 100%; } 100% { width: 0%; } }
+@keyframes toastTimer { 0% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
 .toast::before { min-width: max-content; white-space: nowrap; display: inline-block; z-index: 2; font-size: 9.5px; }
 .toast.error { border-color: var(--accent-red); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255,0,0,0.18); }
 .toast.info, .toast.warning { border-color: var(--accent-yellow, #ffcc00); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255,204,0,0.15); }

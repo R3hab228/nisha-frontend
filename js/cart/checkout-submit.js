@@ -68,11 +68,23 @@ export function highlightFieldError(inputEl) {
     inputEl.addEventListener('change', onClear, { signal: clearCtrl.signal });
 }
 
+let _isValidatingOrder = false;
+
 /**
  * Первичная проверка формы оформления заказа, OTP-верификация и запрос E-mail.
  * @returns {Promise<void>}
  */
 export async function submitOrder() {
+    if (cartState.isOrderSubmitting || _isValidatingOrder) return;
+    _isValidatingOrder = true;
+    try {
+        await submitOrderInternal();
+    } finally {
+        _isValidatingOrder = false;
+    }
+}
+
+async function submitOrderInternal() {
     if (cartState.isOrderSubmitting) return;
     if (getActiveCart().length === 0) {
         if (typeof showToast === 'function') showToast(tSafe('messages.cart_empty', 'Корзина пуста!'), 'error');
@@ -410,10 +422,13 @@ export async function executeOrderFinal(emailToSave) {
                     }
                 }
             } catch (serverErr) {
+                const errObj = /** @type {any} */ (serverErr);
+                const errStatus = Number(errObj?.status || errObj?._status || 0);
                 const errMsg = serverErr instanceof Error
                     ? serverErr.message
-                    : (serverErr && typeof serverErr === 'object' && 'message' in serverErr ? String(/** @type {any} */ (serverErr).message) : '');
+                    : (serverErr && typeof serverErr === 'object' && 'message' in serverErr ? String(errObj.message) : '');
                 if (
+                    (errStatus >= 400 && errStatus < 500 && errStatus !== 404) ||
                     errMsg.includes('уже кто-то купил') ||
                     errMsg.includes('уже куплен') ||
                     errMsg.includes('оформляется другим') ||
@@ -427,7 +442,7 @@ export async function executeOrderFinal(emailToSave) {
                 ) {
                     cartState.isOrderSubmitting = false;
                     resetSubmitButton();
-                    showToast?.(errMsg, 'error');
+                    showToast?.(errMsg || tSafe('checkout.validation_error', 'Ошибка проверки данных заказа'), 'error');
                     return;
                 }
                 console.warn('[ЗАКАЗ] Серверный /api/create-order недоступен, используем прямой RPC фоллбэк:', errMsg);
@@ -580,6 +595,7 @@ export async function executeOrderFinal(emailToSave) {
                     invokeAction('loadAllItems');
                     btnSubmit.style.pointerEvents = 'auto';
                     btnSubmit.style.opacity = '1';
+                    btnSubmit.style.color = '';
                     cartState.isOrderSubmitting = false;
                     invokeAction('maybeShowPostOrderPwaBroadcast');
                 }, 3500);
@@ -597,6 +613,7 @@ export async function executeOrderFinal(emailToSave) {
             btnSubmit.innerHTML = tSafe('checkout.btn_submit', 'ПОДТВЕРДИТЬ ЗАКАЗ');
             btnSubmit.style.pointerEvents = 'auto';
             btnSubmit.style.opacity = '1';
+            btnSubmit.style.color = '';
             invokeAction('loadAllItems');
         }
     });

@@ -64,13 +64,13 @@ describe('Service Worker & PWA Cache Automation', () => {
         expect(content).not.toContain('throw err;');
     });
 
-    it('sw.js ensures push notifications use square v6 icons and redirect away from vercel preview domains', () => {
+    it('sw.js ensures push notifications use square v11 icons and safely rewrite any HTTP(S) target onto PROD_ORIGIN while rejecting non-HTTP schemes', () => {
         const content = readFileSync(publicSwPath, 'utf8');
 
         expect(content).toContain('/icon-192.png?v=11');
         expect(content).toContain('/badge.png?v=11');
-        expect(content).toContain("parsed.hostname.includes('vercel.app')");
-        expect(content).toContain("parsed.hostname = 'www.nisha-store.shop'");
+        expect(content).toContain("parsed.protocol === 'https:' || parsed.protocol === 'http:'");
+        expect(content).toContain('new URL(parsed.pathname + parsed.search + parsed.hash, PROD_ORIGIN).href');
     });
 
     it('sw.js performs parallel pre-caching of STATIC_URLS during install via Promise.allSettled', () => {

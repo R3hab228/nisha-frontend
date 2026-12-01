@@ -107,6 +107,7 @@ export function clearPendingContactState(type) {
  */
 export function openTelegramBotDeepLink(tgLink) {
     if (typeof window === 'undefined') return;
+    if (typeof tgLink !== 'string' || !/^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tgLink)) return;
     const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent.toLowerCase() : '';
     const isMobile = /android|iphone|ipad|ipod/i.test(ua);
     if (isMobile || typeof window.open !== 'function') {
@@ -626,7 +627,9 @@ export async function saveContactFromInput(type, isModal = false) {
     try {
         if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
             const tokenRes = await window.apiClient.post('/api/auth/telegram-link-token', tokenPayload, { timeout: 8000, retries: 1 });
-            if (tokenRes && tokenRes.botUrl) tgLink = tokenRes.botUrl;
+            if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
+                tgLink = tokenRes.botUrl;
+            }
         }
     } catch (e) {
         console.error(`Telegram link token error (${type}):`, e);

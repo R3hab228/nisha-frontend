@@ -167,7 +167,13 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
         const okBtnLabel = (typeof window.i18next !== 'undefined' && typeof window.i18next.t === 'function')
             ? window.i18next.t('badge_info.btn_understood', { defaultValue: '[ ПОНЯТНО ]' })
             : '[ ПОНЯТНО ]';
-        const tourDone = !respectOnboardingTour || Boolean(store && store.get('nisha_tour_done'));
+        let lsTourDone = false;
+        try {
+            lsTourDone = Boolean(typeof localStorage !== 'undefined' && localStorage.getItem('nisha_tour_done'));
+        } catch {}
+        const tourDone = !respectOnboardingTour || Boolean(
+            (store && (store.get('tourDone') || store.get('nisha_tour_done'))) || lsTourDone
+        );
         if (tourDone && showBroadcastFn) {
             showBroadcastFn('SYSTEM_BROADCAST.MSG', broadcastContent, okBtnLabel, markAsSeen, { persistent: true });
         } else {

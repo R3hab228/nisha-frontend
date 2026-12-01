@@ -413,6 +413,8 @@ export async function openCheckoutModal() {
             calculateDeliveryCost();
         }
     } finally {
+        btn.textContent = originalText;
+        btn.style.pointerEvents = 'auto';
         setTimeout(() => { cartState.isCheckoutOpening = false; }, 400);
     }
 }

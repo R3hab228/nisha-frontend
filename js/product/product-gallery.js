@@ -35,13 +35,33 @@ function predecodeSlideImage(rawUrl, priority = 'auto') {
     }
 }
 
+const VIDEO_THUMB_FALLBACK_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Cpolygon points='40,30 70,50 40,70' fill='%2300ff00'/%3E%3Ctext x='50' y='88' font-family='monospace' font-size='11' font-weight='bold' fill='%2300ff00' text-anchor='middle'%3EVIDEO%3C/text%3E%3C/svg%3E";
+
+/** @param {any} rawUrl */
+function toSafeHttpMediaUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    if (hasAction('sanitizeHtmlMediaUrl')) {
+        const sanitized = invokeAction('sanitizeHtmlMediaUrl', trimmed);
+        return (typeof sanitized === 'string' && /^https?:\/\//i.test(sanitized)) ? sanitized : '';
+    }
+    return /^https?:\/\/|^\/(?!\/)/i.test(trimmed) ? trimmed : '';
+}
+
 /** @param {any} rawUrl */
 function escapeCssUrl(rawUrl) {
     if (!rawUrl || typeof rawUrl !== 'string') return '';
-    const escaped = hasAction('escapeAttr')
-        ? invokeAction('escapeAttr', rawUrl)
-        : rawUrl.replaceAll("'", '%27').replaceAll('"', '%22');
-    return String(escaped)
+    if (rawUrl === VIDEO_THUMB_FALLBACK_SVG) return VIDEO_THUMB_FALLBACK_SVG;
+    if (hasAction('sanitizeCssMediaUrl')) {
+        return String(invokeAction('sanitizeCssMediaUrl', rawUrl) || '');
+    }
+    const safeHttp = toSafeHttpMediaUrl(rawUrl);
+    if (!safeHttp) return '';
+    return safeHttp
+        .replaceAll('\\', '%5C')
+        .replaceAll("'", '%27')
+        .replaceAll('"', '%22')
         .replaceAll('(', '%28')
         .replaceAll(')', '%29');
 }
@@ -181,14 +201,15 @@ export function renderModalSlider(item) {
             let slidesHtml = '';
             let thumbsHtml = '';
             mediaList.forEach((/** @type {any} */ url, /** @type {number} */ index) => {
-                const cdnUrl = toCDN(url);
-                const isVideo = typeof cdnUrl === 'string' && cdnUrl.endsWith('.mp4');
+                const cdnUrl = toSafeHttpMediaUrl(toCDN(url));
+                if (!cdnUrl) return;
+                const isVideo = typeof cdnUrl === 'string' && /\.mp4(?:$|[?#])/i.test(cdnUrl);
                 let currentThumb = (item.thumbnails && item.thumbnails[index])
                     ? toCDN(item.thumbnails[index], { isThumb: true, width: 160, quality: 75 })
                     : toCDN(url, { isThumb: true, width: 160, quality: 75 });
 
                 if (isVideo && (!item.thumbnails || !item.thumbnails[index])) {
-                    currentThumb = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Cpolygon points='40,30 70,50 40,70' fill='%2300ff00'/%3E%3Ctext x='50' y='88' font-family='monospace' font-size='11' font-weight='bold' fill='%2300ff00' text-anchor='middle'%3EVIDEO%3C/text%3E%3C/svg%3E";
+                    currentThumb = VIDEO_THUMB_FALLBACK_SVG;
                 }
 
                 const safeMediaSrc = hasAction('escapeAttr')
@@ -273,10 +294,8 @@ export function renderModalSlider(item) {
         if (playPromise !== undefined && typeof playPromise.catch === 'function') {
             playPromise.catch(() => {
                 if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
-                    if (typeof window !== 'undefined' && window.__NISHA_DEBUG__) {
-                        /* eslint-disable-next-line no-console */
-                        console.log('Ожидание клика (политика браузера)');
-                    }
+                    /* eslint-disable-next-line no-console */
+                    console.log('Ожидание клика (политика браузера)');
                 }
             });
         }
@@ -285,10 +304,6 @@ export function renderModalSlider(item) {
         requestAnimationFrame(() => requestAnimationFrame(playModalVideosAfterPaint));
     } else {
         queueMicrotask(playModalVideosAfterPaint);
-    }
-
-    if (typeof ensurePhotoSwipe === 'function') {
-        ensurePhotoSwipe().catch(() => {});
     }
 
     if (wrapper && !wrapper._pswpClickBound) {

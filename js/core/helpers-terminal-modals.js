@@ -12,10 +12,11 @@ function sanitizeTerminalHtml(rawHtml) {
     const dp = typeof window !== 'undefined' ? window.DOMPurify : (typeof globalThis !== 'undefined' ? globalThis.DOMPurify : null);
     if (dp && typeof dp.sanitize === 'function') {
         return dp.sanitize(str, {
-            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-fallback-src', 'data-action', 'data-modal-id', 'loading', 'decoding']
+            ALLOW_DATA_ATTR: false,
+            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-fallback-src', 'loading', 'decoding']
         });
     }
-    return str;
+    return escapeHtml(str);
 }
 
 /** @param {string} selector */

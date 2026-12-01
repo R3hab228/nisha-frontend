@@ -203,55 +203,59 @@ async function ensureLanguageLoaded(lng) {
     }
 }
 
+let _langChangeSeq = 0;
+
 /** @param {any} lng */
 async function changeLanguage(lng) {
+    const reqSeq = ++_langChangeSeq;
     const normalized = normalizeSiteLang(lng);
     if (typeof i18next !== 'undefined') {
         await ensureLanguageLoaded(normalized);
-        i18next.changeLanguage(normalized).then(() => {
-            // ЖЕЛЕЗОБЕТОННОЕ сохранение через единый storage:
-            const store = getRuntimeStorage() || storage;
-            if (store) {
-                store.set('nisha_lang', normalized); 
-                store.set('i18nextLng', normalized); 
-                const emoji = normalized === 'ru' ? '🇷🇺' : (normalized === 'en' ? '🇬🇧' : '🇺🇦');
-                store.set('nisha_flag', emoji);
-            } 
-            document.documentElement.lang = (normalized === 'ua' ? 'uk' : normalized);
-            
-            updateContentLanguage();
-            updateFooterLanguageUI(normalized);
-            
-            // Мгновенно перерисовываем вообще ВСЕ цены и тексты на сайте
-            invokeAction('applyFilters');
-            invokeAction('renderCartItems');
-            invokeAction('updateCartUI');
-            invokeAction('renderHistory');
-            invokeAction('updateOrderTabCounters');
-            if (document.getElementById('ordersModal')?.style.display === 'flex') {
-                invokeAction('renderFilteredOrders');
-            }
-            emitAppEvent('nisha:language-changed', { lang: normalized });
+        if (reqSeq !== _langChangeSeq) return;
+        await i18next.changeLanguage(normalized);
+        if (reqSeq !== _langChangeSeq) return;
+        // ЖЕЛЕЗОБЕТОННОЕ сохранение через единый storage:
+        const store = getRuntimeStorage() || storage;
+        if (store) {
+            store.set('nisha_lang', normalized);
+            store.set('i18nextLng', normalized);
+            const emoji = normalized === 'ru' ? '🇷🇺' : (normalized === 'en' ? '🇬🇧' : '🇺🇦');
+            store.set('nisha_flag', emoji);
+        }
+        document.documentElement.lang = (normalized === 'ua' ? 'uk' : normalized);
 
-            showLanguageToast(normalized);
+        updateContentLanguage();
+        updateFooterLanguageUI(normalized);
 
-            // Если мобильное меню открыто/закрыто — переводим кнопку фильтров
-            const sidebar = document.querySelector('.sidebar');
-            const btn = document.getElementById('mobileFilterBtn');
-            if (btn && sidebar) {
-                if (sidebar.classList.contains('active-mobile')) {
-                    btn.textContent = i18next.t('mobile.hide_filters', { defaultValue: '[-] СКРЫТЬ ФИЛЬТРЫ' });
-                } else {
-                    btn.textContent = i18next.t('mobile.show_filters', { defaultValue: '[+] ПОКАЗАТЬ ФИЛЬТРЫ' });
-                }
+        // Мгновенно перерисовываем вообще ВСЕ цены и тексты на сайте
+        invokeAction('applyFilters');
+        invokeAction('renderCartItems');
+        invokeAction('updateCartUI');
+        invokeAction('renderHistory');
+        invokeAction('updateOrderTabCounters');
+        if (document.getElementById('ordersModal')?.style.display === 'flex') {
+            invokeAction('renderFilteredOrders');
+        }
+        emitAppEvent('nisha:language-changed', { lang: normalized });
+
+        showLanguageToast(normalized);
+
+        // Если мобильное меню открыто/закрыто — переводим кнопку фильтров
+        const sidebar = document.querySelector('.sidebar');
+        const btn = document.getElementById('mobileFilterBtn');
+        if (btn && sidebar) {
+            if (sidebar.classList.contains('active-mobile')) {
+                btn.textContent = i18next.t('mobile.hide_filters', { defaultValue: '[-] СКРЫТЬ ФИЛЬТРЫ' });
+            } else {
+                btn.textContent = i18next.t('mobile.show_filters', { defaultValue: '[+] ПОКАЗАТЬ ФИЛЬТРЫ' });
             }
-            
-            const activeUser = getRuntimeUser();
-            const sb = /** @type {any} */ (getSupabase());
-            if (activeUser && sb) {
-                Promise.resolve(sb.from('profiles').update({ language: normalized }).eq('id', activeUser.id)).catch(() => {});
-            }
-        });
+        }
+
+        const activeUser = getRuntimeUser();
+        const sb = /** @type {any} */ (getSupabase());
+        if (activeUser && sb) {
+            Promise.resolve(sb.from('profiles').update({ language: normalized }).eq('id', activeUser.id)).catch(() => {});
+        }
     }
 }
 window.changeLanguage = changeLanguage;
@@ -272,8 +276,8 @@ function updateContentLanguage() {
             const trans = i18next.t(key);
             if (trans && trans !== key) {
                 el.innerHTML = (typeof window !== 'undefined' && window.DOMPurify && typeof window.DOMPurify.sanitize === 'function')
-                    ? window.DOMPurify.sanitize(trans)
-                    : trans;
+                    ? window.DOMPurify.sanitize(trans, { ALLOW_DATA_ATTR: false })
+                    : String(trans).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
             }
         }
     });

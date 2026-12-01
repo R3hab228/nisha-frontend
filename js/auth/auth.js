@@ -393,7 +393,10 @@ if (typeof window !== 'undefined') {
     window.stopOtpPolling = stopOtpPolling;
 }
 
+let _phoneAuthCheckSeq = 0;
+
 async function checkPhoneAuth() {
+    const checkSeq = ++_phoneAuthCheckSeq;
     const sb = getRuntimeSupabase();
     const btnSubmit = document.getElementById('btnSubmitOrder');
     const btnOtp = /** @type {HTMLButtonElement | null} */ (document.getElementById('btnGetOtp'));
@@ -445,6 +448,10 @@ async function checkPhoneAuth() {
     if (sb) {
         try {
             const { data: vResult } = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
+            // Отбрасываем устаревший ответ, если пользователь успел изменить номер во время RPC
+            const latestRaw = (/** @type {HTMLInputElement | null} */ (document.getElementById('orderPhone')))?.value || '';
+            const latestClean = latestRaw.replace(/[^\d+]/g, '');
+            if (checkSeq !== _phoneAuthCheckSeq || latestClean !== cleanPhone) return;
             const existCode = vResult ? [{ is_verified: true }] : [];
             
             if (existCode && existCode.length > 0 && existCode[0].is_verified) {

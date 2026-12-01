@@ -52,14 +52,31 @@ export function toggleRegMode(isModal = false) {
 }
 bindWindowFn('toggleRegMode', toggleRegMode);
 
+let _isAuthSubmitting = false;
+
 /**
  * Executes Supabase email/password sign-in or registration and syncs session UI.
  * @param {'login'|'register'} action
  * @param {boolean} [isModal=false]
  */
 export async function handleAuth(action, isModal = false) {
+    if (_isAuthSubmitting) return;
     const sb = getSupabase();
     if (!sb || typeof document === 'undefined') return;
+    _isAuthSubmitting = true;
+    try {
+        await handleAuthInternal(sb, action, isModal);
+    } finally {
+        _isAuthSubmitting = false;
+    }
+}
+
+/**
+ * @param {any} sb
+ * @param {'login'|'register'} action
+ * @param {boolean} isModal
+ */
+async function handleAuthInternal(sb, action, isModal) {
 
     const p = isModal ? 'modalAuth' : 'auth';
     const emailInput = /** @type {HTMLInputElement | null} */ (document.getElementById(p + 'Email'));
@@ -203,9 +220,54 @@ export async function handleForgotPassword(isModal = false) {
 bindWindowFn('handleForgotPassword', handleForgotPassword);
 
 /**
+ * Clears all persisted user PII and session-scoped drafts on logout or SIGNED_OUT.
+ * @param {string | null} [prevUserId]
+ */
+function clearSensitiveUserStorage(prevUserId = null) {
+    const store = getStore();
+    const keysToClear = [
+        'nisha_cached_orders',
+        'nisha_cached_favorites',
+        'nisha_last_phone',
+        'nisha_last_tg',
+        'nisha_profile_delivery',
+        'nisha_profile_delivery_refs',
+        'nisha_pending_otp_phone',
+        'nisha_pending_otp_tg',
+        'nisha_checkout_data',
+        'nisha_email_preference',
+        'nisha_drop_draft_v1'
+    ];
+    if (prevUserId) {
+        keysToClear.push(`nisha_hidden_orders_${prevUserId}`);
+    }
+    keysToClear.forEach(k => {
+        if (store && typeof store.remove === 'function') store.remove(k);
+        try { if (typeof localStorage !== 'undefined') localStorage.removeItem(k); } catch {}
+    });
+    try {
+        if (typeof localStorage !== 'undefined') {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('nisha_hidden_orders_')) {
+                    localStorage.removeItem(key);
+                }
+            }
+        }
+    } catch {}
+    try {
+        if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.removeItem('nisha_showing_favs');
+            sessionStorage.removeItem('nisha_checkout_draft');
+        }
+    } catch {}
+}
+
+/**
  * Signs out active user, clears cached personal/order/delivery data, and resets UI.
  */
 export async function logout() {
+    const prevUid = profileState.currentUser?.id ? String(profileState.currentUser.id) : null;
     const sb = getSupabase();
     if (sb && sb.auth && typeof sb.auth.signOut === 'function') {
         try {
@@ -225,26 +287,7 @@ export async function logout() {
     profileState.globalOrdersData = [];
     profileState.favorites = [];
 
-    const store = getStore();
-    const keysToClear = [
-        'nisha_cached_orders',
-        'nisha_cached_favorites',
-        'nisha_last_phone',
-        'nisha_last_tg',
-        'nisha_profile_delivery',
-        'nisha_profile_delivery_refs',
-        'nisha_pending_otp_phone',
-        'nisha_pending_otp_tg',
-        'nisha_checkout_data',
-        'nisha_email_preference'
-    ];
-    keysToClear.forEach(k => {
-        if (store && typeof store.remove === 'function') store.remove(k);
-        try { if (typeof localStorage !== 'undefined') localStorage.removeItem(k); } catch {}
-    });
-    try {
-        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('nisha_showing_favs');
-    } catch {}
+    clearSensitiveUserStorage(prevUid);
     if (typeof caches !== 'undefined' && typeof caches.delete === 'function') {
         caches.delete('nisha-api-v2').catch(() => {});
     }
@@ -586,19 +629,11 @@ export function initAuthListener() {
         } else if (event === 'SIGNED_OUT') {
             /* eslint-disable-next-line no-console */
             if (window.__NISHA_DEBUG__) console.log('[AUTH] Выполнен выход из аккаунта.');
+            const prevUid = profileState.currentUser?.id ? String(profileState.currentUser.id) : null;
             clearPendingPasswordRecoveryFlag();
             profileState.globalOrdersData = [];
-            const store = getStore();
-            if (store) {
-                store.remove('nisha_cached_orders');
-                store.remove('nisha_cached_favorites');
-                store.remove('nisha_profile_delivery_refs');
-                store.remove('nisha_pending_otp_phone');
-                store.remove('nisha_pending_otp_tg');
-            }
-            try {
-                if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('nisha_showing_favs');
-            } catch {}
+            profileState.favorites = [];
+            clearSensitiveUserStorage(prevUid);
             resetSignedOutProfileUI();
         } else if (event === 'PASSWORD_RECOVERY') {
             triggerPasswordRecoveryFlow(session);

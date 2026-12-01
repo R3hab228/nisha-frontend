@@ -279,8 +279,15 @@ export function sendTelegramErrorAlert(errorObj, context = {}) {
     if (typeof window !== 'undefined' && window.location) {
         try {
             cleanPage = window.location.pathname || '/';
-            if (window.location.search && window.location.search.length < 40) {
-                cleanPage += window.location.search;
+            if (window.location.search) {
+                const sp = new URLSearchParams(window.location.search);
+                for (const secretKey of ['code', 'token', 'token_hash', 'access_token', 'refresh_token', 'type', 'error_description']) {
+                    sp.delete(secretKey);
+                }
+                const safeSearch = sp.toString();
+                if (safeSearch && safeSearch.length < 40) {
+                    cleanPage += `?${safeSearch}`;
+                }
             }
         } catch {}
     }

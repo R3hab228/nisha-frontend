@@ -181,8 +181,12 @@ export function openProposeModal() {
     if (getLenisInstance()) invokeAction('stopLenis');
     invokeAction('updateProposeAndCheckoutFields');
     resetPropBargainState();
-    if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.warmupBackendServer === 'function') {
-        window.apiClient.warmupBackendServer();
+    if (typeof window !== 'undefined') {
+        if (window.apiClient && typeof window.apiClient.warmup === 'function') {
+            window.apiClient.warmup();
+        } else if (typeof window.warmupBackendServer === 'function') {
+            window.warmupBackendServer();
+        }
     }
     const propNameEl = document.getElementById('propName');
     if (propNameEl) {

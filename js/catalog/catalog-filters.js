@@ -240,7 +240,7 @@ export function applyFilters(immediate = false, preserveViewport = false) {
             const rawMin = minInput ? Number.parseInt(minInput.value, 10) : NaN;
             const minPrice = (Number.isFinite(rawMin) && rawMin >= 0) ? rawMin : 0;
             const rawMax = maxInput ? Number.parseInt(maxInput.value, 10) : NaN;
-            const maxPrice = (Number.isFinite(rawMax) && rawMax > 0) ? rawMax : Infinity;
+            const maxPrice = (Number.isFinite(rawMax) && rawMax >= 0) ? rawMax : Infinity;
 
             const getSafePrice = (/** @type {any} */ price) => Number.parseInt(String(price).replace(/[^\d]/g, ''), 10) || 0;
             let userFavs = getRuntimeFavorites();

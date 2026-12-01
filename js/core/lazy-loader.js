@@ -461,22 +461,37 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 }
 
 // Intent pre-warm для ключевых модалок (Мои заказы и Предложка):
-// при первом наведении/касании/фокусе на кнопку чанки JS + CSS уже прогреваются заранее (0ms cold open).
+// при первом наведении/касании/фокусе на кнопку чанки JS + CSS уже прогреваются заранее (0ms cold open),
+// а после прогрева обоих модулей все capture-слушатели снимаются, чтобы не нагружать каждый pointerenter.
+let _ordersWarmed = false;
+let _dropWarmed = false;
+/** @type {(() => void) | null} */
+let _detachIntentWarmers = null;
+
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-    let _ordersWarmed = false;
-    let _dropWarmed = false;
+    const cleanupIntentWarmers = () => {
+        if (!_ordersWarmed || !_dropWarmed) return;
+        document.removeEventListener('pointerenter', warmModalOnIntent, true);
+        document.removeEventListener('touchstart', warmModalOnIntent, true);
+        document.removeEventListener('focusin', warmModalOnIntent, true);
+        _detachIntentWarmers = null;
+    };
+    _detachIntentWarmers = cleanupIntentWarmers;
+
     /** @param {Event} e */
-    const warmModalOnIntent = (e) => {
+    function warmModalOnIntent(e) {
         const target = /** @type {Element | null} */ (e.target);
         if (!target || typeof target.closest !== 'function') return;
         if (!_ordersWarmed && target.closest('[data-action="open-orders"]')) {
             _ordersWarmed = true;
             loadOrdersModule();
+            cleanupIntentWarmers();
         } else if (!_dropWarmed && target.closest('[data-action="open-propose-modal"], .fab-propose')) {
             _dropWarmed = true;
             loadDropModule();
+            cleanupIntentWarmers();
         }
-    };
+    }
     document.addEventListener('pointerenter', warmModalOnIntent, { capture: true, passive: true });
     document.addEventListener('touchstart', warmModalOnIntent, { capture: true, passive: true });
     document.addEventListener('focusin', warmModalOnIntent, { capture: true, passive: true });
@@ -502,6 +517,9 @@ const preloadSecondaryModules = () => {
             setTimeout(preloadWave2, 600);
             return;
         }
+        _ordersWarmed = true;
+        _dropWarmed = true;
+        if (_detachIntentWarmers) _detachIntentWarmers();
         loadOrdersModule();
         loadDropModule();
     };

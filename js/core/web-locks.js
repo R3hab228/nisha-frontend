@@ -108,8 +108,12 @@ function initLeaderElection() {
             console.info('[WebLocks] Tab elected as Leader (cross-tab coordination active)');
             _leaderCallbacks.forEach(cb => { try { cb(); } catch {} });
 
-            // Hold lock until tab closes, navigates away, or enters BFCache
-            const { promise, resolve } = Promise.withResolvers();
+            // Hold lock until tab closes, navigates away, or enters BFCache (with Safari <17.4 fallback)
+            /** @type {(v?: any) => void} */
+            let resolve = () => {};
+            const promise = typeof Promise.withResolvers === 'function'
+                ? (() => { const d = Promise.withResolvers(); resolve = d.resolve; return d.promise; })()
+                : new Promise((r) => { resolve = r; });
             window.addEventListener('pagehide', resolve, { once: true });
             await promise;
 
@@ -123,6 +127,15 @@ function initLeaderElection() {
         _isLeader = false;
         _leaderAbortController = null;
     });
+
+    if (typeof window !== 'undefined' && !(/** @type {any} */ (window)).__nishaWebLocksPageshowBound) {
+        (/** @type {any} */ (window)).__nishaWebLocksPageshowBound = true;
+        window.addEventListener('pageshow', (event) => {
+            if (event && event.persisted && !_leaderAbortController) {
+                initLeaderElection();
+            }
+        });
+    }
 
     return leaderPromise;
 }

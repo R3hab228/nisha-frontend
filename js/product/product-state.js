@@ -33,10 +33,18 @@ if (typeof window !== 'undefined' && typeof window.currentOpenedItem === 'undefi
  * @returns {any}
  */
 export function getActiveOpenedItem() {
+    if (typeof window !== 'undefined' && window.currentOpenedItem === null) {
+        productState.currentOpenedItem = null;
+        return null;
+    }
     const s = getReactiveStore();
     if (s) {
         const fromStore = s.get('currentOpenedItem');
         if (fromStore) return fromStore;
+        if (fromStore === null) {
+            productState.currentOpenedItem = null;
+            return null;
+        }
     }
     if (typeof window !== 'undefined' && window.currentOpenedItem) {
         return window.currentOpenedItem;

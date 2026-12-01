@@ -334,9 +334,12 @@ export async function loadNPBranches(searchString = '', showDropdown = false) {
         scrollNPFieldIntoModalView(input);
     }
 
+    const cacheToken = ++_branchLoadToken;
+
     let cityRef = (typeof window !== 'undefined' && window.selectedCityRef) || cartState.selectedCityRef;
     if (!cityRef) {
         cityRef = await ensureCityRef({ interactive: showDropdown });
+        if (cacheToken !== _branchLoadToken) return;
         if (!cityRef) {
             const cityInput = /** @type {HTMLInputElement | null} */ (document.getElementById('orderCity'));
             if (input && (!cityInput || !cityInput.value.trim())) {
@@ -363,7 +366,7 @@ export async function loadNPBranches(searchString = '', showDropdown = false) {
     const storedBranches = await getNPStorageAsync('branchall_' + cacheKey);
     if (storedBranches && storedBranches.length > 0) {
         cartState.npBranchCache[cacheKey] = storedBranches;
-        if (showDropdown) {
+        if (showDropdown && cacheToken === _branchLoadToken) {
             const listToRender = search ? filterAndSortBranches(storedBranches, search) : storedBranches;
             renderBranches(listToRender);
         }

@@ -6,7 +6,6 @@
 import {
     store,
     storage,
-    apiClient,
     openCart,
     openReviewsModal,
     openProductModalById,
@@ -243,17 +242,31 @@ async function initApp() {
         // 1. Восстанавливаем фильтры, категорию, бренд, размеры, цену, сортировку и поисковый запрос из URL
         const urlParams = new URLSearchParams(window.location.search);
         const quickAction = urlParams.get('action');
+        let consumedQuickAction = false;
+        let reviewsOpenedEarly = false;
         if (quickAction === 'cart') {
+            consumedQuickAction = true;
             setTimeout(() => {
                 openCart();
             }, 150);
         } else if (quickAction === 'fav') {
+            consumedQuickAction = true;
             window.showingOnlyFavs = true;
             try { sessionStorage.setItem('nisha_showing_favs', 'true'); } catch {}
             const favNav = document.getElementById('favNav');
             if (favNav) favNav.style.color = '#fff';
         } else if (quickAction === 'reviews' || urlParams.get('open') === 'reviews') {
+            consumedQuickAction = true;
+            reviewsOpenedEarly = true;
             setTimeout(() => { openReviewsModal(); }, 250);
+        }
+        if (consumedQuickAction && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+            try {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('action');
+                cleanUrl.searchParams.delete('open');
+                window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+            } catch {}
         }
 
         invokeAction('hydrateCatalogFiltersFromUrl', urlParams);
@@ -304,18 +317,6 @@ async function initApp() {
         // Запускаем счетчик посетителей сразу (не дожидаясь конца всех await в initApp)
         invokeAction('initHitCounter');
 
-        // Тихий фоновый прогрев бэкенда
-        const pingBackend = () => {
-            try {
-                if (apiClient && typeof apiClient.ping === 'function') apiClient.ping();
-            } catch {}
-        };
-        if ('requestIdleCallback' in window) {
-            requestIdleCallback(() => setTimeout(pingBackend, 2500));
-        } else {
-            setTimeout(pingBackend, 3500);
-        }
-
         let openItemId = urlParams.get('item');
         if (!openItemId && typeof window !== 'undefined' && window.location && typeof window.location.pathname === 'string') {
             const sharePathMatch = window.location.pathname.match(/^\/share\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
@@ -336,9 +337,11 @@ async function initApp() {
                 invokeAction('openOrdersModal');
             }, 500);
         } else if (openAction === 'reviews') {
-            setTimeout(() => {
-                openReviewsModal();
-            }, 500);
+            if (!reviewsOpenedEarly) {
+                setTimeout(() => {
+                    openReviewsModal();
+                }, 500);
+            }
         } else if (openAction === 'review') {
             const orderId = urlParams.get('orderId');
             setTimeout(() => {
@@ -348,6 +351,14 @@ async function initApp() {
                     openReviewsModal();
                 }
             }, 600);
+        }
+        if ((openAction === 'orders' || openAction === 'review') && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+            try {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('action');
+                cleanUrl.searchParams.delete('orderId');
+                window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+            } catch {}
         }
 
         if (_supabase) {
@@ -384,7 +395,7 @@ async function initApp() {
         const scrollTrigger = document.getElementById('loadingTrigger');
         if (scrollTrigger) observer.observe(scrollTrigger);
 
-        const savedHistory = storage ? storage.getJSON('nisha_view_history', []) : [];
+        const savedHistory = storage ? storage.getJSON('nisha_history', []) : [];
         if (Array.isArray(savedHistory) && savedHistory.length > 0 && typeof window.renderHistory === 'function') {
             if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
                 window.requestIdleCallback(() => window.renderHistory(), { timeout: 2500 });
@@ -392,7 +403,6 @@ async function initApp() {
                 setTimeout(() => window.renderHistory(), 600);
             }
         }
-        invokeAction('initHitCounter');
         if (typeof window.updateSidebarCounters === 'function') window.updateSidebarCounters();
         invokeAction('renderActiveFilterChips');
         invokeAction('initLeaderElection');

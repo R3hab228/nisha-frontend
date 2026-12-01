@@ -335,7 +335,9 @@ export function initPwaPush() {
             const activeUser = getRuntimeUser();
             const fp = getRuntimeFingerprint();
             const store = getRuntimeStorage();
-            const endpoint = (store && typeof store.get === 'function') ? store.get('pushSubEndpoint', '') : '';
+            const endpoint = (store && typeof store.get === 'function')
+                ? (store.get('nisha_push_sub_endpoint', '') || store.get('pushSubEndpoint', ''))
+                : '';
             if (!activeUser && !fp && !endpoint) return;
 
             window.apiClient.post('/api/push/sync-lang', {

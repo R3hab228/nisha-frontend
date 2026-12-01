@@ -247,6 +247,18 @@ export async function addToCartFromModal() {
         currentCart.push(cartItem);
         setActiveCart(currentCart);
         updateCartUI();
+        if (typeof window !== 'undefined') {
+            if (window.analytics && typeof window.analytics.trackAddToCart === 'function') {
+                window.analytics.trackAddToCart(cartItem);
+            } else if (window.ttq) {
+                window.ttq.track('AddToCart', {
+                    content_id: cartItem.id,
+                    content_name: cartItem.name,
+                    value: cartItem.price,
+                    currency: 'UAH'
+                });
+            }
+        }
         if (typeof g.closeModal === 'function') g.closeModal('productModal');
         if (hasAction('showCartToast')) {
             invokeAction('showCartToast', cartItem, true, getOptimizedImg(cartItem));

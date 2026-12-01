@@ -370,7 +370,21 @@ function hideNetErrorAndRestoreGrid(netError, grid) {
 /**
  * Displays sticky offline banner or Win95 offline window when browser loses network.
  */
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _netOfflineTimerId = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _netOnlineOuterTimerId = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _netOnlineInnerTimerId = null;
+
+function clearNetworkTransitionTimers() {
+    if (_netOfflineTimerId) { clearTimeout(_netOfflineTimerId); _netOfflineTimerId = null; }
+    if (_netOnlineOuterTimerId) { clearTimeout(_netOnlineOuterTimerId); _netOnlineOuterTimerId = null; }
+    if (_netOnlineInnerTimerId) { clearTimeout(_netOnlineInnerTimerId); _netOnlineInnerTimerId = null; }
+}
+
 export function handleNetworkOffline() {
+    clearNetworkTransitionTimers();
     if (typeof document === 'undefined') return;
     const grid = document.getElementById('itemsGrid');
     const offlineBanner = document.getElementById('offlineStickyBanner');
@@ -391,7 +405,8 @@ export function handleNetworkOffline() {
     } else {
         if (grid) grid.classList.add('fade-out');
 
-        setTimeout(() => {
+        _netOfflineTimerId = setTimeout(() => {
+            _netOfflineTimerId = null;
             if (grid) {
                 grid.style.display = 'none';
                 grid.classList.remove('fade-out');
@@ -428,6 +443,7 @@ export function handleNetworkOffline() {
  * Restores online catalog feed, hides offline indicators, and resyncs session/cart.
  */
 export function handleNetworkOnline() {
+    clearNetworkTransitionTimers();
     if (typeof document === 'undefined') return;
     const offlineBanner = document.getElementById('offlineStickyBanner');
     if (offlineBanner && offlineBanner.classList.contains('active')) {
@@ -447,13 +463,15 @@ export function handleNetworkOnline() {
     }
     if (typeof triggerHaptic === 'function') triggerHaptic('success');
 
-    setTimeout(() => {
+    _netOnlineOuterTimerId = setTimeout(() => {
+        _netOnlineOuterTimerId = null;
         if (netError && netError.style && netError.style.display !== 'none') {
             netError.classList.remove('fade-in');
             netError.classList.add('fade-out');
         }
 
-        setTimeout(async () => {
+        _netOnlineInnerTimerId = setTimeout(async () => {
+            _netOnlineInnerTimerId = null;
             hideNetErrorAndRestoreGrid(netError, grid);
             const loadAllItemsFn = /** @type {any} */ (globalThis).loadAllItems;
             if (grid && typeof loadAllItemsFn === 'function') {
@@ -538,6 +556,7 @@ export function initPwaLifecycle() {
     });
 
     if (typeof document.addEventListener === 'function') {
+        let _lastVisibilitySessionCheckAt = 0;
         document.addEventListener('visibilitychange', async () => {
             if (document.hidden) {
                 document.title = 'Zzz... | NISHA';
@@ -548,8 +567,10 @@ export function initPwaLifecycle() {
                 } else {
                     document.title = 'NISHA | Underground Store';
                 }
+                const now = Date.now();
                 const sb = getRuntimeSupabase();
-                if (sb && typeof checkSession === 'function') {
+                if (sb && typeof checkSession === 'function' && (now - _lastVisibilitySessionCheckAt >= 15000)) {
+                    _lastVisibilitySessionCheckAt = now;
                     await checkSession();
                 }
             }
