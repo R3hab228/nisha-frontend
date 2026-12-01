@@ -16,6 +16,15 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     const DEFAULT_TIMEOUT_MS = 12000;
     const UPLOAD_TIMEOUT_MS = 45000;
     const RETRYABLE_STATUSES = new Set([408, 429, 502, 503, 504]);
+    const PUBLIC_NO_AUTH_PATHS = new Set([
+        '/ping',
+        '/api/hit',
+        '/api/rum',
+        '/api/exchange-rates',
+        '/api/vapid-key',
+        '/api/np-proxy',
+        '/api/calc-delivery'
+    ]);
 
     // Карта активных in-flight запросов для предотвращения дублирующего спама
     const inFlightRequests = new Map();
@@ -244,16 +253,6 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
 
         const baseRetryDelay = typeof options.retryDelay === 'number' ? options.retryDelay : 1200;
 
-        const PUBLIC_NO_AUTH_PATHS = new Set([
-            '/ping',
-            '/api/hit',
-            '/api/rum',
-            '/api/exchange-rates',
-            '/api/reviews',
-            '/api/vapid-key',
-            '/api/np-proxy',
-            '/api/calc-delivery'
-        ]);
         const targetPathname = (() => {
             try {
                 const pageOrigin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://www.nisha-store.shop';
@@ -262,7 +261,12 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                 return '';
             }
         })();
-        const isPublicNoAuthEndpoint = options.auth === false || (options.auth !== true && PUBLIC_NO_AUTH_PATHS.has(targetPathname));
+        const isPublicNoAuthEndpoint = options.auth === false || (
+            options.auth !== true && (
+                PUBLIC_NO_AUTH_PATHS.has(targetPathname) ||
+                (method === 'GET' && targetPathname === '/api/reviews')
+            )
+        );
         const skipLangHeader = targetPathname === '/ping' || targetPathname === '/api/rum';
 
         const headers = new Headers(options.headers || {});

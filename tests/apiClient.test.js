@@ -230,4 +230,41 @@ describe('Protected API Client (js/core/apiClient.js) — Retries, Deduplication
             window._supabase = prevSb;
         }
     });
+
+    it('skips Authorization on GET /api/reviews and /ping, but attaches it on POST /api/reviews', async () => {
+        const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(
+            new Response(JSON.stringify({ success: true }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+            })
+        ));
+        global.fetch = fetchMock;
+
+        const prevSb = window._supabase;
+        const getSessionMock = vi.fn().mockResolvedValue({
+            data: {
+                session: {
+                    access_token: 'valid_review_jwt',
+                    expires_at: Math.floor(Date.now() / 1000) + 3600
+                }
+            }
+        });
+        window._supabase = { auth: { getSession: getSessionMock } };
+
+        try {
+            await apiClient.get('/api/reviews', { retries: 0 });
+            expect(fetchMock.mock.calls[0][1].headers.get('Authorization')).toBeNull();
+            expect(getSessionMock).not.toHaveBeenCalled();
+
+            await apiClient.get('/ping', { retries: 0 });
+            expect(fetchMock.mock.calls[1][1].headers.get('Authorization')).toBeNull();
+            expect(fetchMock.mock.calls[1][1].headers.get('X-Site-Lang')).toBeNull();
+
+            await apiClient.post('/api/reviews', { text: 'Top!', user_id: 'u-1' }, { retries: 0 });
+            expect(getSessionMock).toHaveBeenCalledTimes(1);
+            expect(fetchMock.mock.calls[2][1].headers.get('Authorization')).toBe('Bearer valid_review_jwt');
+        } finally {
+            window._supabase = prevSb;
+        }
+    });
 });
