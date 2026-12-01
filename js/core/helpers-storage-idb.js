@@ -6,6 +6,7 @@
 
 import { registerActions } from './action-registry.js';
 import { hasOwn } from './helpers-core-utils.js';
+import { openDB } from 'idb';
 
 /** @type {Record<string, string>} */
 const _memStorageFallback = {};
@@ -306,67 +307,133 @@ if (typeof globalThis !== 'undefined') {
 })();
 
 // ==========================================
-// ULTRA-LIGHTWEIGHT INDEXEDDB KEY-VAL STORE
+// INDEXEDDB KEY-VAL STORE (POWERED BY CHROME `idb` v8)
 // ==========================================
 const DB_NAME = 'nisha_idb_v1';
 const STORE_NAME = 'keyval';
-/** @type {Promise<IDBDatabase | null> | null} */
+/** @type {Promise<any> | null} */
 let _dbPromise = null;
 
-function getIDBDatabase() {
-    if (!_dbPromise) {
-        const { promise, resolve } = Promise.withResolvers();
-        _dbPromise = promise;
-        const idbApi = (typeof window !== 'undefined' && window.indexedDB)
-            ? window.indexedDB
-            : (typeof indexedDB !== 'undefined' ? indexedDB : null);
-        if (!idbApi) {
-            resolve(null);
-            return _dbPromise;
-        }
-        let settled = false;
-        /** @param {IDBDatabase | null} val */
-        const safeResolve = (val) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(openTimeoutId);
-            resolve(val);
+/**
+ * Races a promise against a bounded timeout, returning fallbackVal on timeout without leaking timers.
+ * @template T
+ * @param {Promise<T>} promise
+ * @param {number} timeoutMs
+ * @param {T} fallbackVal
+ * @returns {Promise<T>}
+ */
+function raceWithTimeout(promise, timeoutMs, fallbackVal) {
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let timerId = null;
+    const timeoutPromise = new Promise((resolve) => {
+        timerId = setTimeout(() => resolve(fallbackVal), timeoutMs);
+    });
+    return Promise.race([
+        promise.finally(() => {
+            if (timerId !== null) clearTimeout(timerId);
+        }),
+        timeoutPromise
+    ]);
+}
+
+/**
+ * Fallback opener for minimal non-native IndexedDB test stubs (without IDBOpenDBRequest).
+ * @param {any} idbApi
+ * @returns {Promise<any>}
+ */
+function openRawMockDatabase(idbApi) {
+    const { promise, resolve } = Promise.withResolvers();
+    let settled = false;
+    /** @param {any} val */
+    const safeResolve = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(openTimeoutId);
+        resolve(val);
+    };
+    const openTimeoutId = setTimeout(() => {
+        _dbPromise = null;
+        safeResolve(null);
+    }, 1200);
+    try {
+        const req = idbApi.open(DB_NAME, 1);
+        req.onupgradeneeded = (/** @type {any} */ e) => {
+            const db = e?.target?.result;
+            if (db && !db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+            }
         };
-        const openTimeoutId = setTimeout(() => {
-            console.warn('[IDB] Open timed out, falling back cleanly');
-            _dbPromise = null;
-            safeResolve(null);
-        }, 1200);
-        try {
-            const req = idbApi.open(DB_NAME, 1);
-            req.onupgradeneeded = (e) => {
-                const db = /** @type {IDBOpenDBRequest} */ (e.target).result;
-                if (!db.objectStoreNames.contains(STORE_NAME)) {
-                    db.createObjectStore(STORE_NAME);
-                }
-            };
-            req.onsuccess = () => {
-                const db = req.result;
+        req.onsuccess = () => {
+            const db = req.result;
+            if (db) {
                 db.onclose = () => { _dbPromise = null; };
                 db.onversionchange = () => {
                     try { db.close(); } catch {}
                     _dbPromise = null;
                 };
-                safeResolve(db);
-            };
-            req.onblocked = () => {
-                _dbPromise = null;
-                safeResolve(null);
-            };
-            req.onerror = () => {
-                console.warn('[IDB] Failed to open IndexedDB:', req.error);
-                _dbPromise = null;
-                safeResolve(null);
-            };
-        } catch {
-            _dbPromise = null;
-            safeResolve(null);
+            }
+            safeResolve(db || null);
+        };
+        req.onblocked = () => { _dbPromise = null; safeResolve(null); };
+        req.onerror = () => { _dbPromise = null; safeResolve(null); };
+    } catch {
+        _dbPromise = null;
+        safeResolve(null);
+    }
+    return promise;
+}
+
+/** @param {any} db */
+function isIdbWrappedDb(db) {
+    return Boolean(db && typeof db.get === 'function' && typeof db.put === 'function' && typeof db.getAllKeys === 'function');
+}
+
+function getIDBDatabase() {
+    if (!_dbPromise) {
+        const idbApi = (typeof window !== 'undefined' && window.indexedDB)
+            ? window.indexedDB
+            : (typeof indexedDB !== 'undefined' ? indexedDB : null);
+        if (!idbApi) {
+            return Promise.resolve(null);
         }
+
+        const isNativeBrowserIdb = typeof IDBOpenDBRequest !== 'undefined' &&
+            typeof indexedDB !== 'undefined' &&
+            idbApi === indexedDB;
+
+        if (!isNativeBrowserIdb) {
+            _dbPromise = openRawMockDatabase(idbApi);
+            return _dbPromise;
+        }
+
+        const openTask = openDB(DB_NAME, 1, {
+            upgrade(db) {
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME);
+                }
+            },
+            blocked() {
+                _dbPromise = null;
+            },
+            blocking(_currentVersion, _blockedVersion, event) {
+                try { /** @type {any} */ (event?.target)?.close?.(); } catch {}
+                _dbPromise = null;
+            },
+            terminated() {
+                _dbPromise = null;
+            }
+        }).catch((err) => {
+            console.warn('[IDB] Failed to open IndexedDB:', err);
+            _dbPromise = null;
+            return null;
+        });
+
+        _dbPromise = raceWithTimeout(openTask, 1200, null).then((db) => {
+            if (!db) {
+                _dbPromise = null;
+            }
+            return db;
+        });
     }
     return _dbPromise;
 }
@@ -380,6 +447,14 @@ export async function idbGet(key) {
     try {
         const db = await getIDBDatabase();
         if (!db) return null;
+        if (isIdbWrappedDb(db)) {
+            const val = await raceWithTimeout(
+                db.get(STORE_NAME, key).catch(() => null),
+                900,
+                null
+            );
+            return val !== undefined ? val : null;
+        }
         const { promise, resolve } = Promise.withResolvers();
         let settled = false;
         /** @param {any} val */
@@ -394,8 +469,7 @@ export async function idbGet(key) {
             const tx = db.transaction(STORE_NAME, 'readonly');
             tx.onerror = () => safeResolve(null);
             tx.onabort = () => safeResolve(null);
-            const store = tx.objectStore(STORE_NAME);
-            const req = store.get(key);
+            const req = tx.objectStore(STORE_NAME).get(key);
             req.onsuccess = () => safeResolve(req.result !== undefined ? req.result : null);
             req.onerror = () => safeResolve(null);
         } catch {
@@ -419,6 +493,10 @@ export async function idbSet(key, val) {
     try {
         const db = await getIDBDatabase();
         if (!db) return false;
+        if (isIdbWrappedDb(db)) {
+            await db.put(STORE_NAME, val, key);
+            return true;
+        }
         const { promise, resolve } = Promise.withResolvers();
         try {
             const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -446,6 +524,10 @@ export async function idbDel(key) {
     try {
         const db = await getIDBDatabase();
         if (!db) return false;
+        if (isIdbWrappedDb(db)) {
+            await db.delete(STORE_NAME, key);
+            return true;
+        }
         const { promise, resolve } = Promise.withResolvers();
         try {
             const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -472,6 +554,10 @@ export async function idbGetAllKeys() {
     try {
         const db = await getIDBDatabase();
         if (!db) return [];
+        if (isIdbWrappedDb(db)) {
+            const keys = await db.getAllKeys(STORE_NAME);
+            return Array.isArray(keys) ? keys : [];
+        }
         const { promise, resolve } = Promise.withResolvers();
         try {
             const tx = db.transaction(STORE_NAME, 'readonly');
@@ -516,6 +602,16 @@ export async function idbClearNP() {
     try {
         const db = await getIDBDatabase();
         if (!db) return false;
+        if (isIdbWrappedDb(db)) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            for await (const cursor of tx.store) {
+                if (typeof cursor.key === 'string' && cursor.key.startsWith('np_')) {
+                    await cursor.delete();
+                }
+            }
+            await tx.done;
+            return true;
+        }
         const { promise, resolve } = Promise.withResolvers();
         try {
             const tx = db.transaction(STORE_NAME, 'readwrite');

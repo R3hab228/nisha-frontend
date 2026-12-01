@@ -36,7 +36,9 @@ function pumpBackgroundPreupload() {
         const fd = new FormData();
         const f = job.file;
         const isVid = (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|webm|m4v)$/i.test(f.name || '');
-        const ext = isVid ? 'mp4' : (f.type === 'image/webp' ? 'webp' : 'jpg');
+        const ext = isVid
+            ? 'mp4'
+            : (f.type === 'image/webp' ? 'webp' : (isHeicFile(f) ? 'heic' : 'jpg'));
         fd.append('image', f, `prop_pre.${ext}`);
 
         window.apiClient.fetchRaw('/api/propose-media', {
@@ -95,6 +97,29 @@ function pumpBackgroundCompression() {
             .then((compressed) => {
                 if (!job.item._cancelled) {
                     job.item.compressedFile = compressed;
+                    // Если это был iPhone HEIC/HEIF и он декодировался в WebP/JPEG — обновляем превью для Chrome/Windows/Android
+                    if (compressed && compressed !== job.item.file && (job.item.isHeic || job.item._heicPreviewNeedsConversion)) {
+                        job.item._heicPreviewNeedsConversion = false;
+                        if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                            const prevUrl = job.item.url;
+                            const nextUrl = URL.createObjectURL(compressed);
+                            job.item.url = nextUrl;
+                            if (prevUrl) {
+                                try { URL.revokeObjectURL(prevUrl); } catch {}
+                            }
+                            if (typeof Image === 'function') {
+                                const probe = new Image();
+                                probe.onload = () => {
+                                    if (probe.naturalWidth && probe.naturalHeight) {
+                                        job.item.width = probe.naturalWidth;
+                                        job.item.height = probe.naturalHeight;
+                                    }
+                                };
+                                probe.src = nextUrl;
+                            }
+                            renderProposalPreviews();
+                        }
+                    }
                     scheduleBackgroundPreupload(job.item, compressed);
                 }
                 job.resolve(compressed);
@@ -146,6 +171,79 @@ function canvasToBlobAsync(canvas, mimeType, quality) {
 const CLIENT_COMPRESS_MAX_SIZE = 1000;
 const CLIENT_COMPRESS_WEBP_QUALITY = 0.82;
 const CLIENT_COMPRESS_JPEG_QUALITY = 0.78;
+const HEIC_DECODE_TIMEOUT_MS = 15000;
+const HEIC_MIME_RE = /^image\/hei[cf](?:-sequence)?$/i;
+const HEIC_EXT_RE = /\.(heic|heif)$/i;
+
+/** @type {Promise<typeof import('heic-to/csp')> | null} */
+let _heicToModPromise = null;
+
+/**
+ * Определяет, является ли файл iPhone HEIC/HEIF изображением по MIME или расширению.
+ * @param {File | Blob | null | undefined} file
+ * @returns {boolean}
+ */
+export function isHeicFile(file) {
+    if (!file) return false;
+    const mime = typeof file.type === 'string' ? file.type.trim() : '';
+    if (mime && HEIC_MIME_RE.test(mime)) return true;
+    const name = 'name' in file && typeof file.name === 'string' ? file.name.trim() : '';
+    return Boolean(name && HEIC_EXT_RE.test(name));
+}
+
+/**
+ * Лениво подгружает строгий CSP-совместимый декодер `heic-to/csp` (отдельный чанк `feature-heic`,
+ * 0 байт на старте и 0 байт в Предложке, пока реально не выбран `.heic`/`.heif` в не-Safari браузере).
+ * @returns {Promise<typeof import('heic-to/csp') | null>}
+ */
+async function loadHeicToModule() {
+    if (!_heicToModPromise) {
+        _heicToModPromise = import('heic-to/csp').catch((err) => {
+            _heicToModPromise = null;
+            console.warn('[Drop/HEIC] Failed to load heic-to/csp decoder:', err);
+            return /** @type {any} */ (null);
+        });
+    }
+    return _heicToModPromise;
+}
+
+/**
+ * Декодирует iPhone HEIC/HEIF файл на клиенте в JPEG File (с таймаутом и fail-open fallback).
+ * @param {File} file
+ * @param {number} [timeoutMs]
+ * @returns {Promise<File | null>}
+ */
+export async function convertHeicFileToJpeg(file, timeoutMs = HEIC_DECODE_TIMEOUT_MS) {
+    if (!isHeicFile(file)) return null;
+    const mod = await loadHeicToModule();
+    if (!mod || typeof mod.heicTo !== 'function') return null;
+
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let timerId = null;
+    try {
+        const convertTask = mod.heicTo({
+            blob: file,
+            type: 'image/jpeg',
+            quality: 0.9
+        });
+        const timeoutTask = new Promise((resolve) => {
+            timerId = setTimeout(() => resolve(null), timeoutMs);
+        });
+        const convertedBlob = /** @type {Blob | null} */ (await Promise.race([
+            convertTask.catch(() => null),
+            timeoutTask
+        ]));
+        if (!convertedBlob || !(convertedBlob instanceof Blob) || convertedBlob.size === 0) {
+            return null;
+        }
+        const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '');
+        return new File([convertedBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+    } catch {
+        return null;
+    } finally {
+        if (timerId !== null) clearTimeout(timerId);
+    }
+}
 
 /**
  * @param {number} width
@@ -204,13 +302,23 @@ async function compressWithOffscreenCanvas(file) {
     }
 }
 
-// Сжатие фото (OffscreenCanvas + createImageBitmap fast-path или <canvas> fallback: WebP max 1600px)
+// Сжатие фото (OffscreenCanvas + createImageBitmap fast-path, ленивый heic-to/csp для iPhone HEIC в Chrome/Android/Windows и <canvas> fallback)
 /** @param {File} file */
 export async function compressImage(file) {
     if (!file || (file.type && file.type.startsWith('video/'))) return file;
 
     const offscreenResult = await compressWithOffscreenCanvas(file);
     if (offscreenResult) return offscreenResult;
+
+    if (isHeicFile(file)) {
+        const decodedJpeg = await convertHeicFileToJpeg(file);
+        if (decodedJpeg) {
+            const compressedFromHeic = await compressWithOffscreenCanvas(decodedJpeg);
+            if (compressedFromHeic) return compressedFromHeic;
+            return decodedJpeg;
+        }
+        return file;
+    }
 
     const { promise, resolve } = Promise.withResolvers();
 
@@ -311,8 +419,14 @@ export function handleNewProposalFiles(newFiles) {
 
     validFiles.forEach(file => {
         const isVid = (file.type && file.type.startsWith('video/')) || /\.(mp4|mov|webm|m4v)$/i.test(file.name || '');
+        const isHeic = !isVid && isHeicFile(file);
+        /** @type {any} */
         const itemObj = {
             file: file,
+            isHeic,
+            _heicPreviewNeedsConversion: false,
+            _cancelled: false,
+            compressedFile: null,
             url: isVid ? null : URL.createObjectURL(file),
             width: 1200,
             height: 1200
@@ -325,6 +439,14 @@ export function handleNewProposalFiles(newFiles) {
                     itemObj.height = probe.naturalHeight;
                 }
             };
+            if (isHeic) {
+                probe.onerror = () => {
+                    if (!itemObj._cancelled && !itemObj.compressedFile) {
+                        itemObj._heicPreviewNeedsConversion = true;
+                        renderProposalPreviews();
+                    }
+                };
+            }
             probe.src = itemObj.url;
         }
         scheduleBackgroundCompression(itemObj);
@@ -445,6 +567,9 @@ export function renderProposalPreviews() {
             if (!item.url) {
                 img.style.backgroundColor = '#111';
                 img.innerHTML = '<span style="color:var(--accent-green); font-family:var(--font-mono); font-size:10px; display:flex; align-items:center; justify-content:center; height:100%; text-shadow:0 0 5px #000;">▶ VID</span>';
+            } else if (item._heicPreviewNeedsConversion) {
+                img.style.backgroundColor = '#111';
+                img.innerHTML = '<span style="color:var(--accent-yellow); font-family:var(--font-mono); font-size:9px; display:flex; align-items:center; justify-content:center; height:100%; letter-spacing:0.5px;">[ HEIC... ]</span>';
             } else {
                 img.style.backgroundImage = `url('${item.url}')`;
             }
