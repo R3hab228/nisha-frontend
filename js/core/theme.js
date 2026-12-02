@@ -145,6 +145,91 @@ export function syncThemeToggleUI(animate = false) {
     });
 }
 
+// ---------- Живые ели в шапке (только зимняя тема) ----------
+const TREES_URL = '/themes/winter-trees.svg';
+/** @type {Promise<string> | null} */
+let _treesSvgPromise = null;
+
+/** Грузит SVG елей (статический файл того же сайта) и отбрасывает всё, что похоже на активный контент. */
+function loadWinterTreesSvg() {
+    if (!_treesSvgPromise) {
+        _treesSvgPromise = fetch(TREES_URL, { credentials: 'same-origin' })
+            .then((res) => (res && res.ok ? res.text() : ''))
+            .then((text) => {
+                const svg = String(text || '').trim();
+                if (!svg.startsWith('<svg') || /<script|<foreignObject|\son\w+\s*=|javascript:/i.test(svg)) return '';
+                return svg;
+            })
+            .catch(() => '')
+            .then((svg) => {
+                if (!svg) _treesSvgPromise = null;
+                return svg;
+            });
+    }
+    return _treesSvgPromise;
+}
+
+/** @param {Element} tree */
+function shakeWinterTree(tree) {
+    const shake = tree.querySelector('.wt-shake');
+    if (shake) {
+        shake.classList.remove('is-shaking');
+        void (/** @type {HTMLElement} */ (/** @type {unknown} */ (shake))).getBoundingClientRect();
+        shake.classList.add('is-shaking');
+        shake.addEventListener('animationend', () => shake.classList.remove('is-shaking'), { once: true });
+    }
+    // С веток осыпается немного снега
+    const host = tree.closest('.winter-trees');
+    if (!host || typeof host.getBoundingClientRect !== 'function') return;
+    const hostRect = host.getBoundingClientRect();
+    const treeRect = tree.getBoundingClientRect();
+    for (let i = 0; i < 9; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'wt-flake';
+        const x = treeRect.left - hostRect.left + treeRect.width * (0.2 + Math.random() * 0.6);
+        const y = treeRect.top - hostRect.top + treeRect.height * (0.1 + Math.random() * 0.55);
+        flake.style.left = `${x.toFixed(1)}px`;
+        flake.style.top = `${y.toFixed(1)}px`;
+        flake.style.animationDelay = `${(Math.random() * 0.25).toFixed(2)}s`;
+        flake.style.setProperty('--wt-dx', `${((Math.random() - 0.5) * 18).toFixed(1)}px`);
+        host.appendChild(flake);
+        setTimeout(() => flake.remove(), 1800);
+    }
+}
+
+/** @param {Event} ev */
+function onWinterTreesClick(ev) {
+    const target = /** @type {Element | null} */ (ev.target);
+    const tree = target && typeof target.closest === 'function' ? target.closest('.wt-tree') : null;
+    if (tree) shakeWinterTree(tree);
+}
+
+async function mountWinterTrees() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+    const host = document.querySelector('.header-top');
+    if (!host || host.querySelector('.winter-trees')) return;
+    const svg = await loadWinterTreesSvg();
+    if (!svg || getActiveTheme() !== 'winter' || host.querySelector('.winter-trees')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'winter-trees';
+    wrap.setAttribute('aria-hidden', 'true');
+    // Статичный SVG своего сайта, проверенный на отсутствие активного контента
+    wrap.innerHTML = svg;
+    wrap.addEventListener('click', onWinterTreesClick);
+    host.appendChild(wrap);
+}
+
+function unmountWinterTrees() {
+    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+    document.querySelectorAll('.winter-trees').forEach((node) => node.remove());
+}
+
+/** @param {ThemeName} name */
+function syncThemeDecor(name) {
+    if (name === 'winter') mountWinterTrees().catch(() => {});
+    else unmountWinterTrees();
+}
+
 /**
  * Применяет тему: сначала грузит её CSS, затем одним кадром переключает атрибут <html data-theme>.
  * @param {unknown} rawName
@@ -162,6 +247,7 @@ export async function setTheme(rawName, opts = {}) {
     applyThemeColorMeta(name);
     if (persist) writeStoredTheme(name);
     syncThemeToggleUI(animate);
+    syncThemeDecor(name);
     return name;
 }
 
@@ -195,6 +281,7 @@ if (typeof document !== 'undefined') {
         } else {
             applyThemeColorMeta(getActiveTheme());
             syncThemeToggleUI(false);
+            syncThemeDecor(getActiveTheme());
         }
         try {
             const i18n = typeof window !== 'undefined' ? /** @type {any} */ (window).i18next : null;

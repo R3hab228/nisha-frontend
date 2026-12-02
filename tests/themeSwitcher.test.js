@@ -189,7 +189,7 @@ describe('Theme wiring & isolation', () => {
             const withoutComments = String(css).replace(/\/\*[\s\S]*?\*\//g, '');
             const selectorGroups = [...withoutComments.matchAll(/([^{}@]+)\{[^{}]*\}/g)]
                 .map((m) => m[1].trim())
-                .filter((sel) => sel && !/^(from|to|\d+%)$/.test(sel));
+                .filter((sel) => sel && !/^(from|to|[\d.%,\s]+)$/.test(sel));
             expect(selectorGroups.length).toBeGreaterThanOrEqual(Number(minRules));
             /** Делит список селекторов только по запятым верхнего уровня (не внутри :is(...)) */
             const splitTopLevel = (/** @type {string} */ group) => {
@@ -241,19 +241,24 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toContain('prefers-reduced-motion: reduce');
     });
 
-    it('ёлки в шапке: анимированная и неподвижная версии на месте, позади снега и текста, без кликов', () => {
-        for (const file of ['winter-trees.svg', 'winter-trees-still.svg']) {
-            const svg = fs.readFileSync(path.join(ROOT, 'public', 'themes', file), 'utf8');
-            expect(svg.startsWith('<svg')).toBe(true);
-            expect(svg).not.toMatch(/<script|on\w+=/i);
-            expect(winterCss).toContain(`/themes/${file}`);
-        }
-        const animated = fs.readFileSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'), 'utf8');
-        expect(animated).toContain('@keyframes');
-        expect(animated).toContain('prefers-reduced-motion');
-        const rule = winterCss.match(/\.header-top::after\s*\{([^}]*)\}/);
+    it('живые ели: безопасный инлайн-SVG из 4 елей, покачивание, тряска по клику, позади текста', () => {
+        const svg = fs.readFileSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'), 'utf8');
+        expect(svg.startsWith('<svg')).toBe(true);
+        expect(svg).not.toMatch(/<script|<foreignObject|\son\w+\s*=|javascript:/i);
+        expect(svg.match(/class="wt-tree"/g)?.length).toBe(4);
+        expect(svg.match(/class="wt-shake"/g)?.length).toBe(4);
+
+        const rule = winterCss.match(/\]\s+\.winter-trees\s*\{([^}]*)\}/);
         expect(rule && rule[1]).toMatch(/z-index:\s*-2/);
         expect(rule && rule[1]).toMatch(/pointer-events:\s*none/);
+        expect(winterCss).toContain('@keyframes nisha-wt-shake');
+        expect(winterCss).toContain('@keyframes nisha-wt-sway');
+        // Клик по ели — только на ПК с мышью
+        expect(winterCss).toMatch(/\(hover: hover\) and \(pointer: fine\)[^{]*\{\s*html\[data-theme="winter"\] \.winter-trees \.wt-tree \{ pointer-events: auto/);
+
+        const themeSrc = fs.readFileSync(path.join(ROOT, 'js', 'core', 'theme.js'), 'utf8');
+        expect(themeSrc).toContain("'/themes/winter-trees.svg'");
+        expect(themeSrc).toContain('<script|<foreignObject');
     });
 
     it('снег в шапке и заголовках окон идёт позади текста и не мешает кликам', () => {
