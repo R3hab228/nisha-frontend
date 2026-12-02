@@ -154,6 +154,23 @@
             62% { transform: translate(0, 0) skew(5deg); }
         }
 
+        /* Зимняя тема (выбрана на сайте): растерянный снеговик чешет голову веточкой */
+        .lost-snowman {
+            display: block;
+            width: 96px;
+            height: 108px;
+            margin: 0 auto 18px;
+            image-rendering: pixelated;
+        }
+        html[data-theme="winter"] .terminal-box { border-color: #545a63; box-shadow: none; }
+        html[data-theme="winter"] .lost-snowman-note {
+            color: #c9c0ff;
+            font-size: 12px;
+            text-align: center;
+            margin: -8px 0 16px;
+            letter-spacing: 1px;
+        }
+
     </style>
 </head>
 <body>

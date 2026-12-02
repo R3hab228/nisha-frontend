@@ -8,6 +8,7 @@
 
 import { hasAction, invokeAction, registerActions } from './action-registry.js';
 import { tSafe } from './runtime-env.js';
+import { syncWinterFx } from './winter-fx.js';
 
 /** @typedef {'classic' | 'winter'} ThemeName */
 
@@ -146,6 +147,14 @@ export function syncThemeToggleUI(animate = false) {
 }
 
 /**
+ * Эффекты зимы (ночь, снежный след курсора) — декоративные: их сбой никогда не ломает смену темы.
+ * @param {ThemeName} name
+ */
+function safeSyncWinterFx(name) {
+    try { syncWinterFx(name); } catch {}
+}
+
+/**
  * Применяет тему: сначала грузит её CSS, затем одним кадром переключает атрибут <html data-theme>.
  * @param {unknown} rawName
  * @param {{ persist?: boolean, animate?: boolean }} [opts]
@@ -162,6 +171,7 @@ export async function setTheme(rawName, opts = {}) {
     applyThemeColorMeta(name);
     if (persist) writeStoredTheme(name);
     syncThemeToggleUI(animate);
+    safeSyncWinterFx(name);
     return name;
 }
 
@@ -195,6 +205,7 @@ if (typeof document !== 'undefined') {
         } else {
             applyThemeColorMeta(getActiveTheme());
             syncThemeToggleUI(false);
+            safeSyncWinterFx(getActiveTheme());
         }
         try {
             const i18n = typeof window !== 'undefined' ? /** @type {any} */ (window).i18next : null;

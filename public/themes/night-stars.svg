@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 35" width="260" height="70" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: ночные пиксельные звёзды в шапке (с 18:00 до 06:00), мерцают вразнобой. -->
+<style>
+.t1,.t2,.t3,.t4{opacity:.75;animation:tw 4.8s ease-in-out infinite}
+.t2{animation-duration:6.2s;animation-delay:-1.4s}.t3{animation-duration:5.4s;animation-delay:-3s}.t4{animation-duration:7s;animation-delay:-4.2s}
+@keyframes tw{0%,100%{opacity:.75}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.t1,.t2,.t3,.t4{animation:none}}
+</style>
+<path class="t1" fill="#ffffff" d="M8 6h1v1h-1z"/>
+<path class="t2" fill="#e4ecf3" d="M27 18h1v1h-1z"/>
+<path class="t3" fill="#f5ecdc" d="M44 4h1v1h-1z"/>
+<path class="t4" fill="#ffffff" d="M61 25h1v1h-1z"/>
+<path class="t1" fill="#e4ecf3" d="M79 10h1v1h-1z"/>
+<path class="t3" fill="#ffffff" d="M96 21h1v1h-1z"/>
+<path class="t2" fill="#c9c0ff" d="M113 5h1v1h-1z"/>
+<path class="t4" fill="#e4ecf3" d="M121 29h1v1h-1z"/>
+<path class="t3" fill="#ffffff" d="M17 30h1v1h-1z"/>
+<g class="t2"><path fill="#7b6fb0" d="M36 12h1v1h-1zM35 13h1v1h-1zM37 13h1v1h-1zM36 14h1v1h-1z"/><path fill="#f5ecdc" d="M36 13h1v1h-1z"/></g>
+<g class="t4"><path fill="#7b6fb0" d="M88 2h1v1h-1zM87 3h1v1h-1zM89 3h1v1h-1zM88 4h1v1h-1z"/><path fill="#c9c0ff" d="M88 3h1v1h-1z"/></g>
+<g class="t1"><path fill="#7b6fb0" d="M104 14h1v1h-1zM103 15h1v1h-1zM105 15h1v1h-1zM104 16h1v1h-1z"/><path fill="#ffffff" d="M104 15h1v1h-1z"/></g>
+</svg>

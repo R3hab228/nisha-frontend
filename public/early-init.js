@@ -44,6 +44,9 @@
             document.head.appendChild(themeLink);
             const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (themeMeta) themeMeta.setAttribute('content', '#2a1b33');
+            // Зимняя ночь (18:00–06:00): звёзды в шапке и снег погуще — сразу, без мигания
+            const nightHour = new Date().getHours();
+            if (nightHour >= 18 || nightHour < 6) document.documentElement.classList.add('winter-night');
         }
     } catch (e) {}
     try {

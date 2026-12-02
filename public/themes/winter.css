@@ -309,6 +309,95 @@ html[data-theme="winter"] .cart-empty-icon { display: none; }
 html[data-theme="winter"].low-power-mode .catalog-empty-state::before,
 html[data-theme="winter"].low-power-mode .cart-empty-state::before { background-image: url('/themes/snowman-still.svg'); }
 
+/* ---------- «Заказ оформлен»: снеговик радостно подпрыгивает вместо галочки ---------- */
+html[data-theme="winter"] #orderSuccessOverlay .animated-check { display: none; }
+html[data-theme="winter"] #orderSuccessOverlay .success-icon-wrapper::before {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    pointer-events: none;
+    background: url('/themes/snowman-happy.svg') no-repeat center / contain;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] #orderSuccessOverlay .success-icon-wrapper::before { background-image: url('/themes/snowman-happy-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode #orderSuccessOverlay .success-icon-wrapper::before { background-image: url('/themes/snowman-happy-still.svg'); }
+
+/* ---------- Загрузка фото: пиксельная снежинка крутится по кадрам ----------
+   Мерцающая подложка — в нейтрально-сливовом тоне вместо зелёного, надпись лавандовая без свечения. */
+html[data-theme="winter"] .img-8bit-loading::before {
+    background: linear-gradient(110deg, #0b0b0b 30%, #17131d 48%, #0b0b0b 66%);
+    background-size: 220% 100%;
+}
+html[data-theme="winter"] .img-8bit-loading.has-thumbhash::before {
+    background: linear-gradient(110deg, rgba(11, 11, 11, 0.14) 30%, rgba(23, 19, 29, 0.28) 48%, rgba(11, 11, 11, 0.14) 66%);
+    background-size: 220% 100%;
+}
+html[data-theme="winter"] .img-8bit-loading::after {
+    color: #c9c0ff;
+    text-shadow: none;
+    animation: none;
+    opacity: 0.85;
+    padding-top: 30px;
+    background: url('/themes/snowflake-loader.svg') no-repeat center top / 22px 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .img-8bit-loading::after { background-image: url('/themes/snowflake-loader-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .img-8bit-loading::after { background-image: url('/themes/snowflake-loader-still.svg'); }
+
+/* ---------- Снежный след за курсором (js/core/winter-fx.js, только ПК с мышью) ----------
+   Пиксельная снежинка-плюсик 6×6 из одного квадрата и четырёх «лучей» через box-shadow. */
+html[data-theme="winter"] .nisha-snow-trail {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    pointer-events: none;
+    overflow: hidden;
+    contain: strict;
+}
+html[data-theme="winter"] .nisha-snow-trail-flake {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 2px;
+    background: #ffffff;
+    box-shadow: 2px 0 #e4ecf3, -2px 0 #e4ecf3, 0 2px #e4ecf3, 0 -2px #e4ecf3;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+@media print {
+    html[data-theme="winter"] .nisha-snow-trail { display: none; }
+}
+
+/* ---------- Зимняя ночь (18:00–06:00, класс ставят early-init.js и winter-fx.js) ----------
+   В шапке за снегом мерцают пиксельные звёзды; снегопад немного гуще. Днём ничего этого нет. */
+html[data-theme="winter"].winter-night .header-top::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2; /* позади снега шапки (-1) и текста */
+    pointer-events: none;
+    border-radius: inherit;
+    background: url('/themes/night-stars.svg') repeat 0 0 / 260px 70px;
+}
+html[data-theme="winter"].winter-night body::after {
+    opacity: 0.62;
+    background-size: 100% 25%;
+}
+@media (max-width: 900px) {
+    html[data-theme="winter"].winter-night body::after { opacity: 0.46; }
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
+    html[data-theme="winter"].winter-night body::after { opacity: 0.28; }
+    html[data-theme="winter"].winter-night .header-top::after { background-image: url('/themes/night-stars-still.svg'); }
+}
+html[data-theme="winter"].winter-night.low-power-mode body::after { opacity: 0.28; }
+html[data-theme="winter"].winter-night.low-power-mode .header-top::after { background-image: url('/themes/night-stars-still.svg'); }
+
 /* ---------- Бегущая строка: золотая, как на обычном сайте ---------- */
 html[data-theme="winter"] .marquee-container { color: #ffcc00; }
 

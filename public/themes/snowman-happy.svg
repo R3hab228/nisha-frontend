@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: снеговик «ура» в окне «заказ оформлен» — подпрыгивает и вскидывает руки, вокруг вспыхивают искорки. -->
+<style>
+#me{transform:translate(4px,4px);animation:jump 1.6s step-end infinite}
+.fu{opacity:0;animation:fu 1.6s step-end infinite}.fm{animation:fm 1.6s step-end infinite}
+.sn{opacity:0;animation:sn 1.6s step-end infinite}.sw{animation:sw 1.6s step-end infinite}
+.sp{opacity:0;animation:sp 1.6s step-end infinite}.s2{animation-delay:-.08s}.s3{animation-delay:-.16s}
+@keyframes jump{0%{transform:translate(4px,4px)}14%{transform:translate(4px,3px)}20%{transform:translate(4px,1px)}28%{transform:translate(4px,0px)}40%{transform:translate(4px,1px)}46%{transform:translate(4px,3px)}52%{transform:translate(4px,4px)}100%{transform:translate(4px,4px)}}
+@keyframes fu{0%{opacity:0}14%{opacity:1}52%{opacity:0}100%{opacity:0}}
+@keyframes fm{0%{opacity:1}14%{opacity:0}52%{opacity:1}100%{opacity:1}}
+@keyframes sn{0%{opacity:0}20%{opacity:1}46%{opacity:0}100%{opacity:0}}
+@keyframes sw{0%{opacity:1}20%{opacity:0}46%{opacity:1}100%{opacity:1}}
+@keyframes sp{0%{opacity:0}24%{opacity:1}40%{opacity:0}44%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#me,.fu,.fm,.sn,.sw,.sp{animation:none}}
+</style>
+<path fill="#c9d6e3" d="M6 37h28v1h-28z"/>
+<path class="sw" fill="#9aa6b8" d="M10 38h20v1h-20z"/>
+<path class="sn" fill="#7d8794" d="M13 38h14v1h-14z"/>
+<g id="me">
+<path fill="#eef3f8" d="M13 23h6v1h-6zM11 24h10v1h-10zM10 25h12v1h-12zM9 26h14v1h-14zM9 27h14v1h-14zM9 28h14v1h-14zM9 29h14v1h-14zM9 30h14v1h-14zM9 31h14v1h-14zM10 32h12v1h-12zM11 33h10v1h-10zM13 34h6v1h-6z"/>
+<path fill="#b9c6d8" d="M21 25h1v1h-1zM21 26h2v1h-2zM21 27h2v1h-2zM21 28h2v1h-2zM21 29h2v1h-2zM21 30h2v1h-2zM21 31h2v1h-2zM20 32h2v1h-2zM11 33h10v1h-10zM13 34h6v1h-6z"/>
+<path fill="#ffffff" d="M11 25h2v1h-2zM10 26h1v1h-1zM10 27h1v1h-1z"/>
+<path fill="#eef3f8" d="M14 14h4v1h-4zM12 15h8v1h-8zM11 16h10v1h-10zM11 17h10v1h-10zM11 18h10v1h-10zM11 19h10v1h-10zM11 20h10v1h-10zM11 21h10v1h-10zM12 22h8v1h-8z"/>
+<path fill="#b9c6d8" d="M19 15h1v1h-1zM19 16h2v1h-2zM19 17h2v1h-2zM19 18h2v1h-2zM19 19h2v1h-2zM19 20h2v1h-2zM19 21h2v1h-2zM18 22h2v1h-2z"/>
+<path fill="#ffffff" d="M13 16h2v1h-2zM12 17h1v1h-1z"/>
+<path fill="#2a1b33" d="M16 17h1v1h-1zM16 19h1v1h-1zM16 21h1v1h-1z"/>
+
+<path fill="#7a4a2a" class="fm" d="M6 13h1v1h-1zM25 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM5 15h2v1h-2zM25 15h2v1h-2zM7 16h2v1h-2zM23 16h2v1h-2zM9 17h2v1h-2zM21 17h2v1h-2z"/>
+<path fill="#7a4a2a" class="fu" d="M6 11h1v1h-1zM25 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM5 13h2v1h-2zM25 13h2v1h-2zM7 14h1v1h-1zM24 14h1v1h-1zM8 15h1v1h-1zM23 15h1v1h-1zM9 16h1v1h-1zM22 16h1v1h-1zM10 17h1v1h-1zM21 17h1v1h-1z"/>
+<path fill="#eef3f8" d="M14 7h4v1h-4zM13 8h6v1h-6zM12 9h8v1h-8zM12 10h8v1h-8zM12 11h8v1h-8zM13 12h6v1h-6zM14 13h4v1h-4z"/>
+<path fill="#b9c6d8" d="M18 9h2v1h-2zM18 10h2v1h-2zM18 11h2v1h-2zM17 12h2v1h-2z"/>
+<path fill="#ffffff" d="M13 8h2v1h-2z"/>
+<path fill="#2a1b33" d="M13 2h6v1h-6zM13 3h6v1h-6zM13 4h6v1h-6zM13 5h6v1h-6zM11 6h10v1h-10z"/>
+<path fill="#4a3560" d="M14 2h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1z"/>
+<path fill="#c2185b" d="M13 5h6v1h-6z"/>
+<path fill="#2fd59a" d="M16 4h1v1h-1zM18 4h1v1h-1z"/>
+<path fill="#ff4d6d" d="M17 4h1v1h-1z"/>
+<path fill="#1a1121" d="M14 9h1v1h-1zM17 9h1v1h-1z"/>
+<path fill="#ff8a3d" d="M16 10h2v1h-2z"/>
+<path fill="#ffb36b" d="M18 10h1v1h-1z"/>
+<path fill="#f0a8c4" d="M13 11h1v1h-1zM18 11h1v1h-1z"/>
+<path fill="#4a3560" d="M14 11h1v1h-1zM17 11h1v1h-1zM15 12h2v1h-2z"/>
+<path fill="#c2185b" d="M13 13h7v1h-7zM13 14h7v1h-7z"/>
+<path fill="#f0a8c4" d="M15 13h1v1h-1zM18 13h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1z"/>
+<path fill="#c2185b" d="M14 15h2v1h-2zM14 16h2v1h-2zM14 17h2v1h-2zM14 18h2v1h-2z"/>
+<path fill="#f0a8c4" d="M14 16h2v1h-2zM14 19h2v1h-2z"/>
+</g>
+<path class="sp s1" fill="#f5ecdc" d="M5 7h1v1h-1zM4 8h3v1h-3zM5 9h1v1h-1z"/>
+<path class="sp s2" fill="#c9c0ff" d="M34 5h1v1h-1zM33 6h3v1h-3zM34 7h1v1h-1z"/>
+<path class="sp s3" fill="#2fd59a" d="M3 19h1v1h-1zM2 20h3v1h-3zM3 21h1v1h-1z"/>
+<path class="sp s1" fill="#ff4d6d" d="M36 17h1v1h-1zM35 18h3v1h-3zM36 19h1v1h-1z"/>
+<path class="sp s2" fill="#ffffff" d="M9 1h1v1h-1zM8 2h3v1h-3zM9 3h1v1h-1z"/>
+<path class="sp s3" fill="#f0a8c4" d="M31 0h1v1h-1zM30 1h3v1h-3zM31 2h1v1h-1z"/>
+</svg>
