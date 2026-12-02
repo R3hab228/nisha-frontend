@@ -242,6 +242,12 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(winterCss).toMatch(/\.np-track-truck \.np-truck-svg \{ display: none; \}/);
         expect(winterCss).toMatch(/\[data-moving="true"\] \.np-track-truck::before \{ background-image: url\('\/themes\/np-sleigh\.svg'\)/);
         expect(winterCss).toMatch(/\.np-track-dot \{[^}]*toast-flake\.svg[^}]*\}/);
+        // Подписи этапов стоят ровно под точками 33.3% / 66.6%: 6 колонок в границах рельса, средние — по две колонки
+        const orders = read(path.join(ROOT, 'css', 'lazy-orders-modal.css'));
+        expect(orders).toMatch(/\.np-track-steps \{[^}]*repeat\(6, minmax\(0, 1fr\)\)[^}]*padding: 0 var\(--np-rail-inset\)/);
+        expect(orders).toMatch(/\.np-step-label\[data-step-index="1"\] \{ grid-column: 2 \/ span 2;/);
+        expect(orders).toMatch(/\.np-step-label\[data-step-index="2"\] \{ grid-column: 4 \/ span 2;/);
+        expect(orders).toMatch(/\.np-track-stage \{[^}]*padding: 28px var\(--np-rail-inset\) 4px/);
         // Статусы: у каждого типа свой значок
         for (const icon of ['status-gift', 'status-ship', 'status-cancel']) expect(winterCss).toMatch(new RegExp(`\\.order-status::before \\{[^}]*${icon}\\.svg`));
         // Списки: «✓» заменён снежинкой, наведение без полупрозрачной подложки

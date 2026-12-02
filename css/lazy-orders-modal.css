@@ -437,6 +437,8 @@
 
 .np-tracker {
     --np-accent: var(--accent-green);
+    /* Отступ рельса от краёв: по нему же выравниваются подписи этапов под точками */
+    --np-rail-inset: 22px;
     --np-progress: 6%;
     position: relative;
     background: #080808;
@@ -557,7 +559,7 @@
 
 .np-track-stage {
     position: relative;
-    padding: 28px 22px 4px;
+    padding: 28px var(--np-rail-inset) 4px;
     box-sizing: border-box;
     user-select: none;
 }
@@ -720,12 +722,17 @@
     animation: npWheelSpin 0.85s linear infinite;
 }
 
+/* Подписи ровно под точками рельса (0 / 33.3 / 66.6 / 100%): 6 равных колонок в границах рельса,
+   средние подписи занимают по две колонки — их центр совпадает с точкой; крайние прижаты к краям блока. */
 .np-track-steps {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0;
+    padding: 0 var(--np-rail-inset);
     align-items: start;
 }
+.np-step-label[data-step-index="1"] { grid-column: 2 / span 2; padding: 0 2px; }
+.np-step-label[data-step-index="2"] { grid-column: 4 / span 2; padding: 0 2px; }
 
 .np-step-label {
     font-family: var(--font-mono);
@@ -740,10 +747,14 @@
 }
 
 .np-step-label[data-step-index="0"] {
+    grid-column: 1;
+    margin-left: calc(-1 * var(--np-rail-inset));
     text-align: left;
 }
 
 .np-step-label[data-step-index="3"] {
+    grid-column: 6;
+    margin-right: calc(-1 * var(--np-rail-inset));
     text-align: right;
 }
 
@@ -873,8 +884,11 @@
     .np-tracker {
         padding: 9px 8px 8px;
     }
+    .np-tracker {
+        --np-rail-inset: 18px;
+    }
     .np-track-stage {
-        padding: 24px 18px 4px;
+        padding: 24px var(--np-rail-inset) 4px;
     }
     .np-truck-svg {
         width: 40px;
