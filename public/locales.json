@@ -216,6 +216,10 @@
         "size_prefix": "Розмір: "
       },
       "messages": {
+        "password_same_as_old": "Новий пароль має відрізнятися від старого",
+        "password_too_weak": "Пароль занадто простий — придумайте складніший",
+        "auth_rate_limited": "Забагато спроб. Зачекайте хвилину і спробуйте знову",
+        "password_update_failed": "Не вдалося зберегти пароль. Перевірте інтернет і спробуйте знову",
         "forgot_prompt": "Введіть ваш Email для відновлення доступу до акаунта:",
         "forgot_specify_email": "Вкажіть Email для відновлення пароля",
         "invalid_email": "Некоректний формат Email",
@@ -922,6 +926,10 @@
         "size_prefix": "Размер: "
       },
       "messages": {
+        "password_same_as_old": "Новый пароль должен отличаться от старого",
+        "password_too_weak": "Пароль слишком простой — придумайте сложнее",
+        "auth_rate_limited": "Слишком много попыток. Подождите минуту и попробуйте снова",
+        "password_update_failed": "Не удалось сохранить пароль. Проверьте интернет и попробуйте снова",
         "forgot_prompt": "Введите ваш Email для восстановления доступа к аккаунту:",
         "forgot_specify_email": "Укажите Email для восстановления пароля",
         "invalid_email": "Некорректный формат Email",
@@ -1628,6 +1636,10 @@
         "size_prefix": "Size: "
       },
       "messages": {
+        "password_same_as_old": "New password must be different from the old one",
+        "password_too_weak": "Password is too weak — choose a stronger one",
+        "auth_rate_limited": "Too many attempts. Wait a minute and try again",
+        "password_update_failed": "Could not save the password. Check your connection and try again",
         "forgot_prompt": "Enter your Email to restore access to your account:",
         "forgot_specify_email": "Enter your Email to reset your password",
         "invalid_email": "Invalid Email format",

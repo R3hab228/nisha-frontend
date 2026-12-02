@@ -161,6 +161,28 @@ bindWindowFn('handleAuth', handleAuth);
  * Initiates Supabase password reset email flow with input/prompt validation and escaped feedback.
  * @param {boolean} [isModal=false]
  */
+/**
+ * Maps common Supabase Auth errors to localized text; unknown errors keep the generic prefix + server message.
+ * @param {{ code?: string, message?: string, status?: number } | null | undefined} error
+ * @param {string} prefixKey
+ * @param {string} prefixFallback
+ * @returns {string}
+ */
+export function describeAuthError(error, prefixKey, prefixFallback) {
+    const code = String(error?.code || '');
+    const message = String(error?.message || '');
+    if (code === 'same_password' || /different from the old password/i.test(message)) {
+        return tProfile('messages.password_same_as_old', 'Новый пароль должен отличаться от старого');
+    }
+    if (code === 'weak_password' || /password should be at least/i.test(message)) {
+        return tProfile('messages.password_too_weak', 'Пароль слишком простой — придумайте сложнее');
+    }
+    if (/rate_limit/.test(code) || error?.status === 429 || /you can only request this after|rate limit/i.test(message)) {
+        return tProfile('messages.auth_rate_limited', 'Слишком много попыток. Подождите минуту и попробуйте снова');
+    }
+    return tProfile(prefixKey, prefixFallback) + message;
+}
+
 export async function handleForgotPassword(isModal = false) {
     const sb = getSupabase();
     if (!sb || typeof document === 'undefined') return;
@@ -206,7 +228,7 @@ export async function handleForgotPassword(isModal = false) {
             redirectTo: redirectUrl
         });
         if (error) {
-            notifyToast(tProfile('messages.forgot_error', 'Ошибка восстановления: ') + error.message, 'error');
+            notifyToast(describeAuthError(error, 'messages.forgot_error', 'Ошибка восстановления: '), 'error');
         } else {
             const template = tProfile('messages.forgot_sent', 'Письмо для сброса пароля отправлено на {{email}}! Проверьте входящие и Спам.');
             const escapeFn = getGlobalFn('escapeHtml');
@@ -422,7 +444,6 @@ export function showPasswordRecoveryModal() {
                     <input type="password" id="recoveryConfirmPassword" class="form-input" placeholder="${confirmPassPh}" autocomplete="new-password" style="margin-bottom: 0; padding-right: 42px;">
                     <div class="eye-icon" data-action="toggle-password-visibility" data-input-id="recoveryConfirmPassword" style="right: 12px;">${eyeSvg}</div>
                 </div>
-                <div id="recoveryPassError" style="display: none; color: #ff4d4d; font-size: 12px; margin-bottom: 12px; text-align: left;"></div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
                     <button type="submit" class="cart-checkout-btn btn-target recovery-submit" style="flex: 1 1 0; min-width: max-content; white-space: nowrap; padding: 12px;">[ ${saveBtnText} ]</button>
                     <button type="button" class="cart-checkout-btn btn-target recovery-cancel" style="flex: 1 1 0; min-width: max-content; white-space: nowrap; padding: 12px; background: #222; border-color: #555; color: #ccc;">${cancelBtnText}</button>
@@ -434,18 +455,11 @@ export function showPasswordRecoveryModal() {
         const formEl = overlay.querySelector('.password-recovery-form');
         const newPassInput = /** @type {HTMLInputElement | null} */ (overlay.querySelector('#recoveryNewPassword'));
         const confirmPassInput = /** @type {HTMLInputElement | null} */ (overlay.querySelector('#recoveryConfirmPassword'));
-        const errorEl = /** @type {HTMLElement | null} */ (overlay.querySelector('#recoveryPassError'));
         const submitBtn = /** @type {HTMLButtonElement | null} */ (overlay.querySelector('.recovery-submit'));
         const cancelBtn = overlay.querySelector('.recovery-cancel');
         const ctrl = new AbortController();
         let settled = false;
         let submitting = false;
-
-        const showInlineError = (/** @type {string} */ msg) => {
-            if (!errorEl) return;
-            errorEl.textContent = msg;
-            errorEl.style.display = 'block';
-        };
 
         const finish = (/** @type {boolean} */ updated) => {
             if (settled) return;
@@ -477,11 +491,8 @@ export function showPasswordRecoveryModal() {
                 const newPassword = newPassInput ? newPassInput.value : '';
                 const confirmPassword = confirmPassInput ? confirmPassInput.value : '';
 
-                if (errorEl) errorEl.style.display = 'none';
-
                 if (newPassword.length < 6) {
                     const msg = tProfile('messages.password_too_short', 'Пароль должен содержать минимум 6 символов');
-                    showInlineError(msg);
                     notifyToast(msg, 'error');
                     if (newPassInput) newPassInput.focus();
                     return;
@@ -489,7 +500,6 @@ export function showPasswordRecoveryModal() {
 
                 if (newPassword !== confirmPassword) {
                     const msg = tProfile('messages.passwords_mismatch', 'Пароли не совпадают');
-                    showInlineError(msg);
                     notifyToast(msg, 'error');
                     if (confirmPassInput) confirmPassInput.focus();
                     return;
@@ -504,9 +514,7 @@ export function showPasswordRecoveryModal() {
                 try {
                     const { error } = await sb.auth.updateUser({ password: newPassword });
                     if (error) {
-                        const errMsg = tProfile('messages.password_update_error', 'Ошибка обновления пароля: ') + error.message;
-                        showInlineError(errMsg);
-                        notifyToast(errMsg, 'error');
+                        notifyToast(describeAuthError(error, 'messages.password_update_error', 'Ошибка обновления пароля: '), 'error');
                         submitting = false;
                         if (submitBtn) {
                             submitBtn.disabled = false;
@@ -527,9 +535,7 @@ export function showPasswordRecoveryModal() {
                     notifyToast(tProfile('messages.password_updated', 'Пароль успешно обновлен!'), 'success');
                     finish(true);
                 } catch {
-                    const errMsg = tProfile('messages.password_update_error', 'Ошибка обновления пароля: ') + 'Network error';
-                    showInlineError(errMsg);
-                    notifyToast(errMsg, 'error');
+                    notifyToast(tProfile('messages.password_update_failed', 'Не удалось сохранить пароль. Проверьте интернет и попробуйте снова'), 'error');
                     submitting = false;
                     if (submitBtn) {
                         submitBtn.disabled = false;

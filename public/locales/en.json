@@ -215,6 +215,10 @@
       "size_prefix": "Size: "
     },
     "messages": {
+      "password_same_as_old": "New password must be different from the old one",
+      "password_too_weak": "Password is too weak — choose a stronger one",
+      "auth_rate_limited": "Too many attempts. Wait a minute and try again",
+      "password_update_failed": "Could not save the password. Check your connection and try again",
       "forgot_prompt": "Enter your Email to restore access to your account:",
       "forgot_specify_email": "Enter your Email to reset your password",
       "invalid_email": "Invalid Email format",

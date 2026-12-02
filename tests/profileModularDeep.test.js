@@ -349,7 +349,6 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
             '.password-recovery-form': createFakeEl('recoveryForm'),
             '#recoveryNewPassword': createFakeEl('recoveryNewPassword'),
             '#recoveryConfirmPassword': createFakeEl('recoveryConfirmPassword'),
-            '#recoveryPassError': createFakeEl('recoveryPassError'),
             '.recovery-submit': createFakeEl('recoverySubmit'),
             '.recovery-cancel': createFakeEl('recoveryCancel')
         };
@@ -374,14 +373,14 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         recoveryNodes['#recoveryConfirmPassword'].value = '123';
         recoveryNodes['.password-recovery-form'].dispatchEvent({ type: 'submit', preventDefault: vi.fn() });
         expect(mockSupabase.auth.updateUser).not.toHaveBeenCalled();
-        expect(recoveryNodes['#recoveryPassError'].style.display).toBe('block');
+        expect(mockToast).toHaveBeenLastCalledWith(expect.stringContaining('минимум 6'), 'error');
 
         // Mismatched passwords
         recoveryNodes['#recoveryNewPassword'].value = 'newpass123';
         recoveryNodes['#recoveryConfirmPassword'].value = 'otherpass123';
         recoveryNodes['.password-recovery-form'].dispatchEvent({ type: 'submit', preventDefault: vi.fn() });
         expect(mockSupabase.auth.updateUser).not.toHaveBeenCalled();
-        expect(recoveryNodes['#recoveryPassError'].style.display).toBe('block');
+        expect(mockToast).toHaveBeenLastCalledWith(expect.stringContaining('не совпадают'), 'error');
 
         // Valid matching passwords
         recoveryNodes['#recoveryNewPassword'].value = 'newpass123';
