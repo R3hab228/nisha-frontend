@@ -183,7 +183,15 @@ describe('зимние пиксельные ассеты и стили', () => {
     });
 
     it('окна-броадкасты, подтверждения, ввод, PWA, пароль и тур — окно Win95 со снегом на заголовке', () => {
-        for (const f of ['window-snow.svg', 'toast-flake.svg']) {
+        // Кнопка «закрыть»: своя SVG 11×9 в целом масштабе ×2, крестик симметричен относительно центра (5,4)
+        const close = read(themes('win-close.svg'));
+        const glyphD = (close.match(/fill="#e4ecf3" d="([^"]+)"/) || [])[1] || '';
+        const glyph = [...glyphD.matchAll(/M(\d+) (\d+)h1/g)].map((m) => [+m[1], +m[2]]);
+        expect(glyph).toHaveLength(9);
+        for (const [x, y] of glyph) expect(glyph.some(([a, b]) => a === 10 - x && b === 8 - y)).toBe(true);
+        expect(winterCss).not.toContain('window-buttons.svg');
+        expect((winterCss.match(/win-close\.svg'\) no-repeat 0 0 \/ 22px 18px/g) || []).length).toBe(2);
+        for (const f of ['window-snow.svg', 'toast-flake.svg', 'win-close.svg']) {
             const svg = read(themes(f));
             expect(svg, f).not.toMatch(/<script|\son\w+=|href=|animation/i);
             expect(svg, f).toContain('shape-rendering="crispEdges"');

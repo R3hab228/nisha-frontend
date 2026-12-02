@@ -590,13 +590,13 @@ html[data-theme="winter"] .pwa-bc-status { color: #2fd59a !important; }
 
 /* ---------- «Торг принят»: ✕ — пиксельная кнопка окна, снеговик «ура» и снежный салют у фото ---------- */
 html[data-theme="winter"] .bargain-broadcast-overlay .close-bargain-x-btn {
-    flex: 0 0 21px;
-    width: 21px;
+    flex: 0 0 22px;
+    width: 22px;
     height: 18px;
     padding: 0 !important;
     font-size: 0 !important;
     color: transparent !important;
-    background: url('/themes/window-buttons.svg') no-repeat -45px 0 / 66px 18px !important;
+    background: url('/themes/win-close.svg') no-repeat 0 0 / 22px 18px !important;
     image-rendering: pixelated;
     transition: none !important;
 }
@@ -706,11 +706,11 @@ html[data-theme="winter"] .driver-popover-progress-text { color: #8b919a !import
 html[data-theme="winter"] .driver-popover-close-btn {
     top: 12px !important;
     right: 10px !important;
-    width: 21px !important;
+    width: 22px !important;
     height: 18px !important;
     font-size: 0 !important;
     color: transparent !important;
-    background: url('/themes/window-buttons.svg') no-repeat -45px 0 / 66px 18px !important;
+    background: url('/themes/win-close.svg') no-repeat 0 0 / 22px 18px !important;
     image-rendering: pixelated;
 }
 html[data-theme="winter"] .driver-popover-close-btn:hover { color: transparent !important; }
