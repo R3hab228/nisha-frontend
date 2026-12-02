@@ -888,3 +888,34 @@ footer:not(.driver-popover-footer) { text-align: center; padding: 30px 20px calc
 .legal-links-col a { display: inline-block; margin: 0; padding: 4px 12px; color: #8c8c8c; font-family: var(--font-main); font-size: 12px; font-weight: 300; line-height: 1.35; letter-spacing: 0.15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #3a3a3a; transition: color 0.18s ease, text-decoration-color 0.18s ease; }
 .legal-links-col a:hover, .legal-links-col a:focus-visible { color: var(--accent-green); text-decoration-color: var(--accent-green); }
 
+
+/* ---------- Пустые состояния: пиксельная лупа с «?» (маска 16×16, ×4 / ×2 — ровно по пикселям) ----------
+   «Ничего не найдено» в каталоге и в живом поиске. Цвет иконки — из темы, зимняя тема ставит снеговика. */
+.catalog-empty-state:not(.is-favorites)::before,
+.live-search-empty::before {
+    content: '';
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    pointer-events: none;
+    background-color: var(--accent-green);
+    opacity: 0.85;
+    -webkit-mask: url('/ui/empty-search.svg') no-repeat center / contain;
+    mask: url('/ui/empty-search.svg') no-repeat center / contain;
+}
+.live-search-empty {
+    padding: 18px 20px 20px;
+    color: #666;
+    font-family: var(--font-mono);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+.live-search-empty::before {
+    width: 32px;
+    height: 32px;
+    opacity: 0.6;
+}

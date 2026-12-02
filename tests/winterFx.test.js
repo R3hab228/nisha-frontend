@@ -124,7 +124,7 @@ describe('зимние эффекты (winter-fx)', () => {
 
 describe('зимние пиксельные ассеты и стили', () => {
     const winterCss = read(themes('winter.css'));
-    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh', 'garland', 'snowman-cart', 'snowman-fav'];
+    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh', 'garland', 'snowman-cart', 'snowman-fav', 'snowman-orders'];
 
     it('у каждой анимации есть статичная версия; SVG безопасны и лёгкие', () => {
         for (const name of pairs) {
@@ -258,7 +258,7 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(winterCss).toMatch(/\.fav-star-modal\.active::before \{ background-size: 150% 150%, auto; \}/);
         // наведение мышью не заливает снежинку (увеличение — как у звёздочки); HOT — цвета «Мої замовлення»
         expect(winterCss).not.toMatch(/\.fav-star(-modal)?:hover::before/);
-        expect(winterCss).toContain('.system-status-bar .status-hot { color: #4a80f5; }');
+        expect(winterCss).toContain('.system-status-bar .status-hot { color: #2b5dd1; }');
         expect(winterCss).not.toMatch(/\.fav-star(-modal)?:hover \{[^}]*transform/);
         expect(read(path.join(ROOT, 'css', '01-base-and-catalog.css'))).toMatch(/\.fav-star:hover \{[^}]*transform: scale\(1\.2\)/);
     });

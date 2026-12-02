@@ -386,7 +386,7 @@ export function renderFilteredOrders() {
         const emptyCancelled = tSafe('orders_modal.empty_cancelled', 'Нет отмененных заказов.');
         const emptyMsg = activeTab === 'accepted' ? emptyAccepted :
             (activeTab === 'shipped' ? emptyShipped : emptyCancelled);
-        listArea.innerHTML = `<div style="text-align:center; color:#666; font-family: monospace; padding: 30px;">[ ${emptyMsg} ]</div>`;
+        listArea.innerHTML = `<div class="orders-tab-empty">[ ${emptyMsg} ]</div>`;
         return;
     }
 

@@ -565,11 +565,11 @@ export async function fetchMyOrders() {
     if (!latestOrders || latestOrders.length === 0) {
         const emptyTitle = tSafe('orders_modal.empty_title', 'ЗАКАЗОВ НЕТ');
         const emptyDesc = tSafe('orders_modal.empty_desc', 'Вы еще не делали заказов в нашем магазине.');
+        // Иконка — ::before (классика: пиксельная посылка, зима: снеговик у пустой коробки)
         listArea.innerHTML = `
-            <div style="text-align:center; padding: 40px 20px; border: 1px dashed #333; background: #0a0a0a;">
-                <div style="font-size: 30px; margin-bottom: 15px;">📦</div>
-                <div style="color:var(--accent-red); font-family: var(--font-mono); font-weight:bold; margin-bottom: 10px;">${emptyTitle}</div>
-                <div style="color:#888; font-size: 13px; line-height: 1.5;">${emptyDesc}</div>
+            <div class="orders-empty-state">
+                <div class="orders-empty-title">${emptyTitle}</div>
+                <div class="orders-empty-hint">${emptyDesc}</div>
             </div>`;
         return;
     }

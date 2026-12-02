@@ -473,62 +473,130 @@ export function initSliderSwipe() {
     if (sliderContainer._swipeBound) return;
     sliderContainer._swipeBound = true;
 
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchEndX = 0;
-    let touchEndY = 0;
+    // Фото едет за пальцем 1:1; на краях — пружинка; листается по дистанции или по быстрому взмаху
+    const AXIS_LOCK_PX = 6;
+    const EDGE_RESISTANCE = 0.35;
+    const DISTANCE_RATIO = 0.28; // медленное перетягивание: больше ~четверти ширины
+    const FLICK_VELOCITY = 0.35; // px/ms
+    const FLICK_MIN_PX = 18;
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let velocityX = 0;
+    /** @type {'x' | 'y' | null} */
+    let axis = null;
+    let tracking = false;
+    let baseIndex = 0;
+    let total = 0;
+    let width = 1;
+    /** @type {number | null} */
+    let rafId = null;
+
+    const getWrapper = () => /** @type {HTMLElement | null} */ (document.getElementById('sliderWrapper'));
+
+    const applyDrag = () => {
+        rafId = null;
+        const wrapper = getWrapper();
+        if (!wrapper || axis !== 'x') return;
+        const atStart = baseIndex === 0 && dx > 0;
+        const atEnd = baseIndex === total - 1 && dx < 0;
+        const offset = (atStart || atEnd) ? dx * EDGE_RESISTANCE : dx;
+        wrapper.style.transform = `translate3d(calc(${-baseIndex * 100}% + ${offset.toFixed(1)}px), 0, 0)`;
+    };
+
+    /** @param {boolean} cancelled */
+    const finish = (cancelled) => {
+        if (rafId !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        rafId = null;
+        if (!tracking) return;
+        tracking = false;
+        const wasHorizontal = axis === 'x';
+        axis = null;
+        if (!wasHorizontal) return;
+
+        // Палец остановился перед отпусканием — это не взмах
+        if (now() - lastT > 100) velocityX = 0;
+
+        let target = baseIndex;
+        if (!cancelled && total > 1) {
+            const passedDistance = Math.abs(dx) > width * DISTANCE_RATIO;
+            const flicked = Math.abs(velocityX) > FLICK_VELOCITY && Math.abs(dx) > FLICK_MIN_PX && Math.sign(velocityX) === Math.sign(dx);
+            if (passedDistance || flicked) target = baseIndex + (dx < 0 ? 1 : -1);
+            target = Math.max(0, Math.min(total - 1, target));
+        }
+        if (target !== baseIndex) {
+            if (typeof triggerHaptic === 'function') triggerHaptic('light');
+            setSlide(target);
+        } else {
+            updateSlider(true); // плавно возвращаем текущее фото на место
+        }
+        // Короткая пауза, чтобы «клик» в конце свайпа не открыл зум фото
+        setTimeout(() => { window._isSliderSwiping = false; }, 120);
+    };
 
     sliderContainer.addEventListener('contextmenu', (e) => e.preventDefault());
     sliderContainer.addEventListener('dragstart', (e) => e.preventDefault());
 
     sliderContainer.addEventListener('touchstart', (e) => {
-        if (e.touches.length > 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchEndX = touchStartX;
-        touchEndY = touchStartY;
+        if (e.touches.length > 1) {
+            // Второй палец (pinch) — отменяем листание и возвращаем фото на место
+            finish(true);
+            return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        lastX = startX;
+        lastT = now();
+        dx = 0;
+        velocityX = 0;
+        axis = null;
+        tracking = true;
+        baseIndex = getActiveSlideIndex();
+        total = document.querySelectorAll('#sliderWrapper .slide').length;
+        width = sliderContainer.clientWidth || 1;
         window._isSliderSwiping = false;
     }, { passive: true });
 
     sliderContainer.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 1) return;
-        touchEndX = e.touches[0].clientX;
-        touchEndY = e.touches[0].clientY;
-        const diffX = Math.abs(touchEndX - touchStartX);
-        const diffY = Math.abs(touchEndY - touchStartY);
+        if (!tracking || e.touches.length > 1) return;
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const moveX = x - startX;
+        const moveY = y - startY;
 
-        if (diffX > 10) {
-            window._isSliderSwiping = true;
-            if (hasAction('preloadSimilarItemsImages')) invokeAction('preloadSimilarItemsImages');
-        }
-
-        if (diffX > 10 && diffX > diffY) {
-            if (e.cancelable) e.preventDefault();
-        }
-    }, { passive: false });
-
-    sliderContainer.addEventListener('touchend', () => {
-        const diffX = touchStartX - touchEndX;
-        const diffY = touchStartY - touchEndY;
-
-        if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
-            const slides = document.querySelectorAll('.slide');
-            const current = getActiveSlideIndex();
-            if (slides.length > 1) {
-                if (diffX > 0 && current < slides.length - 1) {
-                    if (typeof triggerHaptic === 'function') triggerHaptic('light');
-                    setSlide(current + 1);
-                } else if (diffX < 0 && current > 0) {
-                    if (typeof triggerHaptic === 'function') triggerHaptic('light');
-                    setSlide(current - 1);
-                }
+        if (axis === null) {
+            if (Math.max(Math.abs(moveX), Math.abs(moveY)) < AXIS_LOCK_PX) return;
+            axis = (total > 1 && Math.abs(moveX) >= Math.abs(moveY)) ? 'x' : 'y';
+            if (axis === 'x') {
+                window._isSliderSwiping = true;
+                const wrapper = getWrapper();
+                if (wrapper) wrapper.style.transition = 'none';
+                if (hasAction('preloadSimilarItemsImages')) invokeAction('preloadSimilarItemsImages');
+                preloadSlide(moveX < 0 ? 1 : -1);
             }
         }
+        if (axis !== 'x') return;
 
-        setTimeout(() => {
-            window._isSliderSwiping = false;
-        }, 120);
-    }, { passive: true });
+        if (e.cancelable) e.preventDefault();
+        const t = now();
+        const dt = t - lastT;
+        if (dt > 0) {
+            // Сглаженная скорость, чтобы один «дрожащий» кадр не решал судьбу взмаха
+            velocityX = velocityX * 0.4 + ((x - lastX) / dt) * 0.6;
+            lastX = x;
+            lastT = t;
+        }
+        dx = moveX;
+        if (typeof requestAnimationFrame !== 'function') applyDrag();
+        else if (rafId === null) rafId = requestAnimationFrame(applyDrag);
+    }, { passive: false });
+
+    sliderContainer.addEventListener('touchend', () => finish(false), { passive: true });
+    sliderContainer.addEventListener('touchcancel', () => finish(true), { passive: true });
 }
 
 registerActions({

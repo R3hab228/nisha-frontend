@@ -92,7 +92,8 @@ export function refreshCustomPropSelect(selectEl) {
             e.preventDefault();
             e.stopPropagation();
             const changed = selectEl.value !== opt.value;
-            if (opt.value) invokeAction('playSound', 'start', { kind: 'ui' });
+            // Короткий «menu» — тот же звук выбора, что в фильтрах каталога
+            if (opt.value) invokeAction('playSound', 'menu', { kind: 'ui' });
             selectEl.value = opt.value;
             wrap.classList.remove('is-open');
             trigger.setAttribute('aria-expanded', 'false');

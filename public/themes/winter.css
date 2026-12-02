@@ -229,7 +229,7 @@ html[data-theme="winter"] .system-status-bar {
     border-right-color: #7d8794;
 }
 html[data-theme="winter"] .system-status-bar .status-sale { color: #c8102e; }
-html[data-theme="winter"] .system-status-bar .status-hot { color: #4a80f5; } /* как «Мої замовлення» */
+html[data-theme="winter"] .system-status-bar .status-hot { color: #2b5dd1; } /* синий «Мої замовлення», темнее: контраст 4.8:1 на светлой плашке (AA) */
 html[data-theme="winter"] .system-status-bar .status-top { color: #6a3fc0; }
 html[data-theme="winter"] .system-status-bar .status-bid { color: #0a7d55; }
 html[data-theme="winter"] .system-status-bar .status-divider { background: #9aa6b8; }
@@ -1210,3 +1210,55 @@ html[data-theme="winter"] .skeleton-card::after {
     html[data-theme="winter"] .skeleton-image { background-image: url('/themes/snowflake-loader-still.svg'); }
 }
 html[data-theme="winter"].low-power-mode .skeleton-image { background-image: url('/themes/snowflake-loader-still.svg'); }
+
+/* ==========================================================================
+   «НИЧЕГО НЕ НАЙДЕНО» (каталог и живой поиск): растерянный снеговик чешет голову веточкой,
+   над головой мигает «?» — тот же, что на странице 404. Пиксели ровно ×2.
+   ПУСТЫЕ ЗАКАЗЫ: снеговик у открытой пустой коробки, в неё падает снежинка.
+   Пустая вкладка заказов — маленькая снежинка. Маски классической темы сброшены.
+   ========================================================================== */
+html[data-theme="winter"] .catalog-empty-state:not(.is-favorites)::before,
+html[data-theme="winter"] .live-search-empty::before,
+html[data-theme="winter"] .orders-empty-state::before {
+    opacity: 1;
+    -webkit-mask: none;
+    mask: none;
+    background: url('/themes/snowman-lost.svg') no-repeat center / contain;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .catalog-empty-state:not(.is-favorites)::before,
+html[data-theme="winter"] .live-search-empty::before {
+    width: 64px;
+    height: 72px;
+}
+html[data-theme="winter"] .catalog-empty-state:not(.is-favorites) .catalog-empty-title { color: #e4ecf3; }
+html[data-theme="winter"] .live-search-empty { color: #8b919a; padding: 16px 20px 18px; }
+html[data-theme="winter"] .orders-empty-state {
+    border: 1px dashed #2b2f36;
+    background: #0b0b0d;
+}
+html[data-theme="winter"] .orders-empty-state::before {
+    width: 104px;
+    height: 80px;
+    margin-bottom: 14px;
+    background-image: url('/themes/snowman-orders.svg');
+}
+html[data-theme="winter"] .orders-empty-title { color: #ff4d6d; }
+html[data-theme="winter"] .orders-empty-hint { color: #8b919a; }
+html[data-theme="winter"] .orders-tab-empty { color: #8b919a; }
+html[data-theme="winter"] .orders-tab-empty::before {
+    width: 28px;
+    height: 28px;
+    opacity: 0.8;
+    background-color: #8fb4d9;
+    -webkit-mask: url('/themes/mini-flake.svg') no-repeat center / contain;
+    mask: url('/themes/mini-flake.svg') no-repeat center / contain;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .catalog-empty-state:not(.is-favorites)::before,
+    html[data-theme="winter"] .live-search-empty::before { background-image: url('/themes/snowman-lost-still.svg'); }
+    html[data-theme="winter"] .orders-empty-state::before { background-image: url('/themes/snowman-orders-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .catalog-empty-state:not(.is-favorites)::before,
+html[data-theme="winter"].low-power-mode .live-search-empty::before { background-image: url('/themes/snowman-lost-still.svg'); }
+html[data-theme="winter"].low-power-mode .orders-empty-state::before { background-image: url('/themes/snowman-orders-still.svg'); }

@@ -350,7 +350,7 @@ function handleLiveSearch() {
                     openSearchDropdown(dropdown);
                 } else {
                     const noMatchesText = tSafe('search.no_matches', { defaultValue: 'СОВПАДЕНИЙ НЕТ' });
-        dropdown.innerHTML = `<div style="padding: 20px; color: #666; font-family: monospace; text-align: center;">[ ${noMatchesText} ]</div>`;
+        dropdown.innerHTML = `<div class="live-search-empty">[ ${noMatchesText} ]</div>`;
                     openSearchDropdown(dropdown);
                     document.body.classList.remove('search-lock');
                     if (hasAction('startLenis')) invokeAction('startLenis');
@@ -358,7 +358,7 @@ function handleLiveSearch() {
             }
         } else if (dropdown) {
             const noMatchesText = tSafe('search.no_matches', { defaultValue: 'СОВПАДЕНИЙ НЕТ' });
-        dropdown.innerHTML = `<div style="padding: 20px; color: #666; font-family: monospace; text-align: center;">[ ${noMatchesText} ]</div>`;
+        dropdown.innerHTML = `<div class="live-search-empty">[ ${noMatchesText} ]</div>`;
             openSearchDropdown(dropdown);
             document.body.classList.remove('search-lock');
             if (hasAction('startLenis')) invokeAction('startLenis');

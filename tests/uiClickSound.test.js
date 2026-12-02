@@ -9,10 +9,11 @@ describe('щелчок (start) — как при открытии карточк
         expect(read('js/ui/windows.js')).toContain("invokeAction('playSound', 'start', { kind: 'ui' });");
     });
 
-    it('выбор категории/размера в предложке играет start (кроме плейсхолдера)', () => {
+    it('выбор категории/размера в предложке играет menu, как фильтры каталога (кроме плейсхолдера)', () => {
         const src = read('js/drop/drop-custom-select.js');
         expect(src).toContain("import { invokeAction } from '../core/action-registry.js';");
-        expect(src).toMatch(/const changed = selectEl\.value !== opt\.value;\s*if \(opt\.value\) invokeAction\('playSound', 'start', \{ kind: 'ui' \}\);/);
+        expect(src).toMatch(/const changed = selectEl\.value !== opt\.value;[\s\S]{0,120}if \(opt\.value\) invokeAction\('playSound', 'menu', \{ kind: 'ui' \}\);/);
+        expect(src).not.toContain("invokeAction('playSound', 'start'");
     });
 
     it('клик по бейджу в карточке товара играет start перед окном-подсказкой', () => {
