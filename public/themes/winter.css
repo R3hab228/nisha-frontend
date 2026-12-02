@@ -4,8 +4,9 @@
    Базовые переменные палитры — css/10-theme-winter-core.css (в основном бандле).
    Принцип: фон и поверхности остаются нейтрально-тёмными, как в классике; перекрашиваются
    сами элементы (кнопки, акценты, подсказки, заголовки окон). Без полупрозрачных подложек и свечений.
-   Палитра: морозно-белый #e4ecf3, ледяной голубой #8ccbeb, морозно-розовый #db8aae,
-   зимний красный #e3172a, синий #2a8fd6, фуксия #c2307e, тёмная слива #2a1b33, графит #545a63.
+   Палитра «холодная зима»: морозно-белый #e4ecf3, изумруд #2fd59a, ягодный малиновый #c2185b,
+   лаванда #a99cf5, малиново-красный #ff4d6d, сапфир #5b8def, фуксия #d946a8, тёмная слива #2a1b33,
+   графит #545a63. Голубой — только точечно.
    Все правила ограничены html[data-theme="winter"] — классическая тема не меняется.
    ========================================================================== */
 
@@ -21,21 +22,21 @@ html[data-theme="winter"] .cart-dropdown-header {
 
 /* ---------- Навигация ---------- */
 html[data-theme="winter"] .top-nav a:hover {
-    color: #8ccbeb;
-    border-color: #8ccbeb;
+    color: #2fd59a;
+    border-color: #2fd59a;
     background: transparent;
 }
-html[data-theme="winter"] .top-nav a[data-action="open-orders"] { color: #2a8fd6 !important; }
-html[data-theme="winter"] .top-nav a.mobile-profile-link { color: #d23f93 !important; }
+html[data-theme="winter"] .top-nav a[data-action="open-orders"] { color: #5b8def !important; }
+html[data-theme="winter"] .top-nav a.mobile-profile-link { color: #d946a8 !important; }
 
-/* ---------- Кнопки «В КОШИК» и оформление: ледяной голубой ---------- */
+/* ---------- Кнопки «В КОШИК»: ягодный малиновый; «Оформить» — изумруд ---------- */
 html[data-theme="winter"] .grid-cart-btn {
-    background: #8ccbeb;
-    color: #050506;
-    border-color: #e4ecf3;
+    background: #c2185b;
+    color: #ffffff;
+    border-color: #f0a8c4;
 }
 @media (hover: hover) {
-    html[data-theme="winter"] .grid-cart-btn:hover { background: #a9dbf3; }
+    html[data-theme="winter"] .grid-cart-btn:hover { background: #d42a6c; }
 }
 html[data-theme="winter"] .cart-checkout-btn { color: #050506; }
 
@@ -47,20 +48,20 @@ html[data-theme="winter"] .fav-star-modal.active { text-shadow: 1px 1px 0 #000; 
 html[data-theme="winter"] .range-slider input[type="range"]::-webkit-slider-thumb { box-shadow: none; }
 html[data-theme="winter"] .range-slider input[type="range"]::-moz-range-thumb { box-shadow: none; }
 
-/* ---------- Новая непросмотренная вещь: ровная ледяная рамка вместо красной пульсации ---------- */
-html[data-theme="winter"] .item-card.unseen-pulse { border-color: #8ccbeb; }
+/* ---------- Новая непросмотренная вещь: ровная лавандовая рамка вместо красной пульсации ---------- */
+html[data-theme="winter"] .item-card.unseen-pulse { border-color: #a99cf5; }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
     html[data-theme="winter"]:not(.low-power-mode) .item-card.unseen-pulse { animation-name: nisha-winter-unseen-pulse; }
 }
 @keyframes nisha-winter-unseen-pulse {
     0% { border-color: var(--border-color); }
-    100% { border-color: #8ccbeb; }
+    100% { border-color: #a99cf5; }
 }
 @media (hover: hover) {
     html[data-theme="winter"] .item-card:hover { box-shadow: none; }
 }
 
-/* ---------- Подсказки и тосты: морозно-розовый вместо жёлтого, без цветного свечения ---------- */
+/* ---------- Подсказки и тосты: лаванда вместо жёлтого, без цветного свечения ---------- */
 html[data-theme="winter"] .toast.info,
 html[data-theme="winter"] .toast.warning { box-shadow: 0 4px 16px #000; }
 
@@ -69,14 +70,14 @@ html[data-theme="winter"] .cart-panel,
 html[data-theme="winter"] .cart-panel.show .cart-dropdown { background: #0b0b0d !important; }
 
 /* ---------- Чипы фильтров ---------- */
-html[data-theme="winter"] .filter-chip.is-share-link { color: #8ccbeb; }
-html[data-theme="winter"] .filter-chip.is-share-link:hover { border-color: #8ccbeb; }
+html[data-theme="winter"] .filter-chip.is-share-link { color: #a99cf5; }
+html[data-theme="winter"] .filter-chip.is-share-link:hover { border-color: #a99cf5; }
 
 /* ---------- Кнопка «+» (предложить вещь): без зелёного свечения ---------- */
 html[data-theme="winter"] .fab-propose { box-shadow: none; border-color: #e4ecf3; }
 
 /* ---------- Профиль: переключатели ---------- */
-html[data-theme="winter"] .profile-theme-toggle.is-winter { color: #8ccbeb; }
+html[data-theme="winter"] .profile-theme-toggle.is-winter { color: #a99cf5; }
 
 /* ---------- Онбординг-тур ---------- */
 html[data-theme="winter"] .driver-popover { box-shadow: none !important; }
@@ -130,8 +131,8 @@ html[data-theme="winter"] .win95-custom-checkbox:hover .win95-cb:checked,
 html[data-theme="winter"] label:hover .win95-cb:checked { filter: none; }
 
 /* ---------- Мелочи ---------- */
-html[data-theme="winter"] ::selection { background: #2a8fd6; color: #ffffff; }
-html[data-theme="winter"] :focus-visible { outline-color: #8ccbeb; }
+html[data-theme="winter"] ::selection { background: #7b4fc9; color: #ffffff; }
+html[data-theme="winter"] :focus-visible { outline-color: #2fd59a; }
 
 /* ---------- Снегопад ----------
    Только белые снежинки, без фона. Слой 2: над каталогом, но под корзиной, кнопкой «+», модалками и тостами.
