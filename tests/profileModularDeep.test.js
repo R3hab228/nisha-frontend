@@ -439,6 +439,10 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
                 if (url === '/api/auth/telegram-link-token' && body?.type === 'otp') {
                     return { success: true, token: 'otpt_mocktoken1234567890', botUrl: 'https://t.me/nisha_store1_bot?start=otpt_mocktoken1234567890' };
                 }
+                // Статус подтверждения отдаёт сервер (вместо прямого RPC check_otp_verified)
+                if (url === '/api/auth/otp-status' && body?.phone === '+380991112233') {
+                    return { success: true, verified: true };
+                }
                 return { success: true };
             })
         };
@@ -459,8 +463,10 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         await contacts.saveContactFromInput('phone', false);
         expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('Подождите'), 'info');
 
-        // Background OTP poll completes and detects linked Telegram too
+        // Background OTP poll completes (server /api/auth/otp-status) and detects linked Telegram too
         await contacts.checkPendingPhoneVerification();
+        expect(window.apiClient.post).toHaveBeenCalledWith('/api/auth/otp-status', { phone: '+380991112233' }, expect.any(Object));
+        expect(mockSupabase.rpc).not.toHaveBeenCalledWith('check_otp_verified', expect.anything());
         expect(profileState.userProfile.phone).toBe('+380991112233');
         expect(profileState.userProfile.tg).toBe('@linked_tg');
         expect(mockToast).toHaveBeenCalledWith('Номер и Telegram подтверждены!', 'success');

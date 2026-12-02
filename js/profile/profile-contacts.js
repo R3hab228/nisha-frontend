@@ -14,6 +14,7 @@ import {
     bindWindowFn
 } from './profile-state.js';
 import { formatUaPhoneDisplay } from '../core/helpers-core-utils.js';
+import { fetchOtpVerifiedStatus } from '../core/phone-proof.js';
 
 /** @type {Record<string, any>} */
 export const CONTACT_CONFIG = {
@@ -471,8 +472,8 @@ export async function checkPendingContactVerification(type) {
             } catch {}
         }
 
-        const otpRpcTarget = isPhone ? pendingVal : `tg_${cleanVal}`;
-        const { data: isVerified } = await sb.rpc('check_otp_verified', { p_phone: otpRpcTarget });
+        // Сервер подтверждает только владельцу: номер или ник, подтверждённые ЭТИМ аккаунтом в боте
+        const isVerified = await fetchOtpVerifiedStatus(isPhone ? { phone: pendingVal } : { tg: cleanVal });
         if (!isVerified) return;
 
         if (isPhone) isPhoneOtpCompleted = true;

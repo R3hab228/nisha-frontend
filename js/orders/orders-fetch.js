@@ -5,6 +5,9 @@
 
 import { invokeAction, resolveAction } from '../core/action-registry.js';
 import { getRuntimeProfile, getRuntimeSiteLang, getRuntimeUser, tSafe } from '../core/runtime-env.js';
+import { readPhoneProofToken } from '../core/phone-proof.js';
+
+export { PHONE_PROOF_STORAGE_KEY } from '../core/phone-proof.js';
 import {
     escAttr,
     escHtml,
@@ -21,25 +24,6 @@ import {
 /** @type {WeakMap<any[], { byId: Map<string, any>, byName: Map<string, any> }>} */
 const _catalogIndexCache = new WeakMap();
 
-export const PHONE_PROOF_STORAGE_KEY = 'nisha_phone_proof_v1';
-
-/**
- * Возвращает одноразовый proof-токен, выданный этому браузеру при подтверждении номера в боте.
- * @param {string} last9
- * @returns {string}
- */
-function readPhoneProofToken(last9) {
-    try {
-        const store = getStorage();
-        const proof = store ? store.getJSON(PHONE_PROOF_STORAGE_KEY, null) : null;
-        if (proof && typeof proof.token === 'string' && proof.last9 === last9 &&
-            (Date.now() - Number(proof.ts || 0)) < 24 * 60 * 60 * 1000) {
-            return proof.token;
-        }
-    } catch {}
-    return '';
-}
-
 /**
  * Заказы по номеру телефона только через сервер (/api/orders/by-phone): сервер проверяет владение номером
  * (номер профиля, подтверждение этим аккаунтом или proof-токен гостя). Прямого RPC из браузера больше нет.
@@ -49,14 +33,13 @@ function readPhoneProofToken(last9) {
 async function fetchOrdersByPhoneSecure(rawPhone) {
     const clean = String(rawPhone || '').replace(/[^\d]/g, '');
     if (clean.length < 9) return { orders: [], error: null };
-    const last9 = clean.slice(-9);
     const api = typeof window !== 'undefined' ? window.apiClient : null;
     if (!api || typeof api.post !== 'function') {
         return { orders: [], error: new Error('Ошибка загрузки заказов') };
     }
 
     try {
-        const proofToken = readPhoneProofToken(last9);
+        const proofToken = readPhoneProofToken(clean);
         const res = await api.post('/api/orders/by-phone', {
             phone: clean,
             ...(proofToken ? { proofToken } : {})

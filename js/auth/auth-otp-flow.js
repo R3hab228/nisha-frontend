@@ -4,7 +4,8 @@
 // ==========================================
 
 import { apiClient, showToast } from '../../src/modules/index.js';
-import { getRuntimeStorage, getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
+import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
+import { fetchOtpVerifiedStatus, savePhoneProof } from '../core/phone-proof.js';
 
 const _apiClient = /** @type {import('../core/types.js').NishaApiClient} */ (apiClient);
 
@@ -137,19 +138,8 @@ export async function runGenerateAndSendOTP(ctx) {
         return;
     }
 
-    // 2. Двойная проверка: вдруг номер уже подтвержден
-    let vResult = null;
-    try {
-        const vRes = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
-        vResult = vRes?.data || null;
-    } catch (err) {
-        console.error('[OTP] check_otp_verified error:', err);
-        showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        ctx.setOtpButtonDefault(btnOtp);
-        return;
-    }
-    const existCode = vResult ? [{ is_verified: true }] : [];
-    if (existCode && existCode.length > 0 && existCode[0].is_verified) {
+    // 2. Двойная проверка: вдруг этот пользователь/браузер уже подтвердил номер (проверяет сервер)
+    if (await fetchOtpVerifiedStatus({ phone: cleanPhone })) {
         ctx.checkPhoneAuth();
         return;
     }
@@ -194,17 +184,8 @@ export async function runGenerateAndSendOTP(ctx) {
             } else if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
                 tgLink = tokenRes.botUrl;
                 // Гость: сохраняем proof-токен — после подтверждения в боте он даёт доступ к заказам ТОЛЬКО этому браузеру
-                if (!activeUser && typeof tokenRes.token === 'string' && /^otpt_[A-Za-z0-9_-]{16,48}$/.test(tokenRes.token)) {
-                    try {
-                        const proofStore = getRuntimeStorage();
-                        if (proofStore) {
-                            proofStore.setJSON('nisha_phone_proof_v1', {
-                                token: tokenRes.token,
-                                last9: payloadPhone.replace(/[^\d]/g, '').slice(-9),
-                                ts: Date.now()
-                            });
-                        }
-                    } catch {}
+                if (!activeUser && typeof tokenRes.token === 'string') {
+                    savePhoneProof(tokenRes.token, payloadPhone);
                 }
             }
         }
@@ -262,9 +243,9 @@ export async function runGenerateAndSendOTP(ctx) {
 
         _otpCheckInFlight = (async () => {
             try {
-                const { data: isVerified, error: rpcErr } = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
+                const isVerified = await fetchOtpVerifiedStatus({ phone: cleanPhone });
                 if (pollSession !== _otpPollSessionToken) return false;
-                if (!rpcErr && isVerified) {
+                if (isVerified) {
                     stopOtpPolling();
                     stopOtpCountdown();
                     ctx.checkPhoneAuth();

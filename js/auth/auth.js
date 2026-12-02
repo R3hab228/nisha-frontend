@@ -6,6 +6,7 @@
 import { store, storage } from '../../src/modules/index.js';
 import { invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
+import { fetchOtpVerifiedStatus } from '../core/phone-proof.js';
 
 // --- CLOUDFLARE TURNSTILE (CAPTCHA / BOT SHIELD) ---
 const locHost = (typeof window !== 'undefined' && window.location && window.location.hostname) || '';
@@ -444,10 +445,10 @@ async function checkPhoneAuth() {
         return;
     }
 
-    // Проверяем статус в базе
+    // Проверяем статус на сервере: «подтверждено» только если номер подтвердил этот пользователь/браузер
     if (sb) {
         try {
-            const { data: vResult } = await sb.rpc('check_otp_verified', { p_phone: cleanPhone });
+            const vResult = await fetchOtpVerifiedStatus({ phone: cleanPhone });
             // Отбрасываем устаревший ответ, если пользователь успел изменить номер во время RPC
             const latestRaw = (/** @type {HTMLInputElement | null} */ (document.getElementById('orderPhone')))?.value || '';
             const latestClean = latestRaw.replace(/[^\d+]/g, '');
@@ -480,7 +481,7 @@ async function checkPhoneAuth() {
                 if (statusOtp) statusOtp.style.display = 'block';
             }
         } catch (err) {
-            console.warn('[checkPhoneAuth] Ошибка проверки RPC:', err);
+            console.warn('[checkPhoneAuth] Ошибка проверки статуса подтверждения:', err);
         }
     }
 }
