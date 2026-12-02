@@ -68,7 +68,8 @@ const SIMPLE_ACTION_MAP = {
     'open-propose-modal': 'openProposeModal',
     'retry-load-items': 'loadAllItems',
     'toggle-sound': 'toggleSoundEnabled',
-    'cycle-currency': 'cycleCurrency'
+    'cycle-currency': 'cycleCurrency',
+    'cycle-theme': 'cycleTheme'
 };
 
 /** @type {Record<string, 'selection'|'light'|'medium'|'heavy'|'success'|'warning'|'error'>} */
@@ -90,6 +91,7 @@ const ACTION_HAPTIC_MAP = {
     'toggle-history': 'selection',
     'toggle-sound': 'selection',
     'cycle-currency': 'selection',
+    'cycle-theme': 'selection',
     'filter-favorites': 'selection',
     'toggle-mobile-sidebar': 'selection',
     // Clean tactile tap for modals, cards, cart drawer & utility buttons

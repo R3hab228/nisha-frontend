@@ -1,0 +1,30 @@
+/* ==========================================
+   ТЕМА «ЗИМА» — БАЗОВЫЕ ЦВЕТА (критический минимум, ~1 KB)
+   ==========================================
+   Активна только при <html data-theme="winter"> (ставит public/early-init.js до первой отрисовки).
+   Классическая тема не затрагивается. Детальная отделка — public/themes/winter.css (грузится только у выбравших зиму).
+   Палитра «полярная ночь»: глубокий синий фон, морозно-белый текст, ледяная мята вместо неона,
+   тёплое золото гирлянд и клюквенный красный — контраст текста ≥ 7:1 (WCAG AAA) на основном фоне. */
+html[data-theme="winter"] {
+    --bg-main: #08111e;
+    --bg-panel: #0f1f35;
+    --bg-card: #0c192b;
+    --text-main: #dfeaf6;
+    --text-muted: #8ba3bf;
+    --accent-green: #6ef0d4;
+    --accent-red: #ff6b85;
+    --accent-yellow: #ffd479;
+    --border-color: #1f3a5c;
+    --border-light: #3d6590;
+    color-scheme: dark;
+}
+
+html[data-theme="winter"] body {
+    background-image:
+        radial-gradient(1200px 520px at 50% -8%, rgba(110, 170, 255, 0.14), transparent 62%),
+        linear-gradient(180deg, #0a1628 0%, #08111e 55%, #060d18 100%);
+}
+
+html[data-theme="winter"] .wrapper {
+    background-color: rgba(10, 22, 40, 0.82);
+}

@@ -32,6 +32,21 @@
         }
     } catch (e) {}
     try {
+        // Тема оформления: применяем ДО первой отрисовки, чтобы не мигала классическая тема.
+        // blocking="render" — Chromium/Android ждут CSS зимы перед первым кадром; базовые цвета уже в основном CSS.
+        if (window.localStorage && localStorage.getItem('nisha_theme') === 'winter' && document.documentElement) {
+            document.documentElement.setAttribute('data-theme', 'winter');
+            const themeLink = document.createElement('link');
+            themeLink.id = 'nishaThemeStylesheet';
+            themeLink.rel = 'stylesheet';
+            themeLink.setAttribute('blocking', 'render');
+            themeLink.href = '/themes/winter.css';
+            document.head.appendChild(themeLink);
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeMeta) themeMeta.setAttribute('content', '#0b1a2e');
+        }
+    } catch (e) {}
+    try {
         let l = (window.localStorage && (localStorage.getItem('nisha_lang') || localStorage.getItem('i18nextLng'))) || '';
         if (!l) {
             const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();

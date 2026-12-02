@@ -19,6 +19,7 @@ import '../style.css';
 import '../config.js';
 import '../js/core/apiClient.js';
 import '../js/core/helpers-core.js';
+import '../js/core/theme.js';
 import '../js/core/web-locks.js';
 import '../js/core/i18n.js';
 import '../js/ui/windows.js';
