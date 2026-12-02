@@ -102,8 +102,9 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
         top: -10px; bottom: -10px;    /* до краёв плашки сортировки (padding 10px) */
         left: -5px; right: -5px;      /* половина зазора « | » между «Новые» и «Дешевые» */
     }
-    .close-btn { position: relative; }
-    .close-btn::after {
+    /* крестик «Вы смотрели» стоит absolute в углу карточки и имеет свою зону ::before — не трогаем */
+    .close-btn:not(.history-item-remove) { position: relative; }
+    .close-btn:not(.history-item-remove)::after {
         content: "";
         position: absolute;
         inset: -8px;                  /* 34×29 → 50×45, в пределах шапки окна */

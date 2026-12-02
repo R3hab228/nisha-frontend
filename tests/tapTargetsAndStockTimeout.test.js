@@ -136,8 +136,11 @@ describe('Мобильные зоны нажатия: больше, без из�
     });
 
     it('крестики окон, звёздочка/снежинка на карточке и в окне товара', () => {
-        expect(rule('.close-btn::after')).toMatch(/inset:\s*-8px/);
-        expect(mobile).toMatch(/\.close-btn \{ position: relative; \}/);
+        expect(rule('.close-btn:not(.history-item-remove)::after')).toMatch(/inset:\s*-8px/);
+        // крестик «Вы смотрели» (close-btn + history-item-remove) остаётся absolute в углу карточки
+        expect(mobile).toMatch(/\.close-btn:not\(\.history-item-remove\) \{ position: relative; \}/);
+        expect(mobile).not.toMatch(/\.close-btn \{ position: relative; \}/);
+        expect(read('css/05-cart-footer-reviews-ui.css')).toMatch(/\.history-item-remove \{\s*position: absolute;/);
         const star = rule('.item-card .fav-star::after');
         expect([px(star, 'top'), px(star, 'bottom'), px(star, 'left'), px(star, 'right')]).toEqual([-7, -7, -9, -9]);
         const modalStar = rule('.fav-star-modal::after');
@@ -145,7 +148,7 @@ describe('Мобильные зоны нажатия: больше, без из�
     });
 
     it('невидимые зоны: только пустой ::after, без фона/рамок; ::before звёздочки зимы не тронут', () => {
-        for (const sel of ['.top-nav a::after', '.sorting a::after', '.close-btn::after', '.item-card .fav-star::after', '.fav-star-modal::after']) {
+        for (const sel of ['.top-nav a::after', '.sorting a::after', '.close-btn:not(.history-item-remove)::after', '.item-card .fav-star::after', '.fav-star-modal::after']) {
             const body = rule(sel);
             expect(body, sel).toMatch(/content:\s*""/);
             expect(body, sel).not.toMatch(/background|border|box-shadow|outline/);
