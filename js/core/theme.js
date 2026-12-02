@@ -21,8 +21,8 @@ export const THEME_ORDER = Object.freeze(/** @type {ThemeName[]} */ (['classic',
 const GLYPH_SVG_OPEN = '<svg class="theme-glyph-svg" viewBox="0 0 9 9" width="1em" height="1em" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="';
 const GLYPH_SVG_CLOSE = '"/></svg>';
 export const THEME_GLYPH_SVG = Object.freeze({
-    // Курсор терминала ▮
-    classic: `${GLYPH_SVG_OPEN}M3 1h3v7H3z${GLYPH_SVG_CLOSE}`,
+    // Ретро-монитор с приглашением >_ (симметричный — ровно по центру)
+    classic: `${GLYPH_SVG_OPEN}M0 0h9v1H0zM0 1h1v5H0zM8 1h1v5H8zM0 6h9v1H0zM2 2h1v1H2zM3 3h1v1H3zM2 4h1v1H2zM4 4h2v1H4zM4 7h1v1H4zM2 8h5v1H2z${GLYPH_SVG_CLOSE}`,
     // Пиксельная снежинка
     winter: `${GLYPH_SVG_OPEN}M4 0h1v9H4zM0 4h9v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM5 3h1v1H5zM6 2h1v1H6zM7 1h1v1H7zM1 7h1v1H1zM2 6h1v1H2zM3 5h1v1H3zM5 5h1v1H5zM6 6h1v1H6zM7 7h1v1H7z${GLYPH_SVG_CLOSE}`
 });

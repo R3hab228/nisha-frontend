@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - CONNECTION_LOST.LOG</title>
+    <script src="/404-theme.js"></script>
     <script type="speculationrules">
     {
       "prerender": [
@@ -162,13 +163,123 @@
             margin: 0 auto 18px;
             image-rendering: pixelated;
         }
-        html[data-theme="winter"] .terminal-box { border-color: #545a63; box-shadow: none; }
+        /* ===== Зимняя тема 404 — та же палитра, что на сайте («лёд и ягоды»):
+           окно Win95 со сливовым заголовком, изумруд, лаванда, сливочная кнопка, тихий снегопад. ===== */
+        html[data-theme="winter"] body {
+            background-color: #050506;
+            color: #2fd59a;
+        }
+        html[data-theme="winter"] .terminal-box {
+            background: #0b0b0d;
+            border: 2px solid #545a63;
+            box-shadow: 0 10px 30px #000;
+            padding: 52px 30px 30px;
+        }
+        /* Заголовок окна, как ITEM_INFO.EXE / MY_ORDERS.DB на сайте */
+        html[data-theme="winter"] .terminal-box::before {
+            content: 'CONNECTION_LOST.LOG';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 28px;
+            line-height: 28px;
+            padding: 0 12px;
+            background: linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%);
+            border-bottom: 1px solid #545a63;
+            color: #e4ecf3;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: none;
+        }
+        /* Кнопки окна _ □ × справа в заголовке */
+        html[data-theme="winter"] .terminal-box::after {
+            content: '_  \25A1  \00D7';
+            position: absolute;
+            right: 12px;
+            top: 0;
+            height: 28px;
+            line-height: 28px;
+            color: #a99cf5;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: pre;
+        }
+        html[data-theme="winter"] .error-code {
+            color: #ff4d6d;
+            border-bottom-color: #2b2f36;
+        }
+        html[data-theme="winter"] .glitch { animation: none; }
+        html[data-theme="winter"] .status-line { color: #e4ecf3; }
+        html[data-theme="winter"] .status-line[style*="color"] { color: #8b919a !important; }
+        html[data-theme="winter"] .status-line[style*="margin-top"] { color: #2fd59a; }
+        html[data-theme="winter"] #session-id { color: #c9c0ff; }
+        html[data-theme="winter"] .cursor { background: #2fd59a; }
+        html[data-theme="winter"] .loading-bar { background: #111216; border: 1px solid #2b2f36; }
+        html[data-theme="winter"] .loading-bar::after { background: #a99cf5; }
+        html[data-theme="winter"] .reboot-btn {
+            background: #f5ecdc;
+            color: #2b2118;
+            border: 2px solid #fffaf0;
+            border-right-color: #8b7d66;
+            border-bottom-color: #8b7d66;
+            box-shadow: 1px 1px 0 #000;
+        }
+        html[data-theme="winter"] .reboot-btn:hover {
+            background: #fff6e6;
+            color: #2b2118;
+            box-shadow: 1px 1px 0 #000;
+        }
+        html[data-theme="winter"] .reboot-btn:active {
+            background: #e6d6bc;
+            border-color: #8b7d66 #fffaf0 #fffaf0 #8b7d66;
+        }
         html[data-theme="winter"] .lost-snowman-note {
             color: #c9c0ff;
             font-size: 12px;
             text-align: center;
-            margin: -8px 0 16px;
+            margin: -8px 0 18px;
             letter-spacing: 1px;
+        }
+        /* Тихий снегопад, как на сайте: только белые снежинки, клики не перехватывает */
+        html[data-theme="winter"] body::after {
+            content: '';
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: -100vh;
+            height: 200vh;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.5;
+            background-image:
+                radial-gradient(1.6px 1.6px at 12% 8%, #ffffff 50%, transparent 52%),
+                radial-gradient(1.2px 1.2px at 28% 22%, #e4ecf3 50%, transparent 52%),
+                radial-gradient(2px 2px at 47% 14%, #ffffff 50%, transparent 52%),
+                radial-gradient(1.3px 1.3px at 63% 31%, #e4ecf3 50%, transparent 52%),
+                radial-gradient(1.8px 1.8px at 81% 9%, #ffffff 50%, transparent 52%),
+                radial-gradient(1.1px 1.1px at 92% 38%, #e4ecf3 50%, transparent 52%),
+                radial-gradient(1.5px 1.5px at 6% 44%, #ffffff 50%, transparent 52%),
+                radial-gradient(1.2px 1.2px at 38% 47%, #e4ecf3 50%, transparent 52%);
+            background-size: 100% 50%;
+            will-change: transform;
+            animation: nisha404-snowfall 28s linear infinite;
+        }
+        html[data-theme="winter"].winter-night body::after { opacity: 0.62; background-size: 100% 25%; }
+        @keyframes nisha404-snowfall {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(-12px, 50%, 0); }
+        }
+        @media (max-width: 600px) {
+            html[data-theme="winter"] .terminal-box { padding: 48px 18px 22px; }
+            html[data-theme="winter"] .terminal-box::before { font-size: 11px; }
+            html[data-theme="winter"] .error-code { font-size: 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html[data-theme="winter"] body::after { animation: none; opacity: 0.22; }
+            html[data-theme="winter"] .loading-bar::after,
+            html[data-theme="winter"] .cursor { animation: none; }
         }
 
     </style>

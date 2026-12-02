@@ -169,5 +169,23 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(init).not.toMatch(/innerHTML/);
         const html = read(path.join(ROOT, '404.html'));
         expect(html).toContain('.lost-snowman');
+        // Тема применяется до отрисовки отдельным синхронным скриптом (inline-скрипты запрещены CSP)
+        expect(html).toMatch(/<head>[\s\S]*<script src="\/404-theme\.js"><\/script>[\s\S]*<style>/);
+        const early = read(path.join(ROOT, 'public', '404-theme.js'));
+        expect(early).toMatch(/localStorage\.getItem\('nisha_theme'\) === 'winter'/);
+        // Все зимние правила страницы ограничены html[data-theme="winter"]; снег не мешает кликам
+        expect(html).toMatch(/html\[data-theme="winter"\] body::after\s*\{[^}]*pointer-events:\s*none/);
+        expect(html).toMatch(/html\[data-theme="winter"\] \.reboot-btn\s*\{[^}]*#f5ecdc/);
+    });
+
+    it('значок классической темы — симметричный пиксельный монитор на сетке 9×9, одинаковый в разметке и JS', () => {
+        const theme = read(path.join(ROOT, 'js', 'core', 'theme.js'));
+        const html = read(path.join(ROOT, 'index.html'));
+        const monitor = 'M0 0h9v1H0zM0 1h1v5H0zM8 1h1v5H8zM0 6h9v1H0z';
+        expect(theme).toContain(monitor);
+        expect(html.split(monitor).length - 1).toBe(2);
+        const css = read(path.join(ROOT, 'css', '08-profile-and-pwa.css'));
+        expect(css).toMatch(/\.profile-theme-state::before\s*\{[^}]*margin-right/);
+        expect(css).toMatch(/\.profile-theme-state::after\s*\{[^}]*margin-left/);
     });
 });

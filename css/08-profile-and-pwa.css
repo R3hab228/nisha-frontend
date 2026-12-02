@@ -342,7 +342,8 @@ html.pwa-standalone body {
     font-size: 14px;
 }
 
-/* ТЕМА: [ ▮ ] классика (курсор терминала) / [ ❄ ] зима */
+/* ТЕМА: [ монитор >_ ] классика / [ ❄ ] зима. Пробелы в скобках внутри flex схлопываются,
+   поэтому отступы скобок заданы явно — значок стоит ровно посередине. */
 .profile-theme-toggle {
     color: var(--accent-green, #00ff00);
 }
@@ -356,6 +357,16 @@ html.pwa-standalone body {
     align-items: center;
     justify-content: center;
     line-height: 1;
+}
+
+.profile-theme-state::before {
+    content: '[';
+    margin-right: 0.4em;
+}
+
+.profile-theme-state::after {
+    content: ']';
+    margin-left: 0.4em;
 }
 
 .theme-glyph {
