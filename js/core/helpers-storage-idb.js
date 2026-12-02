@@ -50,23 +50,33 @@ export function cleanStorageLimits() {
         const writeTrimmedDirect = (key, val) => {
             const serialized = JSON.stringify(val);
             if (localStore) {
-                try {
-                    const useNative = Boolean(_nativeStorageSetItem && typeof Storage !== 'undefined' && localStore instanceof Storage);
+                const useNative = Boolean(_nativeStorageSetItem && typeof Storage !== 'undefined' && localStore instanceof Storage);
+                const doSet = () => {
                     if (useNative && _nativeStorageSetItem) {
                         _nativeStorageSetItem.call(localStore, key, serialized);
                     } else if (typeof localStore.setItem === 'function') {
                         localStore.setItem(key, serialized);
                     }
+                };
+                try {
+                    doSet();
                     delete _memStorageFallback[key];
                     return;
                 } catch {
-                    try { localStore.removeItem(key); } catch {}
+                    // Освобождаем старое более крупное значение и пробуем один раз записать урезанный массив
+                    try {
+                        localStore.removeItem(key);
+                        doSet();
+                        delete _memStorageFallback[key];
+                        return;
+                    } catch {}
                 }
             }
             _memStorageFallback[key] = serialized;
         };
 
-        // Always remove legacy duplicate key first to free space before rewriting
+        // Read legacy duplicate key BEFORE removing it so migration isn't lost
+        const legacyRecentSearches = storage.getJSON('nisha_recent_searches', null);
         storage.remove('nisha_recent_searches');
 
         // 1. Cap view history to 30 items
@@ -81,9 +91,10 @@ export function cleanStorageLimits() {
             writeTrimmedDirect('nisha_seen_items', seen.slice(-200));
         }
 
-        // 3. Cap search history to 15 queries
-        const searches = storage.getJSON('nisha_search_history', null) || storage.getJSON('nisha_recent_searches', null);
-        if (Array.isArray(searches) && searches.length > 15) {
+        // 3. Cap search history to 15 queries (migrating legacy key if primary is missing)
+        const primarySearches = storage.getJSON('nisha_search_history', null);
+        const searches = Array.isArray(primarySearches) ? primarySearches : legacyRecentSearches;
+        if (Array.isArray(searches) && (searches.length > 15 || (!Array.isArray(primarySearches) && Array.isArray(legacyRecentSearches)))) {
             writeTrimmedDirect('nisha_search_history', searches.slice(0, 15));
         }
     } catch (e) {

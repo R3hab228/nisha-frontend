@@ -8,7 +8,7 @@ import { updateCardDOM, insertNewItemCardSmoothly } from './catalog-grid.js';
 import { isItemBargainEnabled, escCardHtml } from './catalog-card-markup.js';
 import { applyFilters, updateSidebarCounters } from './catalog-filters.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
-import { getRuntimeProfile, getRuntimeOpenedItem, tSafe } from '../core/runtime-env.js';
+import { getRuntimeProfile, getRuntimeOpenedItem, isSiteHackedMode, tSafe } from '../core/runtime-env.js';
 import {
     notifyItemStatusTransition,
     safelySaveCatalogToStorage,
@@ -293,7 +293,7 @@ export async function loadAllItems() {
             cItem._isSold = isUnavailable;
             cartChanged = true;
         }
-        if (typeof fresh.price === 'number' && fresh.price > 0 && !cItem._bargainApplied && !cItem.bargainPrice) {
+        if (typeof fresh.price === 'number' && fresh.price > 0 && !cItem._bargainApplied && !cItem.bargainPrice && !cItem._hackDiscountApplied && !isSiteHackedMode()) {
             if (Number(cItem.price) !== fresh.price) {
                 cItem.price = fresh.price;
                 cartChanged = true;

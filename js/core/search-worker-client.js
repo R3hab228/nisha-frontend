@@ -65,10 +65,16 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                     pendingRequests.clear();
                     loadFusePromise.then(() => {
                         for (const [, pending] of orphaned) {
+                            if (pending.channel === 'live' && pending.reqId < lastActiveRequestId.live) {
+                                pending.resolve(null);
+                                continue;
+                            }
+                            if (pending.channel === 'catalog' && pending.reqId < lastActiveRequestId.catalog) {
+                                pending.resolve(null);
+                                continue;
+                            }
                             try {
-                                if (pending.channel === 'live' && typeof pending.fallback === 'function') {
-                                    pending.resolve(pending.fallback());
-                                } else if (pending.channel === 'catalog' && typeof pending.fallback === 'function') {
+                                if (typeof pending.fallback === 'function') {
                                     pending.resolve(pending.fallback());
                                 } else {
                                     pending.resolve([]);
@@ -109,7 +115,10 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                 window.Fuse = FuseClass;
                 if (typeof globalThis !== 'undefined') globalThis.Fuse = FuseClass;
                 return FuseClass;
-            }).catch(() => null);
+            }).catch(() => {
+                _fuseLoadPromise = null;
+                return null;
+            });
         }
         return _fuseLoadPromise;
     }
@@ -210,7 +219,18 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                 setTimeout(() => {
                     if (pendingRequests.has(reqId)) {
                         pendingRequests.delete(reqId);
-                        resolve(searchWorkerClient.fallbackLiveSearch(query, limit));
+                        if (reqId < lastActiveRequestId.live) {
+                            resolve(null);
+                            return;
+                        }
+                        if (typeof window.Fuse === 'undefined') {
+                            ensureFallbackFuseLoaded().then(() => {
+                                if (reqId < lastActiveRequestId.live) resolve(null);
+                                else resolve(searchWorkerClient.fallbackLiveSearch(query, limit));
+                            }).catch(() => resolve([]));
+                        } else {
+                            resolve(searchWorkerClient.fallbackLiveSearch(query, limit));
+                        }
                     }
                 }, 400);
 
@@ -219,7 +239,11 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
 
             // Мгновенный fallback (при необходимости дожидается ленивой загрузки fuse.js)
             if (typeof window.Fuse === 'undefined') {
-                return ensureFallbackFuseLoaded().then(() => searchWorkerClient.fallbackLiveSearch(query, limit));
+                return ensureFallbackFuseLoaded().then(() => (
+                    reqId < lastActiveRequestId.live
+                        ? null
+                        : searchWorkerClient.fallbackLiveSearch(query, limit)
+                ));
             }
             return Promise.resolve(searchWorkerClient.fallbackLiveSearch(query, limit));
         },
@@ -251,7 +275,18 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
                 setTimeout(() => {
                     if (pendingRequests.has(reqId)) {
                         pendingRequests.delete(reqId);
-                        resolve(searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
+                        if (reqId < lastActiveRequestId.catalog) {
+                            resolve(null);
+                            return;
+                        }
+                        if (typeof window.Fuse === 'undefined') {
+                            ensureFallbackFuseLoaded().then(() => {
+                                if (reqId < lastActiveRequestId.catalog) resolve(null);
+                                else resolve(searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
+                            }).catch(() => resolve([]));
+                        } else {
+                            resolve(searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
+                        }
                     }
                 }, 400);
 
@@ -259,7 +294,11 @@ import { expandSearchQuery, itemMatchesPrice, parsePriceSearchQuery } from './he
             }
 
             if (typeof window.Fuse === 'undefined') {
-                return ensureFallbackFuseLoaded().then(() => searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
+                return ensureFallbackFuseLoaded().then(() => (
+                    reqId < lastActiveRequestId.catalog
+                        ? null
+                        : searchWorkerClient.fallbackCatalogSearch(query, candidateIds)
+                ));
             }
             return Promise.resolve(searchWorkerClient.fallbackCatalogSearch(query, candidateIds));
         },

@@ -109,6 +109,7 @@ export async function addToCartById(itemId, customPriceOrSize = null, options = 
             const hacked = isSiteHackedMode();
             if (hacked) {
                 cartItem.price = Math.floor(cartItem.price * 0.9);
+                /** @type {any} */ (cartItem)._hackDiscountApplied = true;
             }
         }
         currentCart.push(cartItem);
@@ -173,11 +174,12 @@ export function addToCartWithAnimation(itemId, btnElement, event) {
 
     if (item.images && item.images.length > 0) {
         const rawImg = getOptimizedImg(item);
-        const safeCssUrl = hasAction('sanitizeCssMediaUrl')
-            ? invokeAction('sanitizeCssMediaUrl', rawImg)
-            : String(rawImg || '').replace(/['"\\()\r\n]/g, '');
-        if (safeCssUrl) {
-            flyingImg.style.backgroundImage = `url('${safeCssUrl}')`;
+        const validatedUrl = hasAction('sanitizeHtmlMediaUrl')
+            ? invokeAction('sanitizeHtmlMediaUrl', rawImg)
+            : (/^https?:\/\/|^\//i.test(String(rawImg || '').trim()) ? String(rawImg).trim() : '');
+        const safeCssomUrl = validatedUrl ? String(validatedUrl).replace(/['"\\()\r\n]/g, '') : '';
+        if (safeCssomUrl) {
+            flyingImg.style.backgroundImage = `url('${safeCssomUrl}')`;
         } else {
             flyingImg.style.backgroundColor = '#111';
         }
@@ -247,6 +249,7 @@ export async function addToCartFromModal() {
         const hacked = isSiteHackedMode();
         if (hacked) {
             cartItem.price = Math.floor(cartItem.price * 0.9);
+            /** @type {any} */ (cartItem)._hackDiscountApplied = true;
         }
         if (parsedBargain && parsedBargain.acceptedPrice) {
             cartItem.price = Number(parsedBargain.acceptedPrice);

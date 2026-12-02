@@ -14,7 +14,7 @@ import {
     getSupabaseClient
 } from './cart-state.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
-import { tSafe } from '../core/runtime-env.js';
+import { isSiteHackedMode, tSafe } from '../core/runtime-env.js';
 import { pushBackLayer, removeBackLayerFromUI } from '../ui/back-gesture.js';
 
 /**
@@ -138,7 +138,7 @@ export async function checkCartItemsAvailability() {
                     cartItem._isSold = isUnavailable;
                     hasChanges = true;
                 }
-                if (dbItem && typeof dbItem.price === 'number' && dbItem.price > 0 && !cartItem._bargainApplied && !cartItem.bargainPrice) {
+                if (dbItem && typeof dbItem.price === 'number' && dbItem.price > 0 && !cartItem._bargainApplied && !cartItem.bargainPrice && !cartItem._hackDiscountApplied && !isSiteHackedMode()) {
                     if (Number(cartItem.price) !== dbItem.price) {
                         cartItem.price = dbItem.price;
                         hasChanges = true;
@@ -157,9 +157,10 @@ export async function checkCartItemsAvailability() {
             if (hasPriceChanges && typeof window !== 'undefined' && window.storage && typeof window.storage.setJSON === 'function') {
                 window.storage.setJSON('nisha_cart', currentCart);
             }
-            if (hasChanges) {
+            if (hasPriceChanges) {
+                updateCartUI();
+            } else if (hasChanges) {
                 renderCartItems();
-                if (hasPriceChanges) updateCartUI();
             }
 
             if (unavailableNames.length > 0) {

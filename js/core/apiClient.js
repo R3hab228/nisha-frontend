@@ -88,18 +88,23 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
             const refreshSession = sb.auth.refreshSession;
             if (typeof refreshSession === 'function') {
                 if (!inFlightSessionRefresh) {
-                    inFlightSessionRefresh = Promise.resolve()
-                        .then(() => refreshSession.call(sb.auth))
-                        .then((refreshed) => {
-                            const nextSess = refreshed?.data?.session || null;
-                            const nextTok = String(nextSess?.access_token || '').trim();
-                            if (!nextTok || isAccessTokenExpiring(nextSess, nextTok, 0)) return '';
-                            return nextTok;
-                        })
-                        .catch(() => '')
-                        .finally(() => {
+                    const currentRefresh = Promise.race([
+                        Promise.resolve()
+                            .then(() => refreshSession.call(sb.auth))
+                            .then((refreshed) => {
+                                const nextSess = refreshed?.data?.session || null;
+                                const nextTok = String(nextSess?.access_token || '').trim();
+                                if (!nextTok || isAccessTokenExpiring(nextSess, nextTok, 0)) return '';
+                                return nextTok;
+                            })
+                            .catch(() => ''),
+                        waitMsDelay(20000).then(() => '')
+                    ]).finally(() => {
+                        if (inFlightSessionRefresh === currentRefresh) {
                             inFlightSessionRefresh = null;
-                        });
+                        }
+                    });
+                    inFlightSessionRefresh = currentRefresh;
                 }
                 const refreshedTok = await Promise.race([
                     inFlightSessionRefresh,
@@ -311,6 +316,10 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
             } catch {}
         }
 
+        if (isUpload && options.idempotencyKey && !headers.has('X-Idempotency-Key')) {
+            headers.set('X-Idempotency-Key', String(options.idempotencyKey));
+        }
+
         if (finalBody !== undefined && finalBody !== null && !isUpload) {
             if (typeof finalBody === 'object' && !(finalBody instanceof Blob) && !(finalBody instanceof URLSearchParams)) {
                 if (options.idempotencyKey && finalBody && typeof finalBody === 'object' && !Array.isArray(finalBody) && !finalBody.idempotencyKey) {
@@ -366,7 +375,11 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                             response = await fetch(url, { ...fetchOpts, headers, signal: retrySig.signal });
                             retrySig.cleanup();
                         } catch (retryErr) {
+                            const retryTimedOut = retrySig.isTimedOut();
                             retrySig.cleanup();
+                            if (retryTimedOut && retryErr && typeof retryErr === 'object') {
+                                /** @type {any} */ (retryErr).isTimeout = true;
+                            }
                             throw retryErr;
                         }
                     }

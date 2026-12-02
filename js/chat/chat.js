@@ -367,12 +367,10 @@ async function syncBargainPopupSeenToServer(bargainData) {
 
     try {
         const seenClientId = getRuntimeFingerprint() || '';
-        const seenUserId = (window.currentUser && window.currentUser.id) ? String(window.currentUser.id) : null;
         const seenPayload = {
-            bargainId: bargainData.bargainId || null,
-            itemId: bargainData.itemId || null,
-            ...(seenClientId ? { clientId: seenClientId } : {}),
-            ...(seenUserId ? { userId: seenUserId } : {})
+            ...(bargainData.bargainId ? { bargainId: bargainData.bargainId } : {}),
+            ...(bargainData.itemId ? { itemId: bargainData.itemId } : {}),
+            ...(seenClientId ? { clientId: seenClientId } : {})
         };
         if (window.apiClient && typeof window.apiClient.post === 'function') {
             window.apiClient.post('/api/bargains/seen', seenPayload, { retries: 1, timeout: 8000 }).catch(() => {});

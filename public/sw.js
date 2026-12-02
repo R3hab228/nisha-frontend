@@ -144,7 +144,6 @@ self.addEventListener('fetch', event => {
     const isSameOrigin = url.origin === self.location.origin;
     const isAllowedCdn = (
         url.hostname === 'cdn.jsdelivr.net' ||
-        url.hostname === 'cdnjs.cloudflare.com' ||
         url.hostname === 'fonts.googleapis.com' ||
         url.hostname === 'fonts.gstatic.com'
     );
@@ -348,7 +347,6 @@ self.addEventListener('fetch', event => {
                     res.type === 'basic' ||
                     (res.type === 'cors' && (
                         url.hostname === 'cdn.jsdelivr.net' ||
-                        url.hostname === 'cdnjs.cloudflare.com' ||
                         url.hostname === 'fonts.googleapis.com' ||
                         url.hostname === 'fonts.gstatic.com'
                     ))
@@ -458,7 +456,7 @@ self.addEventListener('push', event => {
                     host === 'www.nisha-store.shop' ||
                     host === 'nisha-store.shop' ||
                     host === 'cdn.nisha-store.shop' ||
-                    host.endsWith('.supabase.co')
+                    host === 'nmpuefxqtkhvtltdvllz.supabase.co'
                 );
             } catch (_) {
                 return false;
