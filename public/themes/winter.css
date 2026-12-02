@@ -233,28 +233,28 @@ html[data-theme="winter"] .system-status-bar .status-top { color: #6a3fc0; }
 html[data-theme="winter"] .system-status-bar .status-bid { color: #0a7d55; }
 html[data-theme="winter"] .system-status-bar .status-divider { background: #9aa6b8; }
 /* Снежная шапка: пиксельный сугроб с неровным верхом лежит на верхней рамке, отбрасывает
-   тень на плашку, с краёв свешивается через углы, местами подтаявшие капли.
+   тень на плашку, с краёв свешивается через углы; неровные комья и подтёки чуть заезжают на плашку.
    ::before — повторяющаяся середина, ::after — два скруглённых края поверх неё. */
 html[data-theme="winter"] .system-status-bar::before,
 html[data-theme="winter"] .system-status-bar::after {
     content: '';
     position: absolute;
     top: -5px;
-    height: 8px;
+    height: 9px;
     pointer-events: none;
     image-rendering: pixelated;
 }
 html[data-theme="winter"] .system-status-bar::before {
     left: 2px;
     right: 2px;
-    background: url('/themes/badge-snow-mid.svg') repeat-x 0 0 / 24px 8px;
+    background: url('/themes/badge-snow-mid.svg') repeat-x 0 0 / 37px 9px;
 }
 html[data-theme="winter"] .system-status-bar::after {
     left: -3px;
     right: -3px;
     background:
-        url('/themes/badge-snow-left.svg') no-repeat left top / 5px 8px,
-        url('/themes/badge-snow-right.svg') no-repeat right top / 6px 8px;
+        url('/themes/badge-snow-left.svg') no-repeat left top / 5px 9px,
+        url('/themes/badge-snow-right.svg') no-repeat right top / 6px 9px;
 }
 /* В крошечных бейджах истории заказов шапка не помещается — без неё */
 html[data-theme="winter"] .history-status-bar::before,

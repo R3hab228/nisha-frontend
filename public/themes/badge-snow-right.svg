@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 8" width="6" height="8" shape-rendering="crispEdges">
-<!-- NISHA · зимняя тема: правый край снежной шапки — сугробик побольше и свес через угол бейджа. -->
-<path fill="#ffffff" d="M1 0h2v1h-2zM0 1h4v1h-4zM0 2h5v1h-5zM0 3h6v1h-6z"/>
-<path fill="#f1f5fa" d="M0 4h6v1h-6z"/>
-<path fill="#dfe7f0" d="M0 5h6v1h-6z"/>
-<path fill="#8f9bad" d="M0 6h6v1h-6zM4 7h2v1h-2z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 9" width="6" height="9" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: правый край снежной шапки — сугробик и свес через угол бейджа. -->
+<path fill="#ffffff" d="M0 1h1v1h-1zM0 2h1v1h-1zM1 0h1v1h-1zM1 1h1v1h-1zM2 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM1 0h1v1h-1z"/>
+<path fill="#f1f5fa" d="M0 3h1v1h-1zM0 4h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1z"/>
+<path fill="#dfe7f0" d="M0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1z"/>
+<path fill="#8f9bad" d="M0 6h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1zM3 6h1v1h-1zM4 7h1v1h-1zM5 8h1v1h-1z"/>
+<path fill="#e8eef5" d="M2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM5 7h1v1h-1z"/>
 </svg>

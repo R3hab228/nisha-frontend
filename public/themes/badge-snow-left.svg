@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 8" width="5" height="8" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 9" width="5" height="9" shape-rendering="crispEdges">
 <!-- NISHA · зимняя тема: левый край снежной шапки — скругление и свес через угол бейджа. -->
-<path fill="#ffffff" d="M3 1h2v1h-2zM2 2h3v1h-3zM1 3h4v1h-4z"/>
-<path fill="#f1f5fa" d="M0 4h5v1h-5z"/>
-<path fill="#dfe7f0" d="M0 5h5v1h-5z"/>
-<path fill="#8f9bad" d="M0 6h5v1h-5zM0 7h1v1h-1z"/>
+<path fill="#ffffff" d="M0 3h1v1h-1zM0 4h1v1h-1zM1 2h1v1h-1zM1 3h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM3 1h1v1h-1zM3 2h1v1h-1zM4 1h1v1h-1zM4 2h1v1h-1z"/>
+<path fill="#dfe7f0" d="M0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1z"/>
+<path fill="#e8eef5" d="M0 6h1v1h-1zM0 7h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1z"/>
+<path fill="#8f9bad" d="M0 8h1v1h-1zM1 7h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 7h1v1h-1z"/>
+<path fill="#f1f5fa" d="M1 4h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1z"/>
 </svg>
