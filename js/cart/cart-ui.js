@@ -187,8 +187,8 @@ export function renderCartItems() {
     _lastRenderedCartSignature = computeCartRenderSignature(currentCart);
     if (currentCart.length === 0) {
         list.innerHTML = `
-            <div style="text-align:center; padding: 40px 20px; border: 1px dashed #222; background: #000; margin: 15px 5px;">
-                <div style="font-size: 30px; margin-bottom: 15px;">🛒</div>
+            <div class="cart-empty-state" style="text-align:center; padding: 40px 20px; border: 1px dashed #222; background: #000; margin: 15px 5px;">
+                <div class="cart-empty-icon" style="font-size: 30px; margin-bottom: 15px;">🛒</div>
                 <div style="color:var(--accent-red); font-family: var(--font-mono); font-weight:bold; margin-bottom: 10px;" data-i18n="cart.empty_title">${tSafe('cart.empty_title', 'КОРЗИНА ПУСТА')}</div>
                 <div style="color:#888; font-size: 12px; line-height: 1.5;" data-i18n="cart.empty_desc">${tSafe('cart.empty_desc', 'Выберите понравившиеся вещи в каталоге')}</div>
             </div>`;

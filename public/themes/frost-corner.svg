@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="40" height="40" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: лёгкий пиксельный иней в верхнем левом углу карточки (правый угол — зеркально в CSS). -->
+<path fill="#ffffff" fill-opacity=".55" d="M0 0h11v1h-11zM0 1h1v10h-1z"/>
+<path fill="#e4ecf3" fill-opacity=".38" d="M1 1h6v1h-6zM1 2h1v5h-1zM8 1h1v1h-1zM10 1h1v1h-1zM1 8h1v1h-1zM1 10h1v1h-1zM13 0h1v1h-1zM0 13h1v1h-1z"/>
+<path fill="#ffffff" fill-opacity=".6" d="M1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM4 4h1v1h-1zM5 5h1v1h-1z"/>
+<path fill="#e4ecf3" fill-opacity=".45" d="M6 6h1v1h-1zM4 2h1v1h-1zM5 1h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM6 4h1v1h-1zM7 3h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1z"/>
+<path fill="#ffffff" fill-opacity=".75" d="M7 7h1v1h-1z"/>
+<path fill="#ffffff" fill-opacity=".5" d="M12 2h1v3h-1zM11 3h3v1h-3zM2 12h3v1h-3zM3 11h1v3h-1z"/>
+</svg>

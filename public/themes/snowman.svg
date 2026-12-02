@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" width="64" height="72">
+<!-- NISHA · зимняя тема: пиксельный снеговик для пустых состояний (каталог, поиск, избранное, корзина).
+     Машет веточкой: подъём → 3 взмаха с затуханием → опускает руку и отдыхает; пальцы-веточки
+     догоняют руку с запаздыванием, голова чуть наклоняется к взмаху, хвост шарфа колышется, моргает. -->
+<style>
+.px{shape-rendering:crispEdges}
+#arm{transform-box:view-box;transform-origin:20.5px 18.5px;transform:rotate(38deg);animation:wave 6s cubic-bezier(.45,0,.4,1) infinite}
+#fingers{transform-box:view-box;transform-origin:25.5px 13.5px;animation:lag 6s ease-in-out infinite}
+#head{transform-box:view-box;transform-origin:16px 14px;animation:tilt 6s ease-in-out infinite}
+#eyes{transform-box:view-box;transform-origin:16px 9.5px;animation:blink 6s linear infinite}
+#tail{transform-box:view-box;transform-origin:15px 15px;animation:flutter 3s ease-in-out infinite}
+.flake{opacity:0;animation:fall 6s linear infinite}
+.f2{animation-duration:7.5s;animation-delay:-2.5s}
+.f3{animation-duration:5.5s;animation-delay:-4s}
+@keyframes wave{0%{transform:rotate(38deg)}10%{transform:rotate(-16deg)}17%{transform:rotate(12deg)}24%{transform:rotate(-18deg)}31%{transform:rotate(10deg)}38%{transform:rotate(-14deg)}45%{transform:rotate(2deg)}56%,100%{transform:rotate(38deg)}}
+@keyframes lag{0%,11%{transform:rotate(0)}15%{transform:rotate(-16deg)}21%{transform:rotate(14deg)}28%{transform:rotate(-14deg)}35%{transform:rotate(12deg)}42%{transform:rotate(-8deg)}50%{transform:rotate(4deg)}58%,100%{transform:rotate(0)}}
+@keyframes tilt{0%,6%{transform:rotate(0)}14%,44%{transform:rotate(4deg)}58%,100%{transform:rotate(0)}}
+@keyframes blink{0%,66%{transform:scaleY(1)}67.5%{transform:scaleY(.15)}69%,100%{transform:scaleY(1)}}
+@keyframes flutter{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes fall{0%{transform:translate(0,0);opacity:0}12%{opacity:.85}88%{opacity:.85}100%{transform:translate(1.5px,33px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#arm,#fingers,#head,#eyes,#tail,.flake{animation:none}}
+</style>
+<g class="px">
+<path fill="#9aa6b8" d="M3 35h26v1h-26z"/>
+<path fill="#c9d6e3" d="M7 34h18v1h-18z"/>
+<path fill="#eef3f8" d="M13 23h6v1h-6zM11 24h10v1h-10zM10 25h12v1h-12zM9 26h14v6h-14zM10 32h12v1h-12zM11 33h10v1h-10zM13 34h6v1h-6z"/>
+<path fill="#b9c6d8" d="M21 25h1v1h-1zM21 26h2v6h-2zM20 32h2v1h-2zM11 33h10v1h-10zM13 34h6v1h-6z"/>
+<path fill="#ffffff" d="M11 25h2v1h-2zM10 26h1v2h-1z"/>
+<path fill="#eef3f8" d="M14 14h4v1h-4zM12 15h8v1h-8zM11 16h10v6h-10zM12 22h8v1h-8z"/>
+<path fill="#b9c6d8" d="M19 15h1v1h-1zM19 16h2v6h-2zM18 22h2v1h-2z"/>
+<path fill="#ffffff" d="M13 16h2v1h-2zM12 17h1v1h-1z"/>
+<path fill="#2a1b33" d="M16 17h1v1h-1zM16 19h1v1h-1zM16 21h1v1h-1z"/>
+</g>
+<path fill="none" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round" d="M11.5 18.5L6.5 21.5M7.8 20.7L7 19.2M6.5 21.5L4.9 21.4"/>
+<g id="arm">
+<path fill="none" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round" d="M20.5 18.5L25.5 13.5M23.2 15.8L22.6 14.4"/>
+<g id="fingers"><path fill="none" stroke="#7a4a2a" stroke-width="1.1" stroke-linecap="round" d="M25.5 13.5L27.1 11.7M25.5 13.5L25.7 11.2M25.5 13.5L27.7 13.7"/></g>
+</g>
+<g id="head" class="px">
+<path fill="#eef3f8" d="M14 7h4v1h-4zM13 8h6v1h-6zM12 9h8v3h-8zM13 12h6v1h-6zM14 13h4v1h-4z"/>
+<path fill="#b9c6d8" d="M18 9h2v3h-2zM17 12h2v1h-2z"/>
+<path fill="#ffffff" d="M13 8h2v1h-2z"/>
+<path fill="#2a1b33" d="M13 2h6v4h-6zM11 6h10v1h-10z"/>
+<path fill="#4a3560" d="M14 2h1v3h-1z"/>
+<path fill="#c2185b" d="M13 5h6v1h-6z"/>
+<path fill="#2fd59a" d="M16 4h1v1h-1zM18 4h1v1h-1z"/>
+<path fill="#ff4d6d" d="M17 4h1v1h-1z"/>
+<g id="eyes"><path fill="#1a1121" d="M14 9h1v1h-1zM17 9h1v1h-1z"/></g>
+<path fill="#ff8a3d" d="M16 10h2v1h-2z"/>
+<path fill="#ffb36b" d="M18 10h1v1h-1z"/>
+<path fill="#f0a8c4" d="M13 11h1v1h-1zM18 11h1v1h-1z"/>
+<path fill="#4a3560" d="M15 12h2v1h-2z"/>
+</g>
+<g class="px">
+<path fill="#c2185b" d="M13 13h7v2h-7z"/>
+<path fill="#f0a8c4" d="M15 13h1v2h-1zM18 13h1v2h-1z"/>
+<g id="tail"><path fill="#c2185b" d="M14 15h2v4h-2z"/><path fill="#f0a8c4" d="M14 16h2v1h-2zM14 19h1v1h-1zM15 19h1v1h-1z" opacity=".9"/></g>
+</g>
+<rect class="flake" x="3" y="0" width="1" height="1" fill="#ffffff"/>
+<rect class="flake f2" x="29" y="0" width="1" height="1" fill="#e4ecf3"/>
+<rect class="flake f3" x="6" y="0" width="1" height="1" fill="#ffffff"/>
+</svg>

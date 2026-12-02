@@ -261,6 +261,35 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toMatch(/\.header-top,\s*html\[data-theme="winter"\] \.cart-dropdown-header\s*\{[^}]*isolation:\s*isolate/);
     });
 
+    it('снеговик в пустых состояниях машет веточкой и имеет статичную версию без движения', () => {
+        const themesDir = path.join(ROOT, 'public', 'themes');
+        const animated = fs.readFileSync(path.join(themesDir, 'snowman.svg'), 'utf8');
+        const still = fs.readFileSync(path.join(themesDir, 'snowman-still.svg'), 'utf8');
+        expect(animated).toMatch(/#arm\{[^}]*animation:wave/);
+        expect(animated).toContain('prefers-reduced-motion:reduce');
+        expect(still).not.toMatch(/animation|@keyframes/);
+        for (const svg of [animated, still]) {
+            expect(svg).not.toMatch(/<script|on\w+=|href=/i);
+            expect(Buffer.byteLength(svg)).toBeLessThan(8 * 1024);
+        }
+        expect(winterCss).toMatch(/\.catalog-empty-state::before,\s*html\[data-theme="winter"\] \.cart-empty-state::before\s*\{[^}]*snowman\.svg/);
+        expect(winterCss).toMatch(/low-power-mode \.cart-empty-state::before\s*\{[^}]*snowman-still\.svg/);
+        const cartUi = fs.readFileSync(path.join(ROOT, 'js', 'cart', 'cart-ui.js'), 'utf8');
+        expect(cartUi).toContain('class="cart-empty-state"');
+        expect(cartUi).toContain('class="cart-empty-icon"');
+    });
+
+    it('иней на карточках и снежная шапочка бейджа не перехватывают клики и лежат под бейджем/звездой', () => {
+        const frost = winterCss.match(/\.item-card::before,\s*html\[data-theme="winter"\] \.item-card::after\s*\{([^}]*)\}/);
+        expect(frost, 'frost rule').toBeTruthy();
+        const frostBody = frost ? frost[1] : '';
+        expect(frostBody).toMatch(/pointer-events:\s*none/);
+        const z = Number((frostBody.match(/z-index:\s*(\d+)/) || [])[1]);
+        expect(z).toBeLessThan(15);
+        expect(fs.existsSync(path.join(ROOT, 'public', 'themes', 'frost-corner.svg'))).toBe(true);
+        expect(winterCss).toMatch(/\.system-status-bar::before\s*\{[^}]*pointer-events:\s*none/);
+    });
+
     it('ранний скрипт применяет только разрешённую тему до отрисовки', () => {
         expect(earlyInit).toContain("localStorage.getItem('nisha_theme') === 'winter'");
         expect(earlyInit).toContain("setAttribute('blocking', 'render')");

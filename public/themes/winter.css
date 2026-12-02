@@ -217,6 +217,94 @@ html[data-theme="winter"].low-power-mode .header-top::before,
 html[data-theme="winter"].low-power-mode .modal-header::before,
 html[data-theme="winter"].low-power-mode .cart-dropdown-header::before { animation: none; }
 
+/* ---------- Бейджи на фото (SALE / HOT / TOP / BID): морозная плашка + снежная шапочка ----------
+   Win95-рамка сохраняется, меняются только цвета. Цвета меток различимы по тону и читаемы
+   на светлом фоне (контраст ≥ 5:1). Шапочка — ступенчатый пиксельный сугроб поверх верхней рамки. */
+html[data-theme="winter"] .system-status-bar {
+    background: #eef3f8;
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-bottom-color: #7d8794;
+    border-right-color: #7d8794;
+}
+html[data-theme="winter"] .system-status-bar .status-sale { color: #c8102e; }
+html[data-theme="winter"] .system-status-bar .status-hot { color: #c2185b; }
+html[data-theme="winter"] .system-status-bar .status-top { color: #6a3fc0; }
+html[data-theme="winter"] .system-status-bar .status-bid { color: #0a7d55; }
+html[data-theme="winter"] .system-status-bar .status-divider { background: #9aa6b8; }
+html[data-theme="winter"] .system-status-bar::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: -5px;
+    height: 5px;
+    pointer-events: none;
+    background-image:
+        linear-gradient(#ffffff, #ffffff),
+        repeating-linear-gradient(90deg, #ffffff 0 5px, transparent 5px 9px, #ffffff 9px 11px, transparent 11px 17px);
+    background-size: 100% 3px, 100% 2px;
+    background-position: 0 2px, 2px 0;
+    background-repeat: no-repeat;
+}
+html[data-theme="winter"] .history-status-bar::before {
+    left: -1px;
+    right: -1px;
+    top: -3px;
+    height: 3px;
+    background-size: 100% 2px, 100% 1px;
+    background-position: 0 1px, 1px 0;
+}
+
+/* ---------- Иней в верхних углах карточек ----------
+   Едва заметный пиксельный узор поверх фото, ниже бейджа (20) и звезды избранного (15).
+   Не перехватывает клики; на печати не выводится. */
+html[data-theme="winter"] .item-card::before,
+html[data-theme="winter"] .item-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    z-index: 6;
+    pointer-events: none;
+    background: url('/themes/frost-corner.svg') no-repeat 0 0 / 40px 40px;
+    opacity: 0.8;
+}
+html[data-theme="winter"] .item-card::before { left: 0; }
+html[data-theme="winter"] .item-card::after { right: 0; transform: scaleX(-1); }
+@media (max-width: 600px) {
+    html[data-theme="winter"] .item-card::before,
+    html[data-theme="winter"] .item-card::after { width: 30px; height: 30px; background-size: 30px 30px; }
+}
+@media print {
+    html[data-theme="winter"] .item-card::before,
+    html[data-theme="winter"] .item-card::after { display: none; }
+}
+
+/* ---------- Снеговик в пустых состояниях: «ничего не найдено», пустое избранное, пустая корзина ----------
+   Машет веточкой (анимация внутри SVG: взмахи с затуханием, отдых, моргание).
+   При уменьшении движения / экономии энергии — статичная версия с поднятой в приветствии рукой. */
+html[data-theme="winter"] .catalog-empty-state::before,
+html[data-theme="winter"] .cart-empty-state::before {
+    content: '';
+    display: block;
+    width: 64px;
+    height: 72px;
+    flex: none;
+    pointer-events: none;
+    background: url('/themes/snowman.svg') no-repeat center / contain;
+}
+html[data-theme="winter"] .catalog-empty-state::before { width: 80px; height: 90px; }
+html[data-theme="winter"] .cart-empty-state::before { margin: 0 auto 14px; }
+html[data-theme="winter"] .cart-empty-icon { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .catalog-empty-state::before,
+    html[data-theme="winter"] .cart-empty-state::before { background-image: url('/themes/snowman-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .catalog-empty-state::before,
+html[data-theme="winter"].low-power-mode .cart-empty-state::before { background-image: url('/themes/snowman-still.svg'); }
+
 /* ---------- Бегущая строка: золотая, как на обычном сайте ---------- */
 html[data-theme="winter"] .marquee-container { color: #ffcc00; }
 
