@@ -167,6 +167,10 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(init).toContain('/themes/snowman-lost.svg');
         expect(init).toContain('/themes/snowman-lost-still.svg');
         expect(init).not.toMatch(/innerHTML/);
+        // Сообщение об ошибке — на выбранном языке (UA / RU / EN), для любой темы
+        expect(init).toContain("getElementById('lost-msg')");
+        for (const s of ['ВТРАЧЕНО З', 'ПОТЕРЯНО СОЕДИНЕНИЕ', 'CONNECTION TO THE SITE WAS LOST']) expect(init).toContain(s);
+        expect(fs.existsSync(themes('window-buttons.svg'))).toBe(true);
         const html = read(path.join(ROOT, '404.html'));
         expect(html).toContain('.lost-snowman');
         // Тема применяется до отрисовки отдельным синхронным скриптом (inline-скрипты запрещены CSP)

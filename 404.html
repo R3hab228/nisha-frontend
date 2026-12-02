@@ -193,18 +193,18 @@
             letter-spacing: 1px;
             text-transform: none;
         }
-        /* Кнопки окна _ □ × справа в заголовке */
+        /* Кнопки окна «свернуть / развернуть / закрыть» — пиксельные, в стиле Win95, ровно по центру заголовка.
+           Декоративные (страница сама вернёт на главную), клики не перехватывают. */
         html[data-theme="winter"] .terminal-box::after {
-            content: '_  \25A1  \00D7';
+            content: '';
             position: absolute;
-            right: 12px;
-            top: 0;
-            height: 28px;
-            line-height: 28px;
-            color: #a99cf5;
-            font-size: 13px;
-            font-weight: bold;
-            white-space: pre;
+            right: 8px;
+            top: 5px;
+            width: 66px;
+            height: 18px;
+            pointer-events: none;
+            image-rendering: pixelated;
+            background: url('/themes/window-buttons.svg') no-repeat 0 0 / 66px 18px;
         }
         html[data-theme="winter"] .error-code {
             color: #ff4d6d;
@@ -291,7 +291,7 @@
         
         <div class="status-line">SESSION_ID: <span id="session-id"></span></div>
         
-        <div class="status-line" style="color: #888;">ПОТЕРЯНО СОЕДИНЕНИЕ С САЙТОМ. ПРОВЕРЬТЕ ПОДКЛЮЧЕНИЕ К ИНТЕРНЕТУ.</div>
+        <div class="status-line" id="lost-msg" style="color: #888;">ПОТЕРЯНО СОЕДИНЕНИЕ С САЙТОМ. ПРОВЕРЬТЕ ПОДКЛЮЧЕНИЕ К ИНТЕРНЕТУ.</div>
         
         <div class="loading-bar"></div>
         

@@ -6,6 +6,30 @@
     var el = document.getElementById('session-id');
     if (el) el.textContent = fakeId + '-' + Date.now();
 
+    // Язык — как на сайте (public/early-init.js): выбранный пользователем, иначе язык браузера, по умолчанию UA
+    var lang = 'ua';
+    try {
+        var stored = (window.localStorage && (localStorage.getItem('nisha_lang') || localStorage.getItem('i18nextLng'))) || '';
+        if (!stored) {
+            var nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
+            stored = nav.indexOf('ru') === 0 ? 'ru' : (nav.indexOf('en') === 0 ? 'en' : 'ua');
+        }
+        stored = String(stored).toLowerCase();
+        lang = stored.indexOf('ru') === 0 ? 'ru' : (stored.indexOf('en') === 0 ? 'en' : 'ua');
+    } catch (e) {}
+
+    var COPY = {
+        ua: { lost: 'ВТРАЧЕНО З’ЄДНАННЯ З САЙТОМ. ПЕРЕВІРТЕ ПІДКЛЮЧЕННЯ ДО ІНТЕРНЕТУ.', snow: 'ХМ... ЗДАЄТЬСЯ, ЦЮ СТОРІНКУ ЗАМЕЛО СНІГОМ', html: 'uk' },
+        ru: { lost: 'ПОТЕРЯНО СОЕДИНЕНИЕ С САЙТОМ. ПРОВЕРЬТЕ ПОДКЛЮЧЕНИЕ К ИНТЕРНЕТУ.', snow: 'ХМ... КАЖЕТСЯ, ЭТУ СТРАНИЦУ ЗАМЕЛО СНЕГОМ', html: 'ru' },
+        en: { lost: 'CONNECTION TO THE SITE WAS LOST. PLEASE CHECK YOUR INTERNET CONNECTION.', snow: 'HMM... LOOKS LIKE THIS PAGE GOT SNOWED IN', html: 'en' }
+    }[lang];
+
+    try {
+        document.documentElement.setAttribute('lang', COPY.html);
+        var lost = document.getElementById('lost-msg');
+        if (lost) lost.textContent = COPY.lost;
+    } catch (e) {}
+
     // Зимняя тема: растерянный снеговик над сообщением об ошибке (статичный при «уменьшении движения»)
     try {
         if (window.localStorage && localStorage.getItem('nisha_theme') === 'winter') {
@@ -20,11 +44,9 @@
                 img.height = 108;
                 img.decoding = 'async';
                 img.src = reduce ? '/themes/snowman-lost-still.svg' : '/themes/snowman-lost.svg';
-                var lang = String(localStorage.getItem('nisha_lang') || localStorage.getItem('i18nextLng') || 'ua').toLowerCase();
                 var note = document.createElement('div');
                 note.className = 'lost-snowman-note';
-                note.textContent = lang.indexOf('ru') === 0 ? 'ХМ... КАЖЕТСЯ, ЭТУ СТРАНИЦУ ЗАМЕЛО СНЕГОМ'
-                    : (lang.indexOf('en') === 0 ? 'HMM... LOOKS LIKE THIS PAGE GOT SNOWED IN' : 'ХМ... ЗДАЄТЬСЯ, ЦЮ СТОРІНКУ ЗАМЕЛО СНІГОМ');
+                note.textContent = COPY.snow;
                 box.insertBefore(note, box.firstChild);
                 box.insertBefore(img, note);
             }
