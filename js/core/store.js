@@ -49,6 +49,7 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
         visitorId: { storageKey: 'nisha_visitor_id', default: '', type: 'string' },
         lastVisitDate: { storageKey: 'nisha_last_visit_date', default: '', type: 'string' },
         lastHitCount: { storageKey: 'nisha_last_hit_count', default: 0, type: 'number' },
+        lastHitDate: { storageKey: 'nisha_last_hit_date', default: '', type: 'string' },
 
         // Web Push и PWA уведомления
         notificationPermission: { storageKey: 'nisha_notification_permission', default: 'default', type: 'string' },

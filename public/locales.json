@@ -85,10 +85,13 @@
         "warning": "Поки замовлення не оформлене, річ може купити хтось інший. Після оформлення тримаємо її за вами 2 години."
       },
       "footer": {
-        "visitors": "VISITORS:",
+        "visitors": "ЗА СЬОГОДНІ:",
         "legal_text": "Цей сайт діє відповідно до Законодавства України. Здійснюючи замовлення, ви погоджуєтесь з умовами Публічної оферти.",
         "privacy_policy": "Політика конфіденційності",
-        "refund_policy": "Повернення та обмін товару належної якості здійснюється протягом 14 днів з моменту покупки.",
+        "trust_return": "Обмін і повернення 14 днів",
+        "trust_delivery": "Нова Пошта по всій Україні",
+        "trust_cod": "Накладений платіж",
+        "telegram_title": "Написати нам у Telegram",
         "install": "⬇ ВСТАНОВИТИ ДОДАТОК",
         "support_text": "Знайшли баг чи є ідея? Пишіть:",
         "copyright": "© 2026 NISHA. All rights reserved.",
@@ -785,10 +788,13 @@
         "warning": "Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа."
       },
       "footer": {
-        "visitors": "VISITORS:",
+        "visitors": "ЗА СЕГОДНЯ:",
         "legal_text": "Этот сайт действует в соответствии с Законодательством Украины. Осуществляя заказ, вы соглашаетесь с условиями Публичной оферты.",
         "privacy_policy": "Политика конфиденциальности",
-        "refund_policy": "Возврат и обмен товара надлежащего качества осуществляется в течение 14 дней с момента покупки.",
+        "trust_return": "Обмен и возврат 14 дней",
+        "trust_delivery": "Новая Почта по всей Украине",
+        "trust_cod": "Наложенный платёж",
+        "telegram_title": "Написать нам в Telegram",
         "install": "⬇ УСТАНОВИТЬ ПРИЛОЖЕНИЕ",
         "support_text": "Нашли баг или есть идея? Пишите:",
         "copyright": "© 2026 NISHA. All rights reserved.",
@@ -1485,10 +1491,13 @@
         "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours."
       },
       "footer": {
-        "visitors": "VISITORS:",
+        "visitors": "TODAY:",
         "legal_text": "This site operates in accordance with the Laws of Ukraine. By placing an order, you agree to the Terms of the Public Offer.",
         "privacy_policy": "Privacy Policy",
-        "refund_policy": "Returns and exchanges of quality goods are available within 14 days of purchase.",
+        "trust_return": "14-day exchange & returns",
+        "trust_delivery": "Nova Poshta across Ukraine",
+        "trust_cod": "Cash on delivery",
+        "telegram_title": "Message us on Telegram",
         "install": "⬇ INSTALL APP",
         "support_text": "Found a bug or have an idea? Email us:",
         "copyright": "© 2026 NISHA. All rights reserved.",

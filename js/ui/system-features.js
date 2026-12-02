@@ -358,7 +358,9 @@ async function initHitCounter() {
 
         if (!counterEl) return;
 
-        const cachedCount = (storeApi ? storeApi.get('nisha_last_hit_count', '0') : '0') || '0';
+        // Счётчик показывает посетителей ЗА СЕГОДНЯ: вчерашнее число из кэша не показываем
+        const cachedDate = storeApi ? storeApi.get('nisha_last_hit_date') : null;
+        const cachedCount = (storeApi && cachedDate === todayDate ? storeApi.get('nisha_last_hit_count', '0') : '0') || '0';
         if (Number(cachedCount) > 0) counterEl.textContent = String(cachedCount).padStart(5, '0').split('').join(' ');
 
         const data = await /** @type {any} */ (apiClient).post('/api/hit', {
@@ -373,6 +375,7 @@ async function initHitCounter() {
             
             if (storeApi) {
                 storeApi.set('nisha_last_hit_count', data.count);
+                storeApi.set('nisha_last_hit_date', todayDate);
             }
             
             const strCount = data.count.toString().padStart(5, '0');

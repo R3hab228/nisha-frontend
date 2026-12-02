@@ -884,9 +884,26 @@ footer:not(.driver-popover-footer) { text-align: center; padding: 30px 20px calc
 .legal-info { max-width: 800px; color: #777; border-top: 1px dashed #333; padding-top: 15px; }
 .legal-info a { color: #888; text-decoration: underline; margin: 0 10px; cursor: pointer;}
 .legal-info a:hover { color: var(--text-main); }
-.legal-links-col { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px auto 6px; }
+/* ПК: ссылки в одну строку через «·»; на телефоне — столбиком (css/06-mobile.css) */
+.legal-links-col { display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 2px 0; margin: 10px auto 6px; }
+.legal-links-col a + a { position: relative; }
+.legal-links-col a + a::before { content: "·"; position: absolute; left: -3px; top: 50%; transform: translateY(-52%); color: #555; text-decoration: none; pointer-events: none; }
 .legal-links-col a { display: inline-block; margin: 0; padding: 4px 12px; color: #8c8c8c; font-family: var(--font-main); font-size: 12px; font-weight: 300; line-height: 1.35; letter-spacing: 0.15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #3a3a3a; transition: color 0.18s ease, text-decoration-color 0.18s ease; }
 .legal-links-col a:hover, .legal-links-col a:focus-visible { color: var(--accent-green); text-decoration-color: var(--accent-green); }
+/* Гарантии магазина: заменили длинную строку про возврат (она дублировала ссылку «Политика возврата») */
+.footer-trust { list-style: none; margin: 12px auto 0; padding: 0; display: flex; flex-flow: row wrap; justify-content: center; gap: 6px 22px; font-family: var(--font-mono); font-size: 11px; line-height: 1.4; letter-spacing: 0.6px; text-transform: uppercase; color: #a3a3a3; }
+.footer-trust li { white-space: nowrap; }
+.footer-trust li::before { content: "✓"; margin-right: 6px; color: var(--accent-green); font-weight: 700; }
+/* Поддержка: почта (окно поддержки) и Telegram */
+.footer-contacts { margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 4px 8px; }
+.footer-contacts-tag { color: var(--accent-red); font-weight: 700; }
+.footer-contacts-text { color: #8a8a8a; }
+.footer-contacts-links { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+.legal-info .footer-contacts-links a { margin: 0; font-weight: 700; text-decoration: none; }
+.legal-info .footer-contacts-mail { color: var(--accent-green); }
+.legal-info .footer-contacts-tg { color: #2aabee; }
+.legal-info .footer-contacts-links a:hover, .legal-info .footer-contacts-links a:focus-visible { color: var(--text-main); text-decoration: underline; text-underline-offset: 3px; }
+.footer-copyright { margin-top: 15px; color: #777; }
 
 
 /* ---------- Пустые состояния: пиксельная лупа с «?» (маска 16×16, ×4 / ×2 — ровно по пикселям) ----------
