@@ -43,7 +43,8 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(tg[0]).toContain('rel="noopener noreferrer"');
         expect(tg[0]).toContain('data-i18n-title=footer.telegram_title');
         expect(html).toMatch(/"contactPoint"[\s\S]{0,200}"url": "https:\/\/t\.me\/NISHA_ADMIN01"/);
-        expect(footer).toMatch(/class=footer-contacts-mail data-action="open-support-modal">nisha\.store\.ua@gmail\.com<\/a>/);
+        // Почта открывает почтовый клиент (mailto), окно поддержки — по кнопке SUPPORT
+        expect(footer).toMatch(/<a href="mailto:nisha\.store\.ua@gmail\.com" class=footer-contacts-mail>nisha\.store\.ua@gmail\.com<\/a>/);
         // SUPPORT и TELEGRAM — соседние кнопки в одном ряду; SUPPORT открывает окно поддержки
         expect(footer).toMatch(/<div class=footer-contacts-btns>\n<a href="#" class=footer-contacts-tag data-action="open-support-modal">\[ SUPPORT \]<\/a>\n<a href="https:\/\/t\.me\/NISHA_ADMIN01" class=footer-contacts-tg/);
     });
