@@ -328,7 +328,13 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(cartUi).toContain("if (getActiveCart().length === 0) panel.classList.remove('show', 'is-empty');");
         expect(cartUi).toContain("if (panel) panel.classList.add('show', 'dropdown-open');");
         expect(cartOps).toMatch(/liveCart\.length === 0 && openDropdown && openDropdown\.classList\.contains\('active'\)\) \{[\s\S]*?renderCartItems\(\);/);
-        expect(read(path.join(ROOT, 'css', '05-cart-footer-reviews-ui.css'))).toContain('.cart-panel.is-empty .cart-checkout-btn { visibility: hidden; pointer-events: none; }');
+        const cartCss = read(path.join(ROOT, 'css', '05-cart-footer-reviews-ui.css'));
+        expect(cartCss).toContain('.cart-panel.is-empty .cart-checkout-btn { visibility: hidden; pointer-events: none; }');
+        // [X] корзины виден и на ПК (тот же размер, что у остальных окон); после клика окно не всплывает от наведения
+        expect(cartCss).not.toMatch(/\.cart-close-mobile \{ display: none !important; \}/);
+        expect(cartCss).toMatch(/\.cart-panel\.show #cartDropdown\.hover-suppressed:not\(\.active\) \{[^}]*visibility: hidden !important/);
+        expect(cartUi).toMatch(/dropdown\.classList\.add\('hover-suppressed'\)[\s\S]*?document\.addEventListener\('mousemove', onMove/);
+        expect(read(path.join(ROOT, 'index.html'))).toMatch(/<button class="close-btn cart-close-mobile" data-action="close-cart-dropdown"/);
         // избранное: отдельное состояние в разметке и свой снеговик
         expect(winterCss).toMatch(/\.catalog-empty-state\.is-favorites::before \{\s*width: 92px;\s*height: 80px;[^}]*snowman-fav\.svg/);
         expect(winterCss).toContain(".low-power-mode .catalog-empty-state.is-favorites::before { background-image: url('/themes/snowman-fav-still.svg'); }");

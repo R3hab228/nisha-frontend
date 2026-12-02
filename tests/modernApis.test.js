@@ -3875,8 +3875,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cssCode).toContain('.toast.toast-bargain-saved');
             expect(dropCode).toContain('showBargainSavedToast');
 
-            // 7. Desktop Cart Dropdown Complete Border & Close Button Removal
-            expect(cssCode).toContain('.cart-close-mobile { display: none !important; }');
+            // 7. Desktop Cart Dropdown Complete Border; [X] is shown on desktop too (hover re-open suppressed after close)
+            expect(cssCode).not.toContain('.cart-close-mobile { display: none !important; }');
+            expect(cssCode).toContain('.cart-panel.show #cartDropdown.hover-suppressed:not(.active)');
             expect(cssCode).toContain('border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 18px;');
         });
 

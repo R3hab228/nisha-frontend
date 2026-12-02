@@ -371,6 +371,7 @@ export function toggleCartDropdown(e) {
     if (dropdown) {
         dropdown.classList.toggle('active');
         const isActive = dropdown.classList.contains('active');
+        if (isActive) dropdown.classList.remove('hover-suppressed');
         if (panel) {
             if (isActive) panel.classList.add('dropdown-open');
             else panel.classList.remove('dropdown-open');
@@ -418,6 +419,21 @@ export function closeCartDropdown(e, options = {}) {
     if (dropdown) {
         dropdown.classList.remove('active');
         clearDropdownInlineStyles(dropdown);
+        // ПК: курсор всё ещё над корзиной — не даём :hover снова показать окно, пока мышь не уйдёт
+        const wrapper = document.getElementById('cartInfoWrapper');
+        if (typeof window !== 'undefined' && window.innerWidth > 900 && wrapper && wrapper.matches && wrapper.matches(':hover')) {
+            // Спрятанное окно перестаёт ловить мышь, поэтому mouseleave сработал бы сразу.
+            // Снимаем подавление, только когда курсор вышел за прямоугольники окна и кнопки корзины.
+            const zones = [dropdown.getBoundingClientRect(), wrapper.getBoundingClientRect()];
+            dropdown.classList.add('hover-suppressed');
+            const onMove = (/** @type {MouseEvent} */ ev) => {
+                const inside = zones.some((r) => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom);
+                if (inside) return;
+                dropdown.classList.remove('hover-suppressed');
+                document.removeEventListener('mousemove', onMove);
+            };
+            document.addEventListener('mousemove', onMove, { passive: true });
+        }
     }
     if (panel) {
         panel.classList.remove('dropdown-open');
@@ -546,6 +562,7 @@ if (typeof window !== 'undefined') {
         const fab = /** @type {HTMLElement | null} */ (document.querySelector('.fab-propose'));
         if (dropdown) {
             clearDropdownInlineStyles(dropdown);
+            dropdown.classList.remove('hover-suppressed');
             dropdown.classList.add('active');
             // .show нужен и для пустой корзины: без него окно скрыто правилом .cart-panel:not(.show) .cart-dropdown
             if (panel) panel.classList.add('show', 'dropdown-open');
