@@ -124,7 +124,7 @@ describe('зимние эффекты (winter-fx)', () => {
 
 describe('зимние пиксельные ассеты и стили', () => {
     const winterCss = read(themes('winter.css'));
-    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute'];
+    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh'];
 
     it('у каждой анимации есть статичная версия; SVG безопасны и лёгкие', () => {
         for (const name of pairs) {
@@ -229,6 +229,27 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(svg).not.toContain('#00ff00');
         expect(svg).toContain('M10 8h1v1h-1z'); // центр снежинки — середина зазора между скобками
         expect(winterCss).toMatch(/input#onlySaleCb:checked \{ background-image: url\("[^"]*%23ff4d6d/);
+    });
+
+    it('заказы: сани и снежинки в трекинге НП, значки статусов, снежинка в списках, снежинка избранного', () => {
+        for (const f of ['mini-flake.svg', 'status-wait.svg', 'status-gift.svg', 'status-ship.svg', 'status-cancel.svg', 'fav-snowflake.svg']) {
+            const svg = read(themes(f));
+            expect(svg, f).not.toMatch(/<script|\son\w+=|href=|animation/i);
+            expect(Buffer.byteLength(svg), f).toBeLessThan(2 * 1024);
+            expect(winterCss, f).toContain(`/themes/${f}`);
+        }
+        // Трекинг: грузовик скрыт, сани едут только в движении, точки — снежинки без свечения
+        expect(winterCss).toMatch(/\.np-track-truck \.np-truck-svg \{ display: none; \}/);
+        expect(winterCss).toMatch(/\[data-moving="true"\] \.np-track-truck::before \{ background-image: url\('\/themes\/np-sleigh\.svg'\)/);
+        expect(winterCss).toMatch(/\.np-track-dot \{[^}]*toast-flake\.svg[^}]*\}/);
+        // Статусы: у каждого типа свой значок
+        for (const icon of ['status-gift', 'status-ship', 'status-cancel']) expect(winterCss).toMatch(new RegExp(`\\.order-status::before \\{[^}]*${icon}\\.svg`));
+        // Списки: «✓» заменён снежинкой, наведение без полупрозрачной подложки
+        expect(winterCss).toMatch(/\.payment-dropdown-option\.is-selected::after \{[^}]*content: ''[^}]*mini-flake\.svg/);
+        // Избранное: глиф «★» скрыт, снежинка заливается от центра тем же малиновым цветом
+        expect(winterCss).toMatch(/\.fav-star-modal \{[^}]*font-size: 0 !important/);
+        expect(winterCss).toMatch(/\.fav-star-modal::before \{[^}]*radial-gradient\(circle, #ff4d6d[^}]*fav-snowflake\.svg/);
+        expect(winterCss).toMatch(/\.fav-star-modal\.active::before \{ background-size: 150% 150%, auto; \}/);
     });
 
     it('админ-броадкаст: санитайзер сохраняет data-count — фото встают сеткой, а не столбиком', () => {

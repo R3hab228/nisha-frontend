@@ -783,3 +783,227 @@ html[data-theme="winter"] .checkbox-list input[type="checkbox"]:checked,
 html[data-theme="winter"] .win95-cb:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%238b919a' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3Cpath fill='%232fd59a' d='M10 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM9 7h3v1h-3zM7 8h3v1h-3zM11 8h3v1h-3zM9 9h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM10 11h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M10 8h1v1h-1z'/%3E%3C/svg%3E"); }
 html[data-theme="winter"] .checkbox-list input#onlySaleCb:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%238b919a' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3Cpath fill='%23ff4d6d' d='M10 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM9 7h3v1h-3zM7 8h3v1h-3zM11 8h3v1h-3zM9 9h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM10 11h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M10 8h1v1h-1z'/%3E%3C/svg%3E"); }
 html[data-theme="winter"] .checkbox-list input[type="checkbox"]:focus-visible { outline-color: #2fd59a; }
+
+/* ==========================================================================
+   ТРЕКИНГ НОВОЙ ПОШТЫ: пиксельные сани вместо грузовика, точки маршрута — снежинки.
+   Цвет этапа: ожидание — лаванда, в пути — сапфир, прибыло / вручено — изумруд, возврат — малиновый.
+   Без свечений; сани «едут» (подпрыгивают, летит снег) только когда посылка в движении.
+   ========================================================================== */
+html[data-theme="winter"] .np-tracker {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+}
+html[data-theme="winter"] .np-tracker[data-stage="in_transit"] { --np-accent: #5b8def; }
+html[data-theme="winter"] .np-track-meta { border-bottom-color: #1d2026; }
+html[data-theme="winter"] .np-track-route,
+html[data-theme="winter"] .np-track-refresh-btn {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+    color: #8b919a;
+}
+html[data-theme="winter"] .np-track-rail {
+    background: #111216;
+    border-color: #2b2f36;
+}
+html[data-theme="winter"] .np-tracker[data-stage="in_transit"] .np-track-fill {
+    background: linear-gradient(90deg, #3f6fd8 0%, #5b8def 55%, #a9c8ff 75%, #5b8def 100%);
+    background-size: 200% 100%;
+}
+html[data-theme="winter"] .np-track-dot {
+    width: 9px;
+    height: 9px;
+    border: none;
+    border-radius: 0;
+    background: #3a3f47;
+    box-shadow: none !important;
+    -webkit-mask: url('/themes/toast-flake.svg') no-repeat 0 0 / 9px 9px;
+    mask: url('/themes/toast-flake.svg') no-repeat 0 0 / 9px 9px;
+}
+html[data-theme="winter"] .np-track-dot.is-done { background: var(--np-accent); }
+html[data-theme="winter"] .np-track-dot.is-current {
+    width: 18px;
+    height: 18px;
+    background: var(--np-accent);
+    -webkit-mask-size: 18px 18px;
+    mask-size: 18px 18px;
+    animation: winterNpTwinkle 1.6s step-end infinite;
+}
+html[data-theme="winter"] .np-track-dot.is-return.is-done,
+html[data-theme="winter"] .np-track-dot.is-return.is-current { background: #ff4d6d; }
+@keyframes winterNpTwinkle {
+    0% { opacity: 1; }
+    50% { opacity: 0.62; }
+}
+html[data-theme="winter"] .np-track-truck {
+    bottom: 5px;
+    filter: none;
+}
+html[data-theme="winter"] .np-track-truck .np-truck-svg { display: none; }
+html[data-theme="winter"] .np-track-truck::before {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 30px;
+    background: url('/themes/np-sleigh-still.svg') no-repeat 0 0 / 56px 30px;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .np-tracker[data-moving="true"] .np-track-truck::before { background-image: url('/themes/np-sleigh.svg'); }
+html[data-theme="winter"] .np-step-label { color: #6b7280; }
+html[data-theme="winter"] .np-step-label.is-done { color: #b9c1cb; }
+html[data-theme="winter"] .np-step-label.is-return { color: #ff4d6d; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .np-track-dot.is-current { animation: none; }
+    html[data-theme="winter"] .np-tracker[data-moving="true"] .np-track-truck::before { background-image: url('/themes/np-sleigh-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .np-track-dot.is-current { animation: none; }
+html[data-theme="winter"].low-power-mode .np-tracker[data-moving="true"] .np-track-truck::before { background-image: url('/themes/np-sleigh-still.svg'); }
+
+/* ==========================================================================
+   ВЫПАДАЮЩИЕ СПИСКИ (способ оплаты, город / отделение НП, категория и размер в предложке):
+   окно Win95 с графитовой рамкой, наведение — сливовая строка с лавандовой меткой слева,
+   выбранный пункт — изумрудный текст и пиксельная снежинка вместо «✓».
+   ========================================================================== */
+html[data-theme="winter"] #paymentDropdown,
+html[data-theme="winter"] #paymentDropdown[popover],
+html[data-theme="winter"] #paymentDropdown:popover-open,
+html[data-theme="winter"] .prop-custom-dropdown {
+    background: #0b0b0d !important;
+    background-color: #0b0b0d !important;
+    border: 2px solid #545a63 !important;
+}
+html[data-theme="winter"] .prop-custom-dropdown { box-shadow: 0 10px 24px #000 !important; }
+html[data-theme="winter"] .custom-dropdown {
+    background: #0b0b0d;
+    border: 2px solid #545a63;
+    border-top: none;
+    box-shadow: 0 10px 24px #000;
+}
+html[data-theme="winter"] .custom-dropdown div,
+html[data-theme="winter"] .payment-dropdown-option,
+html[data-theme="winter"] .prop-custom-option { border-bottom-color: #1d2026; }
+html[data-theme="winter"] .custom-dropdown div:hover,
+html[data-theme="winter"] .custom-dropdown div:active,
+html[data-theme="winter"] .payment-dropdown-option:hover,
+html[data-theme="winter"] .payment-dropdown-option:focus-visible,
+html[data-theme="winter"] .prop-custom-option:hover,
+html[data-theme="winter"] .prop-custom-option:focus-visible {
+    background: #2a1b33;
+    color: #e4ecf3;
+    box-shadow: inset 2px 0 0 #a99cf5;
+}
+html[data-theme="winter"] .payment-dropdown-option.is-selected,
+html[data-theme="winter"] .prop-custom-option.is-selected {
+    background: #10241d;
+    color: #2fd59a;
+}
+html[data-theme="winter"] .payment-dropdown-option.is-selected::after {
+    content: '';
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    background-color: #2fd59a;
+    -webkit-mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
+    mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
+}
+html[data-theme="winter"] .prop-custom-option-check {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    font-size: 0;
+    color: transparent;
+    background-color: #2fd59a;
+    -webkit-mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
+    mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
+}
+html[data-theme="winter"] #paymentDisplay.is-open,
+html[data-theme="winter"] .prop-select-wrap.is-open .prop-custom-trigger { border-color: #a99cf5; }
+html[data-theme="winter"] .payment-arrow,
+html[data-theme="winter"] #paymentDisplay:hover .payment-arrow,
+html[data-theme="winter"] #paymentDisplay.is-open .payment-arrow { color: #a99cf5; }
+
+/* ==========================================================================
+   СТАТУСЫ ЗАКАЗОВ (МОИ ЗАМОВЛЕННЯ): плашка Win95 с цветной кромкой и пиксельным значком.
+   В обработке / принят — лаванда и песочные часы, оплачен / завершён — изумруд и подарок,
+   отправлен — сапфир и стрелка, отменён — малиновый и крестик.
+   ========================================================================== */
+html[data-theme="winter"] .order-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 3px 8px 3px 6px;
+    background: #0b0b0d;
+    border: 1px solid #2b2f36;
+    border-left: 2px solid currentColor;
+    font-size: 12px;
+    line-height: 16px;
+    text-shadow: none !important;
+}
+html[data-theme="winter"] .order-status::before {
+    content: '';
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    -webkit-mask: url('/themes/status-wait.svg') no-repeat 0 0 / 14px 14px;
+    mask: url('/themes/status-wait.svg') no-repeat 0 0 / 14px 14px;
+}
+html[data-theme="winter"] :is(.status-оплачен, .status-Оплачен, .status-оплачено, .status-завершен, .status-Завершен, .status-завершено, .status-paid, .status-completed).order-status::before {
+    -webkit-mask-image: url('/themes/status-gift.svg');
+    mask-image: url('/themes/status-gift.svg');
+}
+html[data-theme="winter"] :is(.status-отправлен, .status-Отправлен, .status-відправлено, .status-відправлений, .status-shipped).order-status {
+    color: #5b8def;
+}
+html[data-theme="winter"] :is(.status-отправлен, .status-Отправлен, .status-відправлено, .status-відправлений, .status-shipped).order-status::before {
+    -webkit-mask-image: url('/themes/status-ship.svg');
+    mask-image: url('/themes/status-ship.svg');
+}
+html[data-theme="winter"] :is(.status-отменен, .status-Отменен, .status-скасовано, .status-cancelled).order-status::before {
+    -webkit-mask-image: url('/themes/status-cancel.svg');
+    mask-image: url('/themes/status-cancel.svg');
+}
+html[data-theme="winter"] .order-tab.tab-blue.active::after { background: #5b8def; box-shadow: none; }
+html[data-theme="winter"] .order-tab.tab-red.active::after { box-shadow: none; }
+
+/* ==========================================================================
+   ИЗБРАННОЕ: снежинка вместо звёздочки. Серая, как была звёздочка; при добавлении
+   заливается от центра к лучам тем же малиновым цветом. Чёрная обводка — для читаемости на фото.
+   ========================================================================== */
+html[data-theme="winter"] .fav-star,
+html[data-theme="winter"] .fav-star-modal {
+    font-size: 0 !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    line-height: 0;
+    filter: drop-shadow(1px 1px 0 #000);
+}
+html[data-theme="winter"] .fav-star { width: 26px; height: 26px; }
+html[data-theme="winter"] .fav-star-modal {
+    display: inline-block;
+    position: relative;
+    width: 28px;
+    height: 28px;
+}
+html[data-theme="winter"] .fav-star::before,
+html[data-theme="winter"] .fav-star-modal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle, #ff4d6d 0 50%, transparent 50%) no-repeat 50% 50% / 0% 0%,
+        #4a4f57;
+    -webkit-mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+    mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="winter"] .fav-star.active::before,
+html[data-theme="winter"] .fav-star-modal.active::before { background-size: 150% 150%, auto; }
+@media (hover: hover) {
+    html[data-theme="winter"] .fav-star:hover::before,
+    html[data-theme="winter"] .fav-star-modal:hover::before { background-size: 150% 150%, auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .fav-star::before,
+    html[data-theme="winter"] .fav-star-modal::before { transition: none; }
+}
