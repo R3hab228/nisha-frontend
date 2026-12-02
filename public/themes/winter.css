@@ -1161,7 +1161,7 @@ html[data-theme="winter"] .cart-empty-state::before {
     width: 104px;
     height: 80px;
     image-rendering: pixelated;
-    background-image: url('/themes/snowman-cart.svg');
+    background-image: url('/themes/snowman-cart.svg?v=2');
 }
 
 /* ==========================================================================
