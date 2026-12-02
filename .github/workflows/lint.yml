@@ -2,7 +2,9 @@ name: Lint & Frontend Integrity Check
 
 on:
   push:
-    branches: [ main ]
+    # test-frontend: the same commit gets a green check BEFORE it is fast-forwarded into main,
+    # so the required status check on main is already satisfied (no protection bypass).
+    branches: [ main, test-frontend ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
