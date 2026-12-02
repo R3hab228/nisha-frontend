@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 11" width="22" height="22" shape-rendering="crispEdges">
-<!-- NISHA · зимняя тема: пиксельная снежинка-загрузчик фото: 4 кадра поворота. -->
+<!-- NISHA · зимняя тема: пиксельная снежинка-загрузчик: медленно «поворачивается» на 45° симметричными кадрами (+ → ✱ → × → ✱). -->
 <style>
-.f{opacity:0;animation:1.2s step-end infinite}.k1{animation-name:k1}.k2{animation-name:k2}.k3{animation-name:k3}.k4{animation-name:k4}
-@keyframes k1{0%{opacity:1}12.5%{opacity:0}50%{opacity:1}62.5%{opacity:0}100%{opacity:0}}
-@keyframes k2{0%{opacity:0}12.5%{opacity:1}25%{opacity:0}62.5%{opacity:1}75%{opacity:0}100%{opacity:0}}
-@keyframes k3{0%{opacity:0}25%{opacity:1}37.5%{opacity:0}75%{opacity:1}87.5%{opacity:0}100%{opacity:0}}
-@keyframes k4{0%{opacity:0}37.5%{opacity:1}50%{opacity:0}87.5%{opacity:1}100%{opacity:1}}
+.f{opacity:0;animation:2.4s step-end infinite}.k1{animation-name:k1}.k2{animation-name:k2}.k3{animation-name:k3}
+@keyframes k1{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
+@keyframes k2{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:1}100%{opacity:1}}
+@keyframes k3{0%{opacity:0}50%{opacity:1}75%{opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.f{animation:none}.k1{opacity:1}}
 </style>
-<g class="f k1"><path fill="#c9c0ff" d="M5 0h1v1h-1zM4 1h3v1h-3zM5 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM0 5h4v1h-4zM7 5h4v1h-4zM1 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM5 8h1v1h-1zM4 9h3v1h-3zM5 10h1v1h-1z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
-<g class="f k2"><path fill="#c9c0ff" d="M6 1h2v1h-2zM6 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h2v1h-2zM3 5h1v1h-1zM7 5h1v1h-1zM8 6h2v1h-2zM5 7h1v1h-1zM9 7h1v1h-1zM4 8h1v1h-1zM3 9h2v1h-2z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
-<g class="f k3"><path fill="#c9c0ff" d="M1 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM3 5h1v1h-1zM7 5h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM9 9h1v1h-1z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
-<g class="f k4"><path fill="#c9c0ff" d="M3 1h2v1h-2zM4 2h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM8 4h2v1h-2zM3 5h1v1h-1zM7 5h1v1h-1zM1 6h2v1h-2zM1 7h1v1h-1zM5 7h1v1h-1zM6 8h1v1h-1zM6 9h2v1h-2z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
+<g class="f k1"><path fill="#c9c0ff" d="M5 0h1v1h-1zM4 1h3v1h-3zM5 2h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM0 5h4v1h-4zM7 5h4v1h-4zM1 6h1v1h-1zM9 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1zM4 9h3v1h-3zM5 10h1v1h-1z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
+<g class="f k2"><path fill="#c9c0ff" d="M5 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM2 5h2v1h-2zM7 5h2v1h-2zM4 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM5 8h1v1h-1z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
+<g class="f k3"><path fill="#c9c0ff" d="M1 1h2v1h-2zM8 1h2v1h-2zM1 2h2v1h-2zM8 2h2v1h-2zM3 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1zM1 8h2v1h-2zM8 8h2v1h-2zM1 9h2v1h-2zM8 9h2v1h-2z"/><path fill="#e4ecf3" d="M5 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1z"/><path fill="#ffffff" d="M5 5h1v1h-1z"/></g>
 </svg>

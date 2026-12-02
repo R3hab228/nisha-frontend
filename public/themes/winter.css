@@ -1148,3 +1148,65 @@ html[data-theme="winter"] .search-history-title {
 }
 html[data-theme="winter"] .search-history-item { color: #b9c1cb; }
 html[data-theme="winter"] .search-history-clear { color: #ff4d6d; }
+
+/* ==========================================================================
+   ПУСТАЯ КОРЗИНА: снеговик с пустыми санками на верёвочке — заглядывает в них, пожимает веточкой,
+   в санки падает снежинка. Рамка окна — графитовая, как остальные окна темы.
+   ========================================================================== */
+html[data-theme="winter"] .cart-empty-state {
+    border: 1px dashed #2b2f36 !important;
+    background: #0b0b0d !important;
+}
+html[data-theme="winter"] .cart-empty-state::before {
+    width: 104px;
+    height: 80px;
+    image-rendering: pixelated;
+    background-image: url('/themes/snowman-cart.svg');
+}
+
+/* ==========================================================================
+   ПУСТОЕ ИЗБРАННОЕ: снеговик поднял снежинку «избранного» — она заливается малиновым,
+   как кнопка на карточке, и снеговик улыбается. Подсказка и кнопка «в каталог» — под ним.
+   ========================================================================== */
+html[data-theme="winter"] .catalog-empty-state.is-favorites::before {
+    width: 92px;
+    height: 80px;
+    image-rendering: pixelated;
+    background-image: url('/themes/snowman-fav.svg');
+}
+html[data-theme="winter"] .catalog-empty-state.is-favorites .catalog-empty-title { color: #e4ecf3; }
+html[data-theme="winter"] .catalog-empty-state.is-favorites .catalog-empty-hint { color: #8b919a; }
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .cart-empty-state::before { background-image: url('/themes/snowman-cart-still.svg'); }
+    html[data-theme="winter"] .catalog-empty-state.is-favorites::before { background-image: url('/themes/snowman-fav-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .cart-empty-state::before { background-image: url('/themes/snowman-cart-still.svg'); }
+html[data-theme="winter"].low-power-mode .catalog-empty-state.is-favorites::before { background-image: url('/themes/snowman-fav-still.svg'); }
+
+/* ==========================================================================
+   СКЕЛЕТОНЫ КАРТОЧЕК (первая загрузка каталога): вместо серой заглушки с зелёной полосой —
+   графитовая карточка, в окне фото медленно кружится пиксельная снежинка (×3, ровно по пикселям).
+   ========================================================================== */
+html[data-theme="winter"] .item-card.skeleton-card {
+    border-color: #2b2f36;
+    background-color: #0b0b0d;
+}
+html[data-theme="winter"] .skeleton-image {
+    background: #111216 url('/themes/snowflake-loader.svg') no-repeat 50% 50% / 33px 33px;
+    border-bottom-color: #1d2026;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .skeleton-line { background-color: #17151c; }
+html[data-theme="winter"] .skeleton-price { background-color: #1d1325; }
+html[data-theme="winter"] .skeleton-badge {
+    background-color: #141318;
+    border-color: #2b2f36;
+}
+html[data-theme="winter"] .skeleton-card::after {
+    background: linear-gradient(90deg, transparent 0%, #ffffff08 50%, transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .skeleton-image { background-image: url('/themes/snowflake-loader-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .skeleton-image { background-image: url('/themes/snowflake-loader-still.svg'); }

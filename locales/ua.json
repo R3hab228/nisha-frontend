@@ -9,7 +9,10 @@
       "clear_history": "ОЧИСТИТИ",
       "no_items_hint": "Спробуйте змінити запит або скинути активні фільтри",
       "reset_filters": "СКИНУТИ ФІЛЬТРИ",
-      "bargain_badge": "ТОРГ"
+      "bargain_badge": "ТОРГ",
+      "fav_empty_title": "В ОБРАНОМУ ПОРОЖНЬО",
+      "fav_empty_hint": "Додавайте речі в обране — вони з’являться тут",
+      "fav_empty_back": "ДО КАТАЛОГУ"
     },
     "nav": {
       "home": "ГОЛОВНА",

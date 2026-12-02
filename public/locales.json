@@ -10,7 +10,10 @@
         "clear_history": "ОЧИСТИТИ",
         "no_items_hint": "Спробуйте змінити запит або скинути активні фільтри",
         "reset_filters": "СКИНУТИ ФІЛЬТРИ",
-        "bargain_badge": "ТОРГ"
+        "bargain_badge": "ТОРГ",
+        "fav_empty_title": "В ОБРАНОМУ ПОРОЖНЬО",
+        "fav_empty_hint": "Додавайте речі в обране — вони з’являться тут",
+        "fav_empty_back": "ДО КАТАЛОГУ"
       },
       "nav": {
         "home": "ГОЛОВНА",
@@ -706,7 +709,10 @@
         "clear_history": "ОЧИСТИТЬ",
         "no_items_hint": "Попробуйте изменить запрос или сбросить активные фильтры",
         "reset_filters": "СБРОСИТЬ ФИЛЬТРЫ",
-        "bargain_badge": "ТОРГ"
+        "bargain_badge": "ТОРГ",
+        "fav_empty_title": "В ИЗБРАННОМ ПУСТО",
+        "fav_empty_hint": "Добавляйте вещи в избранное — они появятся здесь",
+        "fav_empty_back": "В КАТАЛОГ"
       },
       "nav": {
         "home": "ГЛАВНАЯ",
@@ -1402,7 +1408,10 @@
         "clear_history": "CLEAR",
         "no_items_hint": "Try adjusting your query or resetting active filters",
         "reset_filters": "RESET FILTERS",
-        "bargain_badge": "OFFER"
+        "bargain_badge": "OFFER",
+        "fav_empty_title": "NO FAVORITES YET",
+        "fav_empty_hint": "Add items to favorites — they will show up here",
+        "fav_empty_back": "TO CATALOG"
       },
       "nav": {
         "home": "HOME",

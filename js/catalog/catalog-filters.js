@@ -435,7 +435,15 @@ export function applyFilters(immediate = false, preserveViewport = false) {
                 const resetHtml = hasCatalogItems
                     ? `<div class="catalog-empty-hint">${emptyHint}</div><button type="button" class="catalog-empty-reset-btn btn-target" data-action="reset-to-main">[ ${resetBtnText} ]</button>`
                     : '';
-                if (grid) {
+                // В избранном ещё ничего нет — отдельная подпись и кнопка обратно в каталог
+                const favList = Array.isArray(window.favorites) ? window.favorites : [];
+                const isEmptyFavorites = Boolean(window.showingOnlyFavs) && favList.length === 0;
+                if (grid && isEmptyFavorites) {
+                    const favTitle = tSafe('search.fav_empty_title', { defaultValue: 'В ИЗБРАННОМ ПУСТО' });
+                    const favHint = tSafe('search.fav_empty_hint', { defaultValue: 'Добавляйте вещи в избранное — они появятся здесь' });
+                    const favBack = tSafe('search.fav_empty_back', { defaultValue: 'В КАТАЛОГ' });
+                    grid.innerHTML = `<div class="catalog-empty-state is-favorites"><div class="catalog-empty-title">[ ${favTitle} ]</div><div class="catalog-empty-hint">${favHint}</div><button type="button" class="catalog-empty-reset-btn btn-target" data-action="reset-to-main">[ ${favBack} ]</button></div>`;
+                } else if (grid) {
                     grid.innerHTML = `<div class="catalog-empty-state"><div class="catalog-empty-title">[ ${noItemsMsg} ]</div>${resetHtml}</div>`;
                 }
             } else {

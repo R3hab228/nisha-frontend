@@ -9,7 +9,10 @@
       "clear_history": "CLEAR",
       "no_items_hint": "Try adjusting your query or resetting active filters",
       "reset_filters": "RESET FILTERS",
-      "bargain_badge": "OFFER"
+      "bargain_badge": "OFFER",
+      "fav_empty_title": "NO FAVORITES YET",
+      "fav_empty_hint": "Add items to favorites — they will show up here",
+      "fav_empty_back": "TO CATALOG"
     },
     "nav": {
       "home": "HOME",

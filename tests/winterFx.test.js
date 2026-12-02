@@ -124,7 +124,7 @@ describe('зимние эффекты (winter-fx)', () => {
 
 describe('зимние пиксельные ассеты и стили', () => {
     const winterCss = read(themes('winter.css'));
-    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh', 'garland'];
+    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh', 'garland', 'snowman-cart', 'snowman-fav'];
 
     it('у каждой анимации есть статичная версия; SVG безопасны и лёгкие', () => {
         for (const name of pairs) {
@@ -310,5 +310,49 @@ describe('зимние пиксельные ассеты и стили', () => {
         const page404 = read(path.join(ROOT, '404.html'));
         expect(page404).toMatch(/width: 70px;\s*height: 18px;/);
         expect(page404).toContain("url('/themes/window-buttons.svg') no-repeat 0 0 / 70px 18px");
+    });
+
+    it('пустая корзина и пустое избранное — свои снеговики; скелетоны карточек — снежинка без зелёного', () => {
+        const block = (sel) => {
+            const i = winterCss.lastIndexOf(sel + ' {');
+            expect(i, sel).toBeGreaterThan(-1);
+            return winterCss.slice(i, winterCss.indexOf('}', i));
+        };
+        // корзина: снеговик с санками, ×2 ровно по пикселям; в экономии — статичный (не общий снеговик)
+        expect(winterCss).toMatch(/\.cart-empty-state::before \{\s*width: 104px;\s*height: 80px;[^}]*snowman-cart\.svg/);
+        expect(winterCss).toContain(".low-power-mode .cart-empty-state::before { background-image: url('/themes/snowman-cart-still.svg'); }");
+        // избранное: отдельное состояние в разметке и свой снеговик
+        expect(winterCss).toMatch(/\.catalog-empty-state\.is-favorites::before \{\s*width: 92px;\s*height: 80px;[^}]*snowman-fav\.svg/);
+        expect(winterCss).toContain(".low-power-mode .catalog-empty-state.is-favorites::before { background-image: url('/themes/snowman-fav-still.svg'); }");
+        const filters = read(path.join(ROOT, 'js', 'catalog', 'catalog-filters.js'));
+        expect(filters).toMatch(/isEmptyFavorites = Boolean\(window\.showingOnlyFavs\) && favList\.length === 0/);
+        expect(filters).toContain('class="catalog-empty-state is-favorites"');
+        expect(filters).toMatch(/is-favorites[\s\S]*?data-action="reset-to-main"/);
+        for (const lang of ['ua', 'ru', 'en']) {
+            const s = JSON.parse(read(path.join(ROOT, 'locales', `${lang}.json`))).translation.search;
+            for (const k of ['fav_empty_title', 'fav_empty_hint', 'fav_empty_back']) expect(s[k], `${lang}.${k}`).toBeTruthy();
+        }
+        // скелетоны: снежинка ×3 по центру фото, без зелёной полосы; в экономии — статичная
+        expect(winterCss).toContain("url('/themes/snowflake-loader.svg') no-repeat 50% 50% / 33px 33px");
+        expect(block('html[data-theme="winter"] .skeleton-card::after')).not.toMatch(/0, 255|#0f0|00ff/i);
+        expect(winterCss).toContain(".low-power-mode .skeleton-image { background-image: url('/themes/snowflake-loader-still.svg'); }");
+    });
+
+    it('снежинка-загрузчик кружится медленно и только симметричными кадрами (без «вертушек»)', () => {
+        const svg = read(themes('snowflake-loader.svg'));
+        expect(svg).toContain('animation:2.4s step-end infinite');
+        const frames = [...svg.matchAll(/<g class="f (k\d)">([\s\S]*?)<\/g>/g)];
+        expect(frames.length).toBe(3);
+        for (const [, name, body] of frames) {
+            const px = new Set();
+            for (const [, d] of body.matchAll(/d="([^"]+)"/g)) {
+                for (const [, x, y, w] of d.matchAll(/M(\d+) (\d+)h(\d+)/g)) for (let i = 0; i < +w; i++) px.add(`${+x + i},${+y}`);
+            }
+            for (const k of px) {
+                const [x, y] = k.split(',').map(Number);
+                expect(px.has(`${10 - x},${y}`), `${name}: зеркало по горизонтали ${k}`).toBe(true);
+                expect(px.has(`${x},${10 - y}`), `${name}: зеркало по вертикали ${k}`).toBe(true);
+            }
+        }
     });
 });
