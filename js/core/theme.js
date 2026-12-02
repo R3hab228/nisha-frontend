@@ -54,7 +54,7 @@ export const THEME_GLYPH_SVG = Object.freeze({
 /** @type {Record<ThemeName, { i18nKey: string, fallback: string, themeColor: string, stylesheet: string | null }>} */
 const THEME_META = {
     classic: { i18nKey: 'profile.theme_classic', fallback: 'КЛАСИКА', themeColor: '#000a1a', stylesheet: null },
-    winter: { i18nKey: 'profile.theme_winter', fallback: 'ЗИМА', themeColor: '#2a1b33', stylesheet: '/themes/winter.css' }
+    winter: { i18nKey: 'profile.theme_winter', fallback: 'ЗИМА', themeColor: '#2a1b33', stylesheet: '/themes/winter.css?v=3' }
 };
 
 const THEME_LINK_ID = 'nishaThemeStylesheet';
