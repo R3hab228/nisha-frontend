@@ -132,9 +132,10 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
     .legal-links-col a + a::before { content: none; }
     .legal-links-col a:active { border-color: var(--accent-green); color: var(--accent-green); }
     /* SUPPORT и TELEGRAM — рядом в один ряд, без рамок; зона нажатия 44px; под ними почта */
-    .footer-contacts { flex-direction: column; gap: 10px; }
-    .footer-contacts-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
-    .legal-info .footer-contacts-btns a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; box-sizing: border-box; font-size: 12px; letter-spacing: 1px; }
+    .footer-contacts { gap: 4px; }
+    .footer-contacts-btns { gap: 18px; }
+    .legal-info .footer-contacts-btns a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px; box-sizing: border-box; font-size: 13px; letter-spacing: 1px; }
+    .footer-contacts-note { flex-direction: column; gap: 0; }
     .legal-info .footer-contacts-btns a:hover, .legal-info .footer-contacts-btns a:focus-visible { text-decoration: none; }
     .legal-info .footer-contacts-btns a:active { opacity: 0.7; }
     .legal-info .footer-contacts-mail { padding: 6px 10px; font-size: 12px; }
