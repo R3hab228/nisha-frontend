@@ -3,6 +3,7 @@
 // NISHA DROP — CUSTOM TERMINAL SELECT UI & SIZE SYNC
 // ==========================================
 
+import { invokeAction } from '../core/action-registry.js';
 import { attachFloatingPopover, detachFloatingPopover } from '../core/floating-ui.js';
 
 const CLOTHING_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'];
@@ -91,6 +92,7 @@ export function refreshCustomPropSelect(selectEl) {
             e.preventDefault();
             e.stopPropagation();
             const changed = selectEl.value !== opt.value;
+            if (opt.value) invokeAction('playSound', 'start', { kind: 'ui' });
             selectEl.value = opt.value;
             wrap.classList.remove('is-open');
             trigger.setAttribute('aria-expanded', 'false');

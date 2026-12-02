@@ -229,7 +229,10 @@ export function handleDelegatedAction(e) {
         }
         case 'show-badge-info': {
             const badge = actionEl.getAttribute('data-badge');
-            if (badge) invokeCompatAction('show-badge-info', 'showBadgeInfo', badge);
+            if (badge) {
+                invokeAction('playSound', 'start', { kind: 'ui' });
+                invokeCompatAction('show-badge-info', 'showBadgeInfo', badge);
+            }
             break;
         }
         case 'open-legal-modal': {
