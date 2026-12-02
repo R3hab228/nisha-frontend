@@ -370,3 +370,35 @@ describe('зимние пиксельные ассеты и стили', () => {
         }
     });
 });
+
+describe('двойной тап «в избранное» в зимней теме', () => {
+    const css = read(themes('winter.css'));
+    const grid = read(path.join(ROOT, 'js', 'catalog', 'catalog-grid.js'));
+
+    it('вместо звезды показывается снежинка избранного (тот же ассет и цвет, что у активной кнопки)', () => {
+        expect(grid).toMatch(/className = 'double-tap-star-anim'/);
+        expect(grid).toMatch(/setAttribute\('aria-hidden', 'true'\)/);
+        const base = css.match(/html\[data-theme="winter"\] \.double-tap-star-anim \{([^}]*)\}/);
+        expect(base, 'правило для анимации').toBeTruthy();
+        expect(base[1]).toMatch(/font-size: 0 !important/);
+        expect(base[1]).toMatch(/color: transparent !important/);
+        expect(base[1]).toMatch(/animation-name: nisha-winter-tap-flake;/);
+        const flake = css.match(/html\[data-theme="winter"\] \.double-tap-star-anim::before \{([^}]*)\}/);
+        expect(flake, 'снежинка в ::before').toBeTruthy();
+        expect(flake[1]).toMatch(/mask: url\('\/themes\/fav-snowflake\.svg'\)/);
+        expect(flake[1]).toMatch(/background-color: #ff4d6d/);
+        expect(fs.existsSync(themes('fav-snowflake.svg'))).toBe(true);
+        expect(css).toMatch(/@keyframes nisha-winter-tap-flake \{/);
+    });
+
+    it('экономия батареи и «меньше движения» — без вращения и свечения', () => {
+        expect(css).toMatch(/html\[data-theme="winter"\]\.low-power-mode \.double-tap-star-anim \{[^}]*animation: nisha-winter-tap-flake-still/);
+        expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*html\[data-theme="winter"\] \.double-tap-star-anim \{[^}]*animation: nisha-winter-tap-flake-still/);
+    });
+
+    it('классика не тронута: звезда и popStar остались', () => {
+        const classic = read(path.join(ROOT, 'css', '07-interactions-cursors-perf.css'));
+        expect(classic).toMatch(/animation: popStar/);
+        expect(grid).toMatch(/textContent = '★'/);
+    });
+});

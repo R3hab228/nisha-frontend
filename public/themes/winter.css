@@ -1005,6 +1005,50 @@ html[data-theme="winter"] .fav-star-modal.active::before { background-size: 150%
     html[data-theme="winter"] .fav-star-modal::before { transition: none; }
 }
 
+/* Двойной тап по карточке: вместо красной звезды «★» — та же снежинка избранного (96px = 4× сетки 24),
+   малиновая, с ледяным свечением; вспыхивает и чуть поворачивается, как снежинка на ветру. */
+html[data-theme="winter"] .double-tap-star-anim {
+    width: 96px;
+    height: 96px;
+    font-size: 0 !important;
+    line-height: 0;
+    color: transparent !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 0 10px rgba(255, 77, 109, 0.75)) drop-shadow(0 0 22px rgba(170, 215, 255, 0.55));
+    animation-name: nisha-winter-tap-flake;
+}
+html[data-theme="winter"] .double-tap-star-anim::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #ff4d6d;
+    -webkit-mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+    mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+}
+@keyframes nisha-winter-tap-flake {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-60deg); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.3) rotate(8deg); opacity: 1; }
+    40% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.5) rotate(30deg); opacity: 0; }
+}
+@keyframes nisha-winter-tap-flake-still {
+    0%, 60% { opacity: 1; }
+    100% { opacity: 0; }
+}
+/* Экономия батареи / «меньше движения»: без вращения, масштаба и тяжёлого свечения — просто появляется и тает */
+html[data-theme="winter"].low-power-mode .double-tap-star-anim {
+    filter: none;
+    transform: translate(-50%, -50%);
+    animation: nisha-winter-tap-flake-still 0.8s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .double-tap-star-anim {
+        filter: none;
+        transform: translate(-50%, -50%);
+        animation: nisha-winter-tap-flake-still 0.8s ease-out forwards;
+    }
+}
+
 /* ==========================================================================
    ГИРЛЯНДА В ШАПКЕ: пиксельный провод с лампочками по верхнему краю.
    Огоньки по очереди гаснут и загораются (шаг 0.8 с), без свечений; ночью — чуть ярче.

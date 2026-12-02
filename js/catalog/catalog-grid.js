@@ -559,6 +559,8 @@ export async function handleDoubleTapLike(event, itemId, container) {
     if (container) {
         const star = document.createElement('div');
         star.className = 'double-tap-star-anim';
+        star.setAttribute('aria-hidden', 'true');
+        // В зимней теме CSS прячет «★» и рисует снежинку избранного (public/themes/winter.css)
         star.textContent = '★';
         container.appendChild(star);
         setTimeout(() => star.remove(), 800);
