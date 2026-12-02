@@ -241,25 +241,12 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toContain('prefers-reduced-motion: reduce');
     });
 
-    it('живые ели: безопасный инлайн-SVG из 3 елей (без сугроба), покачивание, тряска по клику, позади текста', () => {
-        const svg = fs.readFileSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'), 'utf8');
-        expect(svg.startsWith('<svg')).toBe(true);
-        expect(svg).not.toMatch(/<script|<foreignObject|\son\w+\s*=|javascript:/i);
-        expect(svg.match(/class="wt-tree"/g)?.length).toBe(3);
-        expect(svg.match(/class="wt-shake"/g)?.length).toBe(3);
-        expect(svg).not.toContain('wt-drift');
-
-        const rule = winterCss.match(/\]\s+\.winter-trees\s*\{([^}]*)\}/);
-        expect(rule && rule[1]).toMatch(/z-index:\s*-2/);
-        expect(rule && rule[1]).toMatch(/pointer-events:\s*none/);
-        expect(winterCss).toContain('@keyframes nisha-wt-shake');
-        expect(winterCss).toContain('@keyframes nisha-wt-sway');
-        // Клик по ели — только на ПК с мышью
-        expect(winterCss).toMatch(/\(hover: hover\) and \(pointer: fine\)[^{]*\{\s*html\[data-theme="winter"\] \.winter-trees \.wt-tree \{ pointer-events: auto/);
-
+    it('в шапке нет декоративных елей и связанного звука (убраны по решению владельца)', () => {
+        expect(fs.existsSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'))).toBe(false);
+        expect(fs.existsSync(path.join(ROOT, 'public', 'sounds', 'ornaments.wav'))).toBe(false);
+        expect(winterCss).not.toContain('winter-trees');
         const themeSrc = fs.readFileSync(path.join(ROOT, 'js', 'core', 'theme.js'), 'utf8');
-        expect(themeSrc).toContain("'/themes/winter-trees.svg'");
-        expect(themeSrc).toContain('<script|<foreignObject');
+        expect(themeSrc).not.toContain('winter-trees');
     });
 
     it('снег в шапке и заголовках окон идёт позади текста и не мешает кликам', () => {
