@@ -133,13 +133,13 @@ async function handleAuthInternal(sb, action, isModal) {
             }
         }
     } catch (authErr) {
-        notifyToast(tProfile('profile.err_prefix', 'Ошибка: ') + ((/** @type {any} */ (authErr))?.message || 'Network error'), 'error');
+        notifyToast(describeAuthError(/** @type {any} */ (authErr) || { name: 'AuthRetryableFetchError' }, 'profile.err_prefix', 'Ошибка: '), 'error');
         return;
     }
 
     if (result.error) {
-        let msg = result.error.message;
-        const errLower = (msg || '').toLowerCase();
+        let msg = describeAuthError(result.error, 'profile.err_prefix', 'Ошибка: ');
+        const errLower = String(result.error.message || '').toLowerCase();
 
         if (errLower.includes('invalid login credentials')) {
             msg = tProfile('messages.invalid_credentials', 'Неверный email или пароль. Если вы входили через Google — нажмите «GOOGLE ID» ниже.');
@@ -163,7 +163,7 @@ bindWindowFn('handleAuth', handleAuth);
  */
 /**
  * Maps common Supabase Auth errors to localized text; unknown errors keep the generic prefix + server message.
- * @param {{ code?: string, message?: string, status?: number } | null | undefined} error
+ * @param {{ code?: string, message?: string, status?: number, name?: string } | null | undefined} error
  * @param {string} prefixKey
  * @param {string} prefixFallback
  * @returns {string}
@@ -174,11 +174,20 @@ export function describeAuthError(error, prefixKey, prefixFallback) {
     if (code === 'same_password' || /different from the old password/i.test(message)) {
         return tProfile('messages.password_same_as_old', 'Новый пароль должен отличаться от старого');
     }
-    if (code === 'weak_password' || /password should be at least/i.test(message)) {
+    if (/password should be at least \d+ characters/i.test(message)) {
+        return tProfile('messages.password_too_short', 'Пароль должен содержать минимум 6 символов');
+    }
+    if (code === 'weak_password') {
         return tProfile('messages.password_too_weak', 'Пароль слишком простой — придумайте сложнее');
     }
     if (/rate_limit/.test(code) || error?.status === 429 || /you can only request this after|rate limit/i.test(message)) {
         return tProfile('messages.auth_rate_limited', 'Слишком много попыток. Подождите минуту и попробуйте снова');
+    }
+    if (code === 'email_address_invalid' || /email address .*invalid|invalid format/i.test(message)) {
+        return tProfile('messages.invalid_email', 'Некорректный формат Email');
+    }
+    if (error?.name === 'AuthRetryableFetchError' || error?.status === 0 || /failed to fetch|load failed|networkerror|network error/i.test(message)) {
+        return tProfile('messages.auth_network_error', 'Нет связи с сервером. Проверьте интернет и попробуйте снова');
     }
     return tProfile(prefixKey, prefixFallback) + message;
 }
@@ -356,10 +365,10 @@ export async function loginWithGoogle() {
             }
         });
         if (error) {
-            notifyToast(tProfile('profile.err_prefix', 'Ошибка: ') + error.message, 'error');
+            notifyToast(describeAuthError(error, 'profile.err_prefix', 'Ошибка: '), 'error');
         }
     } catch (err) {
-        notifyToast(tProfile('profile.err_prefix', 'Ошибка: ') + ((/** @type {any} */ (err))?.message || 'Network error'), 'error');
+        notifyToast(describeAuthError(/** @type {any} */ (err) || { name: 'AuthRetryableFetchError' }, 'profile.err_prefix', 'Ошибка: '), 'error');
     }
 }
 bindWindowFn('loginWithGoogle', loginWithGoogle);
