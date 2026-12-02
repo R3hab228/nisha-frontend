@@ -890,10 +890,6 @@ footer:not(.driver-popover-footer) { text-align: center; padding: 30px 20px calc
 .legal-links-col a + a::before { content: "·"; position: absolute; left: -3px; top: 50%; transform: translateY(-52%); color: #555; text-decoration: none; pointer-events: none; }
 .legal-links-col a { display: inline-block; margin: 0; padding: 4px 12px; color: #8c8c8c; font-family: var(--font-main); font-size: 12px; font-weight: 300; line-height: 1.35; letter-spacing: 0.15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: #3a3a3a; transition: color 0.18s ease, text-decoration-color 0.18s ease; }
 .legal-links-col a:hover, .legal-links-col a:focus-visible { color: var(--accent-green); text-decoration-color: var(--accent-green); }
-/* Гарантии магазина: заменили длинную строку про возврат (она дублировала ссылку «Политика возврата») */
-.footer-trust { list-style: none; margin: 12px auto 0; padding: 0; display: flex; flex-flow: row wrap; justify-content: center; gap: 6px 22px; font-family: var(--font-mono); font-size: 11px; line-height: 1.4; letter-spacing: 0.6px; text-transform: uppercase; color: #a3a3a3; }
-.footer-trust li { white-space: nowrap; }
-.footer-trust li::before { content: "✓"; margin-right: 6px; color: var(--accent-green); font-weight: 700; }
 /* Поддержка: почта (окно поддержки) и Telegram */
 .footer-contacts { margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 4px 8px; }
 .footer-contacts-tag { color: var(--accent-red); font-weight: 700; }

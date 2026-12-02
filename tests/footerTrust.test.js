@@ -9,7 +9,7 @@ const html = read('index.html');
 const footer = html.slice(html.indexOf('<footer>'), html.indexOf('</footer>'));
 const locales = Object.fromEntries(['ua', 'ru', 'en'].map((l) => [l, JSON.parse(read(`locales/${l}.json`)).translation.footer]));
 
-describe('Подвал: счётчик «за сегодня», гарантии, Telegram, читаемость', () => {
+describe('Подвал: счётчик «за сегодня», Telegram, читаемость', () => {
     it('счётчик подписан «за сегодня» на всех языках', () => {
         expect(footer).toMatch(/<span class=hit-counter-label data-i18n=footer\.visitors>ЗА СЬОГОДНІ:<\/span>/);
         expect(locales.ua.visitors).toBe('ЗА СЬОГОДНІ:');
@@ -24,20 +24,16 @@ describe('Подвал: счётчик «за сегодня», гарантии
         expect(read('js/core/store.js')).toMatch(/lastHitDate: \{ storageKey: 'nisha_last_hit_date'/);
     });
 
-    it('строка гарантий заменила длинный текст про возврат', () => {
-        expect(footer).not.toMatch(/footer\.refund_policy/);
-        const items = [...footer.matchAll(/<li data-i18n=(footer\.trust_\w+)>/g)].map((m) => m[1]);
-        expect(items).toEqual(['footer.trust_return', 'footer.trust_delivery', 'footer.trust_cod']);
+    it('в подвале нет строки гарантий и длинного текста про возврат', () => {
+        expect(footer).not.toMatch(/footer\.refund_policy|footer-trust|footer\.trust_/);
         for (const lang of ['ua', 'ru', 'en']) {
             const f = locales[lang];
             expect(f.refund_policy, lang).toBeUndefined();
-            expect(f.trust_return, lang).toMatch(/14/);
-            expect(f.trust_delivery, lang).toMatch(/Пошт|Почт|Poshta/);
-            expect(f.trust_cod, lang).toBeTruthy();
+            expect(Object.keys(f).filter((k) => k.startsWith('trust_')), lang).toEqual([]);
             expect(f.telegram_title, lang).toMatch(/Telegram/);
         }
-        // Варианты оплаты в оформлении действительно есть: наложка
-        expect(html).toMatch(/data-i18n="checkout\.payment_cod"/);
+        expect(read('css/01-base-and-catalog.css')).not.toMatch(/footer-trust/);
+        expect(read('css/06-mobile.css')).not.toMatch(/footer-trust/);
     });
 
     it('Telegram — тот же контакт, что в разметке Organization, открывается безопасно в новой вкладке', () => {
@@ -56,7 +52,6 @@ describe('Подвал: счётчик «за сегодня», гарантии
         expect(footer).not.toMatch(/color:#444|color:#555/);
         const css = read('css/01-base-and-catalog.css');
         expect(css).toMatch(/\.footer-copyright \{ margin-top: 15px; color: #777; \}/);
-        expect(css).toMatch(/\.footer-trust li::before \{ content: "✓";/);
     });
 
     it('ПК: ссылки в строку через «·»; телефон: столбиком и с крупными зонами нажатия', () => {
@@ -69,7 +64,6 @@ describe('Подвал: счётчик «за сегодня», гарантии
         expect(block).toMatch(/\.legal-links-col \{ flex-direction: column;/);
         expect(block).toMatch(/\.legal-links-col a \{ padding: 7px 14px; font-size: 13px; \}/);
         expect(block).toMatch(/\.legal-links-col a \+ a::before \{ content: none; \}/);
-        expect(block).toMatch(/\.footer-trust \{ flex-direction: column;/);
         expect(block).toMatch(/\.legal-info \.footer-contacts-links a \{ padding: 8px 10px; font-size: 12px; \}/);
     });
 });

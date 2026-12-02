@@ -129,7 +129,6 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
     .legal-links-col { flex-direction: column; gap: 0; margin: 8px auto 4px; }
     .legal-links-col a { padding: 7px 14px; font-size: 13px; }
     .legal-links-col a + a::before { content: none; }
-    .footer-trust { flex-direction: column; align-items: center; gap: 6px; margin-top: 6px; }
     .footer-contacts { flex-direction: column; gap: 6px; }
     .footer-contacts-links { gap: 2px 6px; }
     .legal-info .footer-contacts-links a { padding: 8px 10px; font-size: 12px; }
