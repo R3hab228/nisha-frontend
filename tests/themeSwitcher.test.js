@@ -241,6 +241,21 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toContain('prefers-reduced-motion: reduce');
     });
 
+    it('ёлки в шапке: анимированная и неподвижная версии на месте, позади снега и текста, без кликов', () => {
+        for (const file of ['winter-trees.svg', 'winter-trees-still.svg']) {
+            const svg = fs.readFileSync(path.join(ROOT, 'public', 'themes', file), 'utf8');
+            expect(svg.startsWith('<svg')).toBe(true);
+            expect(svg).not.toMatch(/<script|on\w+=/i);
+            expect(winterCss).toContain(`/themes/${file}`);
+        }
+        const animated = fs.readFileSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'), 'utf8');
+        expect(animated).toContain('@keyframes');
+        expect(animated).toContain('prefers-reduced-motion');
+        const rule = winterCss.match(/\.header-top::after\s*\{([^}]*)\}/);
+        expect(rule && rule[1]).toMatch(/z-index:\s*-2/);
+        expect(rule && rule[1]).toMatch(/pointer-events:\s*none/);
+    });
+
     it('снег в шапке и заголовках окон идёт позади текста и не мешает кликам', () => {
         const rule = winterCss.match(/\.cart-dropdown-header::before\s*\{([^}]*)\}/);
         expect(rule, 'title bar snow rule').toBeTruthy();

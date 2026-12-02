@@ -188,21 +188,25 @@ html[data-theme="winter"] .cart-dropdown-header::before {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: -1; /* снег перед ёлками (-2), но позади текста */
     pointer-events: none;
     border-radius: inherit;
-    opacity: 0.75;
+    opacity: 0.85;
+    /* 6 слоёв: мелкие «дальние» и крупные мягкие «ближние» снежинки; часть летит наискосок
+       в разные стороны — хаотичнее и объёмнее. Сдвиг каждого слоя кратен размеру его плитки — цикл бесшовный. */
     background-image:
-        radial-gradient(1.9px 1.9px at 20% 30%, #ffffff 50%, transparent 58%),
-        radial-gradient(2.5px 2.5px at 70% 60%, #f5ecdc 50%, transparent 58%),
-        radial-gradient(1.5px 1.5px at 45% 10%, #e4ecf3 50%, transparent 58%),
-        radial-gradient(2.1px 2.1px at 85% 40%, #ffffff 50%, transparent 58%);
-    background-size: 110px 70px, 160px 90px, 90px 55px, 200px 110px;
-    animation: nisha-winter-titlebar-snow 12s linear infinite;
+        radial-gradient(1.6px 1.6px at 20% 30%, #ffffff 50%, transparent 60%),
+        radial-gradient(2.8px 2.8px at 70% 60%, #f5ecdc 45%, transparent 70%),
+        radial-gradient(1.3px 1.3px at 45% 10%, #e4ecf3 50%, transparent 60%),
+        radial-gradient(2.3px 2.3px at 85% 40%, #ffffff 50%, transparent 65%),
+        radial-gradient(3.4px 3.4px at 35% 75%, rgba(255, 255, 255, 0.85) 35%, transparent 72%),
+        radial-gradient(1.1px 1.1px at 60% 20%, #ffffff 50%, transparent 60%);
+    background-size: 110px 70px, 160px 90px, 90px 55px, 200px 110px, 240px 120px, 70px 45px;
+    animation: nisha-winter-titlebar-snow 8s linear infinite;
 }
 @keyframes nisha-winter-titlebar-snow {
-    from { background-position: 0 0, 0 0, 0 0, 0 0; }
-    to { background-position: 0 70px, 0 180px, 0 55px, 0 220px; }
+    from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+    to { background-position: 0 140px, 160px 270px, -90px 110px, 0 330px, -240px 360px, 70px 90px; }
 }
 @media (prefers-reduced-motion: reduce) {
     html[data-theme="winter"] .header-top::before,
@@ -212,6 +216,41 @@ html[data-theme="winter"] .cart-dropdown-header::before {
 html[data-theme="winter"].low-power-mode .header-top::before,
 html[data-theme="winter"].low-power-mode .modal-header::before,
 html[data-theme="winter"].low-power-mode .cart-dropdown-header::before { animation: none; }
+
+/* ---------- Белые ёлки в шапке, качаются от ветра ----------
+   SVG: 4 ели с ярусами хвои и сугробом; каждая качается от основания ствола в своём ритме.
+   Позади снега и позади текста/меню (z-index -2 в изолированном слое шапки), клики не перехватывает.
+   На широких экранах меню сдвинуто левее, чтобы ёлки не заходили под пункты меню. */
+html[data-theme="winter"] .header-top::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    bottom: 0;
+    width: 190px;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+    background: url('/themes/winter-trees.svg') right bottom / contain no-repeat;
+    opacity: 0.92;
+}
+@media (min-width: 1200px) {
+    html[data-theme="winter"] .header-top { padding-right: 220px; }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+    html[data-theme="winter"] .header-top::after { width: 160px; opacity: 0.45; }
+}
+@media (max-width: 900px) {
+    html[data-theme="winter"] .header-top::after { right: 4px; width: 118px; height: 78%; opacity: 0.6; }
+}
+/* Меню и логотип хорошо читаются поверх ёлок: тёмная обводка (не свечение) */
+html[data-theme="winter"] .top-nav a { text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 1px 0 #000; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .header-top::after { background-image: url('/themes/winter-trees-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode .header-top::after { background-image: url('/themes/winter-trees-still.svg'); }
+
+/* ---------- Бегущая строка: золотая, как на обычном сайте ---------- */
+html[data-theme="winter"] .marquee-container { color: #ffcc00; }
 
 /* ---------- Снегопад ----------
    Только белые снежинки, без фона. Слой 2: над каталогом, но под корзиной, кнопкой «+», модалками и тостами.
