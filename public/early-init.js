@@ -132,6 +132,9 @@
             window.location.reload();
         };
 
+        // Окно «сайт обновился»: показывается, только если приложение не загрузилось после деплоя.
+        // Полностью автономное (inline-стили): CSS-бандл в этот момент мог не загрузиться.
+        // Вид как у окон сайта (Win95: полоса заголовка + светлая кнопка), отдельная палитра для зимней темы.
         const showManualRecoveryBanner = function () {
             try {
                 if (window.__nishaAppBooted || !document.body || document.getElementById('nishaBootRecoveryBanner')) return;
@@ -141,34 +144,87 @@
                     lang = raw.startsWith('ru') ? 'ru' : (raw.startsWith('en') ? 'en' : 'ua');
                 } catch (e) {}
                 const copy = {
-                    ua: { title: '[ ОНОВЛЕННЯ САЙТУ ]', text: 'Щось пішло не так під час завантаження оновлення. Натисніть кнопку нижче, щоб перезавантажити сторінку.', btn: '[ ОНОВИТИ СТОРІНКУ ]' },
-                    ru: { title: '[ ОБНОВЛЕНИЕ САЙТА ]', text: 'Произошел сбой при загрузке обновления. Нажмите кнопку ниже, чтобы перезагрузить страницу.', btn: '[ ОБНОВИТЬ СТРАНИЦУ ]' },
-                    en: { title: '[ SITE UPDATE ]', text: 'Loading was interrupted during a deployment. Tap below to reload the latest version.', btn: '[ RELOAD PAGE ]' }
+                    ua: { title: '[ САЙТ ОНОВИВСЯ ]', text: 'Ми щойно випустили оновлення, і сторінка не встигла завантажитись. Оновіть її — кошик і обране збережуться.', btn: '[ ОНОВИТИ СТОРІНКУ ]', busy: '[ ЗАВАНТАЖЕННЯ... ]' },
+                    ru: { title: '[ САЙТ ОБНОВИЛСЯ ]', text: 'Мы только что выпустили обновление, и страница не успела загрузиться. Обновите её — корзина и избранное сохранятся.', btn: '[ ОБНОВИТЬ СТРАНИЦУ ]', busy: '[ ЗАГРУЗКА... ]' },
+                    en: { title: '[ SITE UPDATED ]', text: 'We just released an update and the page did not finish loading. Reload it — your cart and favorites are saved.', btn: '[ RELOAD PAGE ]', busy: '[ LOADING... ]' }
                 }[lang];
+                const winter = !!(document.documentElement && document.documentElement.getAttribute('data-theme') === 'winter');
+                const t = winter ? {
+                    header: 'linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%)',
+                    accent: '#2fd59a', text: '#c9c3d6', windowBg: '#0d0b12', border: '#545a63',
+                    btnBg: '#f5ecdc', btnText: '#2b2118', btnLight: '#fffaf0', btnDark: '#8b7d66',
+                    icon: '/themes/snowflake-loader-still.svg', caption: 'WINTER_UPDATE.EXE'
+                } : {
+                    header: '#002244',
+                    accent: '#00ff00', text: '#bbbbbb', windowBg: '#111111', border: '#555555',
+                    btnBg: '#c0c0c0', btnText: '#000000', btnLight: '#eeeeee', btnDark: '#555555',
+                    icon: '/win95_hourglass.svg', caption: 'SYSTEM_UPDATE.EXE'
+                };
+                const mono = '"Courier New",Courier,monospace';
 
                 const wrap = document.createElement('div');
                 wrap.id = 'nishaBootRecoveryBanner';
-                wrap.setAttribute('role', 'alert');
-                wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.96);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Courier New",Courier,monospace;';
+                wrap.setAttribute('role', 'alertdialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.setAttribute('aria-labelledby', 'nishaBootRecoveryTitle');
+                wrap.setAttribute('aria-describedby', 'nishaBootRecoveryText');
+                wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));font-family:' + mono + ';-webkit-text-size-adjust:100%;';
 
-                const box = document.createElement('div');
-                box.style.cssText = 'max-width:420px;width:100%;background:#0e0e0e;border:2px solid #00ff66;padding:22px;text-align:center;color:#ddd;';
+                const win = document.createElement('div');
+                win.style.cssText = 'width:100%;max-width:380px;background:' + t.windowBg + ';border:2px outset ' + t.border + ';box-shadow:0 0 40px rgba(0,0,0,0.8);box-sizing:border-box;';
+
+                const bar = document.createElement('div');
+                bar.style.cssText = 'background:' + t.header + ';padding:10px 14px;border-bottom:2px inset ' + t.border + ';display:flex;align-items:center;justify-content:space-between;gap:10px;';
+                const caption = document.createElement('span');
+                caption.textContent = t.caption;
+                caption.style.cssText = 'color:#ffffff;font-weight:700;font-size:13px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                const dots = document.createElement('span');
+                dots.setAttribute('aria-hidden', 'true');
+                dots.textContent = '_ □ ×';
+                dots.style.cssText = 'color:rgba(255,255,255,0.45);font-size:12px;letter-spacing:2px;flex-shrink:0;';
+                bar.appendChild(caption);
+                bar.appendChild(dots);
+
+                const body = document.createElement('div');
+                body.style.cssText = 'padding:22px 20px 20px;text-align:center;';
+
+                const icon = document.createElement('img');
+                icon.src = t.icon;
+                icon.alt = '';
+                icon.width = 44;
+                icon.height = 44;
+                icon.setAttribute('aria-hidden', 'true');
+                icon.style.cssText = 'display:block;width:44px;height:44px;margin:0 auto 14px;image-rendering:pixelated;';
+                icon.onerror = function () { icon.style.display = 'none'; };
 
                 const titleEl = document.createElement('div');
+                titleEl.id = 'nishaBootRecoveryTitle';
                 titleEl.textContent = copy.title;
-                titleEl.style.cssText = 'color:#00ff66;font-weight:700;font-size:15px;margin-bottom:12px;';
+                titleEl.style.cssText = 'color:' + t.accent + ';font-weight:700;font-size:15px;letter-spacing:1px;margin-bottom:10px;';
 
                 const textEl = document.createElement('p');
+                textEl.id = 'nishaBootRecoveryText';
                 textEl.textContent = copy.text;
-                textEl.style.cssText = 'font-size:13px;line-height:1.5;margin:0 0 18px;color:#bbb;';
+                textEl.style.cssText = 'font-family:Tahoma,Verdana,sans-serif;font-size:13px;line-height:1.55;margin:0 0 20px;color:' + t.text + ';';
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = copy.btn;
-                btn.style.cssText = 'width:100%;padding:13px 16px;background:#111;color:#00ff66;border:2px solid #00ff66;font-family:"Courier New",Courier,monospace;font-size:13px;font-weight:700;cursor:pointer;';
+                const btnBorder = function (pressed) {
+                    btn.style.borderColor = pressed
+                        ? t.btnDark + ' ' + t.btnLight + ' ' + t.btnLight + ' ' + t.btnDark
+                        : t.btnLight + ' ' + t.btnDark + ' ' + t.btnDark + ' ' + t.btnLight;
+                };
+                btn.style.cssText = 'display:block;width:100%;min-height:46px;padding:12px 16px;background:' + t.btnBg + ';color:' + t.btnText + ';border:2px solid;border-radius:0;font-family:' + mono + ';font-size:14px;font-weight:700;letter-spacing:0.5px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+                btnBorder(false);
+                btn.addEventListener('pointerdown', function () { btnBorder(true); });
+                btn.addEventListener('pointerup', function () { btnBorder(false); });
+                btn.addEventListener('pointerleave', function () { btnBorder(false); });
                 btn.addEventListener('click', function () {
                     btn.disabled = true;
-                    btn.style.opacity = '0.6';
+                    btn.textContent = copy.busy;
+                    btn.style.cursor = 'wait';
+                    btn.style.opacity = '0.75';
                     try {
                         sessionStorage.removeItem(CHUNK_COUNT_KEY);
                         sessionStorage.removeItem(CHUNK_RELOAD_KEY);
@@ -176,10 +232,13 @@
                     Promise.all([clearHtmlCaches(), flushStaleServiceWorkers(true)]).then(navigateFreshUrl);
                 });
 
-                box.appendChild(titleEl);
-                box.appendChild(textEl);
-                box.appendChild(btn);
-                wrap.appendChild(box);
+                body.appendChild(icon);
+                body.appendChild(titleEl);
+                body.appendChild(textEl);
+                body.appendChild(btn);
+                win.appendChild(bar);
+                win.appendChild(body);
+                wrap.appendChild(win);
                 document.body.appendChild(wrap);
             } catch (e) {}
         };
