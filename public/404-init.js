@@ -32,7 +32,8 @@
 
     // Зимняя тема: растерянный снеговик над сообщением об ошибке (статичный при «уменьшении движения»)
     try {
-        if (window.localStorage && localStorage.getItem('nisha_theme') === 'winter') {
+        var m404 = new Date().getMonth();
+        if ((m404 === 11 || m404 === 0 || m404 === 1) && window.localStorage && localStorage.getItem('nisha_theme') === 'winter') {
             document.documentElement.setAttribute('data-theme', 'winter');
             var box = document.querySelector('.terminal-box');
             if (box) {

@@ -642,6 +642,11 @@ async function _runCheckSession() {
 
         const syncCurrencyUserFn = getGlobalFn('syncCurrencyFromUser');
         if (syncCurrencyUserFn) syncCurrencyUserFn(currentUser);
+        // Тема из аккаунта (user_metadata.preferred_theme): та же логика «свежий выбор побеждает», что у валюты
+        const syncThemeUserFn = getGlobalFn('syncThemeFromUser');
+        if (syncThemeUserFn) {
+            try { syncThemeUserFn(currentUser); } catch {}
+        }
 
         const uName = resolveAndHealDisplayName(sb, currentUser);
         const uEmail = currentUser.email;

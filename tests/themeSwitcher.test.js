@@ -62,6 +62,10 @@ function installFakeDom() {
         btn.id = id;
         btn.classList.add('is-classic');
         btn.querySelector = (/** @type {string} */ sel) => (sel === '.theme-glyph' ? glyph : null);
+        const row = createFakeEl('div');
+        row.style = { display: '' };
+        btn.closest = (/** @type {string} */ sel) => (sel === '.profile-sfx-row' ? row : null);
+        btn.row = row;
         byId[id] = btn;
     };
     makeToggle('profileThemeToggleBtn');
@@ -94,10 +98,13 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
     const prevStorage = globalThis.localStorage;
 
     beforeEach(async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2027, 0, 15, 12, 0, 0));
         vi.resetModules();
         dom = installFakeDom();
         theme = await import('../js/core/theme.js');
         return () => {
+            vi.useRealTimers();
             globalThis.document = prevDocument;
             globalThis.localStorage = prevStorage;
         };
@@ -304,5 +311,147 @@ describe('Theme wiring & isolation', () => {
         expect(earlyInit).toContain("localStorage.getItem('nisha_theme') === 'winter'");
         expect(earlyInit).toContain("setAttribute('blocking', 'render')");
         expect(earlyInit).toContain("'/themes/winter.css'");
+    });
+});
+
+describe('Зима — сезонная тема (1 декабря — конец февраля)', () => {
+    const prevDocument = globalThis.document;
+    const prevStorage = globalThis.localStorage;
+    /**
+     * @param {Date} date
+     * @param {string | null} [storedTheme]
+     */
+    const boot = async (date, storedTheme = null) => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(date);
+        vi.resetModules();
+        const dom = installFakeDom();
+        if (storedTheme) dom.store.set('nisha_theme', storedTheme);
+        const theme = await import('../js/core/theme.js');
+        await new Promise((r) => setTimeout(r, 0));
+        return { dom, theme };
+    };
+    beforeEach(() => () => {
+        vi.useRealTimers();
+        globalThis.document = prevDocument;
+        globalThis.localStorage = prevStorage;
+    });
+
+    it('isWinterSeason: декабрь, январь, февраль — да; 1 марта и ноябрь — нет', async () => {
+        const { theme } = await boot(new Date(2027, 0, 10));
+        expect(theme.isWinterSeason(new Date(2026, 11, 1))).toBe(true);
+        expect(theme.isWinterSeason(new Date(2027, 1, 28, 23, 59))).toBe(true);
+        expect(theme.isWinterSeason(new Date(2028, 1, 29))).toBe(true);
+        expect(theme.isWinterSeason(new Date(2027, 2, 1, 0, 0))).toBe(false);
+        expect(theme.isWinterSeason(new Date(2026, 10, 30, 23, 59))).toBe(false);
+        expect(theme.isWinterSeason(new Date(2027, 6, 1))).toBe(false);
+    });
+
+    it('вне сезона выбор «зимы» сохраняется, но показывается классика и строка «ТЕМА» скрыта', async () => {
+        const { dom, theme } = await boot(new Date(2027, 3, 5), 'winter');
+        expect(theme.getActiveTheme()).toBe('classic');
+        expect(dom.store.get('nisha_theme')).toBe('winter');
+        theme.syncThemeToggleUI(false);
+        expect(dom.byId.profileThemeToggleBtn.row.style.display).toBe('none');
+        expect(dom.byId.modalProfileThemeToggleBtn.row.style.display).toBe('none');
+        await theme.cycleTheme();
+        expect(globalThis.document.documentElement.hasAttribute('data-theme')).toBe(false);
+        expect(dom.store.get('nisha_theme')).toBe('winter');
+    });
+
+    it('в сезоне сохранённая «зима» возвращается сама, строка «ТЕМА» видна', async () => {
+        const { dom, theme } = await boot(new Date(2027, 11, 3), 'winter');
+        await new Promise((r) => setTimeout(r, 0));
+        expect(theme.getActiveTheme()).toBe('winter');
+        expect(dom.byId.profileThemeToggleBtn.row.style.display).toBe('');
+    });
+
+    it('early-init, 404-theme и 404-init применяют зиму только в сезоне (как isWinterSeason)', () => {
+        const season = /=== 11 \|\| \w+ === 0 \|\| \w+ === 1/;
+        for (const f of ['early-init.js', '404-theme.js', '404-init.js']) {
+            const src = fs.readFileSync(path.join(ROOT, 'public', f), 'utf8');
+            expect(src, f).toMatch(season);
+        }
+    });
+});
+
+describe('Тема в аккаунте (user_metadata.preferred_theme, «свежий выбор побеждает»)', () => {
+    const prevDocument = globalThis.document;
+    const prevStorage = globalThis.localStorage;
+    /** @type {any} */
+    let theme;
+    /** @type {ReturnType<typeof installFakeDom>} */
+    let dom;
+    /** @type {any} */
+    let updateUser;
+    /** @type {any} */
+    let user;
+
+    beforeEach(async () => {
+        vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+        vi.setSystemTime(new Date(2027, 0, 20, 12, 0, 0));
+        vi.resetModules();
+        dom = installFakeDom();
+        updateUser = vi.fn(() => Promise.resolve({ data: {}, error: null }));
+        user = { id: 'u1', user_metadata: {} };
+        /** @type {any} */ (globalThis).currentUser = user;
+        /** @type {any} */ (globalThis)._supabase = { auth: { updateUser } };
+        theme = await import('../js/core/theme.js');
+        return () => {
+            vi.useRealTimers();
+            delete (/** @type {any} */ (globalThis)).currentUser;
+            delete (/** @type {any} */ (globalThis))._supabase;
+            globalThis.document = prevDocument;
+            globalThis.localStorage = prevStorage;
+        };
+    });
+
+    it('смена темы залогиненным сохраняется в аккаунт (одним запросом, с задержкой)', async () => {
+        const first = theme.setTheme('winter');
+        await vi.advanceTimersByTimeAsync(10);
+        await first;
+        await theme.setTheme('classic');
+        await theme.setTheme('winter');
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(updateUser).toHaveBeenCalledTimes(1);
+        const payload = updateUser.mock.calls[0][0].data;
+        expect(payload.preferred_theme).toBe('winter');
+        expect(payload.preferred_theme_updated_at).toBeGreaterThan(0);
+        expect(Number(dom.store.get('nisha_theme_updated_at'))).toBe(payload.preferred_theme_updated_at);
+    });
+
+    it('при входе на новом устройстве применяет тему из аккаунта и не шлёт её обратно', async () => {
+        user.user_metadata = { preferred_theme: 'winter', preferred_theme_updated_at: Date.now() - 5000 };
+        theme.syncThemeFromUser(user);
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(globalThis.document.documentElement.getAttribute('data-theme')).toBe('winter');
+        expect(dom.store.get('nisha_theme')).toBe('winter');
+        expect(updateUser).not.toHaveBeenCalled();
+    });
+
+    it('более свежий выбор на устройстве не затирается старым из аккаунта — уходит в аккаунт', async () => {
+        dom.store.set('nisha_theme', 'winter');
+        dom.store.set('nisha_theme_updated_at', String(Date.now()));
+        user.user_metadata = { preferred_theme: 'classic', preferred_theme_updated_at: Date.now() - 60000 };
+        expect(theme.syncThemeFromUser(user)).toBe('winter');
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(updateUser).toHaveBeenCalledWith({ data: { preferred_theme: 'winter', preferred_theme_updated_at: Number(dom.store.get('nisha_theme_updated_at')) } });
+    });
+
+    it('гость без выбора и пустой аккаунт — ничего не пишем', async () => {
+        expect(theme.syncThemeFromUser(user)).toBeNull();
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(updateUser).not.toHaveBeenCalled();
+    });
+
+    it('мусор в user_metadata игнорируется', async () => {
+        user.user_metadata = { preferred_theme: '<img onerror=1>', preferred_theme_updated_at: Date.now() };
+        expect(theme.syncThemeFromUser(user)).toBeNull();
+        expect(globalThis.document.documentElement.hasAttribute('data-theme')).toBe(false);
+    });
+
+    it('профиль вызывает синхронизацию темы рядом с валютой', () => {
+        const session = fs.readFileSync(path.join(ROOT, 'js', 'profile', 'profile-session.js'), 'utf8');
+        expect(session).toMatch(/getGlobalFn\('syncCurrencyFromUser'\)[\s\S]{0,300}getGlobalFn\('syncThemeFromUser'\)/);
     });
 });

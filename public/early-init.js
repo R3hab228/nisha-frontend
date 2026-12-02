@@ -34,7 +34,10 @@
     try {
         // Тема оформления: применяем ДО первой отрисовки, чтобы не мигала классическая тема.
         // blocking="render" — Chromium/Android ждут CSS зимы перед первым кадром; базовые цвета уже в основном CSS.
-        if (window.localStorage && localStorage.getItem('nisha_theme') === 'winter' && document.documentElement) {
+        // Зима — сезонная тема (1 декабря — конец февраля), как isWinterSeason() в js/core/theme.js
+        var themeMonth = new Date().getMonth();
+        var winterSeason = themeMonth === 11 || themeMonth === 0 || themeMonth === 1;
+        if (winterSeason && window.localStorage && localStorage.getItem('nisha_theme') === 'winter' && document.documentElement) {
             document.documentElement.setAttribute('data-theme', 'winter');
             const themeLink = document.createElement('link');
             themeLink.id = 'nishaThemeStylesheet';
