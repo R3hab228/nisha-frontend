@@ -215,6 +215,12 @@
       "size_prefix": "Size: "
     },
     "messages": {
+      "forgot_prompt": "Enter your Email to restore access to your account:",
+      "forgot_specify_email": "Enter your Email to reset your password",
+      "invalid_email": "Invalid Email format",
+      "forgot_error": "Recovery error: ",
+      "forgot_sent": "Password reset email sent to {{email}}! Check your Inbox and Spam.",
+      "forgot_failed": "Could not send the password reset email",
       "cart_error_auth": "Please login first!",
       "cart_exist": "Item is already in the cart",
       "item_sold": "Item already sold",
