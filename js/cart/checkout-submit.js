@@ -419,6 +419,12 @@ export async function executeOrderFinal(emailToSave) {
                         unavailErr.status = 409;
                         throw unavailErr;
                     }
+                    if (serverOrderRes.code === 'ORDER_STATUS_UNKNOWN') {
+                        const uncertainErr = /** @type {Error & { status?: number, isTimeout?: boolean }} */ (new Error(serverOrderRes.message || 'Не удалось подтвердить оформление заказа. Проверьте раздел «Мои заказы».'));
+                        uncertainErr.status = serverOrderRes._status || 503;
+                        uncertainErr.isTimeout = true;
+                        throw uncertainErr;
+                    }
                     if (serverOrderRes._status && serverOrderRes._status >= 400 && serverOrderRes._status < 500 && serverOrderRes._status !== 404) {
                         const validationErr = /** @type {Error & { status?: number }} */ (new Error(serverOrderRes.message || 'Ошибка проверки данных заказа'));
                         validationErr.status = serverOrderRes._status;
