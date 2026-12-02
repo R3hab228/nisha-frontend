@@ -21,6 +21,73 @@ import {
 /** @type {WeakMap<any[], { byId: Map<string, any>, byName: Map<string, any> }>} */
 const _catalogIndexCache = new WeakMap();
 
+export const PHONE_PROOF_STORAGE_KEY = 'nisha_phone_proof_v1';
+
+/**
+ * Возвращает одноразовый proof-токен, выданный этому браузеру при подтверждении номера в боте.
+ * @param {string} last9
+ * @returns {string}
+ */
+function readPhoneProofToken(last9) {
+    try {
+        const store = getStorage();
+        const proof = store ? store.getJSON(PHONE_PROOF_STORAGE_KEY, null) : null;
+        if (proof && typeof proof.token === 'string' && proof.last9 === last9 &&
+            (Date.now() - Number(proof.ts || 0)) < 24 * 60 * 60 * 1000) {
+            return proof.token;
+        }
+    } catch {}
+    return '';
+}
+
+/**
+ * Заказы по номеру телефона через сервер (/api/orders/by-phone) — сервер сам проверяет владение номером.
+ * Прямой RPC используется только если на бэкенде ещё нет маршрута (404) или он недоступен.
+ * @param {any} sb
+ * @param {string} rawPhone
+ * @returns {Promise<{ orders: any[], error: any }>}
+ */
+async function fetchOrdersByPhoneSecure(sb, rawPhone) {
+    const clean = String(rawPhone || '').replace(/[^\d]/g, '');
+    if (clean.length < 9) return { orders: [], error: null };
+    const last9 = clean.slice(-9);
+    const api = typeof window !== 'undefined' ? window.apiClient : null;
+
+    let useLegacyRpc = !api || typeof api.post !== 'function';
+    if (!useLegacyRpc && api) {
+        try {
+            const proofToken = readPhoneProofToken(last9);
+            const res = await api.post('/api/orders/by-phone', {
+                phone: clean,
+                ...(proofToken ? { proofToken } : {})
+            }, { timeout: 10000, retries: 1 });
+            if (res && res.success && Array.isArray(res.orders)) {
+                return { orders: res.orders, error: null };
+            }
+            const status = Number(res?._status || 0);
+            if (status === 404) {
+                useLegacyRpc = true;
+            } else if (status === 403) {
+                return { orders: [], error: new Error('ACCESS_DENIED: ' + String(res?.error || 'Номер телефона не подтвержден через OTP')) };
+            } else {
+                return { orders: [], error: new Error(String(res?.error || res?.message || 'Ошибка загрузки заказов')) };
+            }
+        } catch {
+            useLegacyRpc = true;
+        }
+    }
+
+    if (useLegacyRpc && sb && typeof sb.rpc === 'function') {
+        try {
+            const { data, error } = await sb.rpc('get_orders_by_phone', { search_phone: clean });
+            return { orders: Array.isArray(data) ? data : [], error: error || null };
+        } catch (rpcErr) {
+            return { orders: [], error: rpcErr };
+        }
+    }
+    return { orders: [], error: new Error('Ошибка загрузки заказов') };
+}
+
 /** @param {any[]} catalog */
 function getCatalogLookupIndex(catalog) {
     let idx = _catalogIndexCache.get(catalog);
@@ -255,11 +322,14 @@ export async function fetchMyOrders() {
                         const last9 = clean.slice(-9);
                         const canonicalPhone = '380' + last9;
                         if (queriedLast9.has(last9)) continue;
+                        // Сервер отдаёт заказы только по номерам, подтверждённым этим аккаунтом, и делит
+                        // rate-limit (30/мин на IP) со всеми API: опрашиваем не больше 3 номеров (номер профиля — первый)
+                        if (queriedLast9.size >= 3) break;
                         queriedLast9.add(last9);
 
                         tasks.push(
-                            sb.rpc('get_orders_by_phone', { search_phone: canonicalPhone })
-                                .then((/** @type {any} */ { data: phoneOrders }) => {
+                            fetchOrdersByPhoneSecure(sb, canonicalPhone)
+                                .then(({ orders: phoneOrders }) => {
                                     if (Array.isArray(phoneOrders) && phoneOrders.length > 0) {
                                         for (const po of phoneOrders) {
                                             if (po && po.id && !orderMap.has(po.id)) {
@@ -457,9 +527,8 @@ export async function fetchMyOrders() {
         }
 
         try {
-            const { data: vResult } = await sb.rpc('check_otp_verified', { p_phone: phone });
-            const otpCheck = vResult ? [{ is_verified: true }] : [];
-            if (!otpCheck || otpCheck.length === 0 || !otpCheck.at(0)?.is_verified) {
+            const { orders: guestOrders, error } = await fetchOrdersByPhoneSecure(sb, phone);
+            if (error && /ACCESS_DENIED/i.test(String(error.message || ''))) {
                 const deniedOtpMsg = tSafe('orders_modal.access_denied_otp', { defaultValue: 'Сначала подтвердите, что это ваш номер телефона.' });
                 const verifyBotMsg = tSafe('orders_modal.verify_bot_btn', { defaultValue: 'ПОДТВЕРДИТЬ НОМЕР В БОТЕ' });
                 renderOrdersErrorCard(listArea, {
@@ -470,9 +539,7 @@ export async function fetchMyOrders() {
                 return;
             }
 
-            const cleanPhone = phone.replace(/[^\d]/g, '');
-            const { data, error } = await sb.rpc('get_orders_by_phone', { search_phone: cleanPhone });
-            setOrdersData(data || []);
+            setOrdersData(guestOrders || []);
             fetchError = error;
 
             const nextGuestOrders = getOrdersData();

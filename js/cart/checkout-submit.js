@@ -460,47 +460,20 @@ export async function executeOrderFinal(emailToSave) {
                     showToast?.(timeoutFallbackMsg, 'error');
                     return;
                 }
-                console.warn('[ЗАКАЗ] Серверный /api/create-order недоступен, используем прямой RPC фоллбэк:', errMsg);
+                console.warn('[ЗАКАЗ] Серверный /api/create-order недоступен:', errMsg);
             }
 
-            // 2. РЕЗЕРВНЫЙ ПУТЬ (если сервер Render перезагружается): Прямой транзакционный RPC в Supabase
+            // Прямого RPC-фоллбэка в Supabase больше нет: заказ оформляется только через сервер
+            // (rate-limit, Turnstile, торги, идемпотентность). При 5xx/сетевом сбое заказ мог успеть создаться —
+            // не дублируем его, а просим проверить «Мои заказы» и повторить позже.
             if (!handledViaAtomicServer) {
-                if (!sb) throw new Error('База данных недоступна');
-
-                if (!city || !branch) {
-                    cartState.isOrderSubmitting = false;
-                    resetSubmitButton();
-                    const chooseCityBranchMsg = tSafe('checkout.choose_city_branch_from_dropdown', 'Выберите Город и Отделение строго из выпадающего списка!');
-                    showToast?.(chooseCityBranchMsg, 'error');
-                    return;
-                }
-
-                /** @type {Record<string, any>} */
-                const rpcParams = {
-                    p_user_id: user ? user.id : null,
-                    p_name: name,
-                    p_phone: phone,
-                    p_email: emailToSave,
-                    p_tg: '',
-                    p_city: city,
-                    p_branch: branch,
-                    p_city_ref: cityRef || '',
-                    p_branch_ref: branchRef || '',
-                    p_item_ids: orderItemIds,
-                    p_promocode: activePromo,
-                    p_payment_method: paymentMethod
-                };
-
-                const atomicRpc = await sb.rpc('create_atomic_order', rpcParams);
-                if (!atomicRpc.error && atomicRpc.data && atomicRpc.data.order_id) {
-                    orderId = atomicRpc.data.order_id;
-                    if (atomicRpc.data.total_sum) finalTotalSum = Number(atomicRpc.data.total_sum);
-                    if (Array.isArray(atomicRpc.data.items) && atomicRpc.data.items.length > 0) {
-                        finalOrderItems = atomicRpc.data.items;
-                    }
-                } else {
-                    throw atomicRpc.error || new Error('Ошибка оформления заказа');
-                }
+                cartState.isOrderSubmitting = false;
+                resetSubmitButton();
+                showToast?.(
+                    tSafe('checkout.server_unavailable_check_orders', 'Сервер временно недоступен. Проверьте раздел «Мои заказы» и повторите попытку через минуту.'),
+                    'error'
+                );
+                return;
             }
 
             if (window.analytics && typeof window.analytics.trackPurchase === 'function') {

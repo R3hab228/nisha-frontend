@@ -4,7 +4,7 @@
 // ==========================================
 
 import { apiClient, showToast } from '../../src/modules/index.js';
-import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
+import { getRuntimeStorage, getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
 
 const _apiClient = /** @type {import('../core/types.js').NishaApiClient} */ (apiClient);
 
@@ -179,6 +179,12 @@ export async function runGenerateAndSendOTP(ctx) {
     } catch (err) {
         otpError = err;
     }
+    // Ожидающую OTP-запись теперь создаёт и сервер (/api/auth/telegram-link-token).
+    // Блокируем поток только на BLACKLISTED; прочие ошибки прямого RPC (в т.ч. отозванные права anon) не фатальны.
+    if (otpError && !/BLACKLISTED/i.test(String(otpError?.message || ''))) {
+        console.warn('[OTP] generate_secure_otp skipped, server will create pending OTP:', otpError);
+        otpError = null;
+    }
     if (otpError) {
         const errText = String(otpError?.message || '');
         if (/BLACKLISTED/i.test(errText)) {
@@ -209,6 +215,19 @@ export async function runGenerateAndSendOTP(ctx) {
             }, { timeout: 8000, retries: 1 });
             if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
                 tgLink = tokenRes.botUrl;
+                // Гость: сохраняем proof-токен — после подтверждения в боте он даёт доступ к заказам ТОЛЬКО этому браузеру
+                if (!activeUser && typeof tokenRes.token === 'string' && /^otpt_[A-Za-z0-9_-]{16,48}$/.test(tokenRes.token)) {
+                    try {
+                        const proofStore = getRuntimeStorage();
+                        if (proofStore) {
+                            proofStore.setJSON('nisha_phone_proof_v1', {
+                                token: tokenRes.token,
+                                last9: payloadPhone.replace(/[^\d]/g, '').slice(-9),
+                                ts: Date.now()
+                            });
+                        }
+                    } catch {}
+                }
             }
         }
     } catch (tokenErr) {

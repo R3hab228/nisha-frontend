@@ -232,6 +232,7 @@
       "copy_error": "Ошибка копирования",
       "phone_verified": "Номер подтвержден!",
       "tg_verified": "Telegram подтвержден!",
+      "tg_verify_failed": "Не удалось подтвердить Telegram. Нажмите «Подтвердить» ещё раз.",
       "enter_email_pass": "Введите Email и пароль!",
       "need_nickname": "Для регистрации нужен никнейм!",
       "reg_success": "Регистрация успешна! Проверьте почту.",

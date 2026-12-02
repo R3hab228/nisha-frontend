@@ -613,8 +613,10 @@ async function submitSupportTicket() {
     btn.style.pointerEvents = 'none';
     btn.textContent = tSafe('support.sending', '[ ОТПРАВКА... ]');
 
-    const safeText = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(message) : message.replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    
+    // Отправляем исходный текст: сервер сам экранирует его для Telegram (escapeHtml), а DOMPurify до отправки
+    // портил символы < и & в обращениях, не добавляя защиты
+    const safeText = message;
+
     const activeUser = getRuntimeUser();
     const userContact = activeUser ? (activeUser.email || activeUser.phone || 'Аноним') : 'Гость';
     const activeFingerprint = getRuntimeFingerprint() || ('guest_' + Date.now());

@@ -350,7 +350,7 @@ registerActions({ loadExternalStyle });
 let _photoSwipeInitPromise = null;
 
 /**
- * Lazily imports PhotoSwipe and its lightbox CSS on demand with CDN fallback.
+ * Lazily imports PhotoSwipe and its lightbox CSS on demand (local bundle only, no unpinned CDN ESM).
  * @returns {Promise<*>}
  */
 export async function ensurePhotoSwipe() {
@@ -373,27 +373,11 @@ export async function ensurePhotoSwipe() {
             }
             return Lightbox;
         } catch (e) {
-            console.warn('[PhotoSwipe] Local module load failed, attempting CDN fallback:', e);
-            try {
-                loadExternalStyle('https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css');
-                const [mod, pswpMod] = await Promise.all([
-                    // @ts-expect-error -- Remote CDN ESM fallback has no local type declarations
-                    import('https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe-lightbox.esm.min.js'),
-                    // @ts-expect-error -- Remote CDN ESM fallback has no local type declarations
-                    import('https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.esm.min.js')
-                ]);
-                const Lightbox = mod.default || mod.PhotoSwipeLightbox || mod;
-                const PhotoSwipe = pswpMod.default || pswpMod.PhotoSwipe || pswpMod;
-                if (typeof window !== 'undefined') {
-                    window.PhotoSwipeLightbox = Lightbox;
-                    window.PhotoSwipe = PhotoSwipe;
-                }
-                return Lightbox;
-            } catch (cdnErr) {
-                console.error('[PhotoSwipe] All loaders failed:', cdnErr);
-                _photoSwipeInitPromise = null;
-                return null;
-            }
+            // CDN-фоллбэк через import() удалён: динамический ESM-импорт не поддерживает SRI.
+            // Локальный модуль — единственный источник; при сбое (обычно устаревший чанк после деплоя) повторим позже.
+            console.error('[PhotoSwipe] Local module load failed:', e);
+            _photoSwipeInitPromise = null;
+            return null;
         }
     })();
     return _photoSwipeInitPromise;

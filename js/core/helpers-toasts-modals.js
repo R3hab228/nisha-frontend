@@ -232,7 +232,8 @@ export function showToast(message, type = 'success', imgUrl = null, onClick = nu
     const safeMsgHtml = (typeof window !== 'undefined' && window.DOMPurify && typeof window.DOMPurify.sanitize === 'function')
         ? window.DOMPurify.sanitize(rawMsgStr, {
             ALLOWED_TAGS: ['br', 'b', 'strong', 'i', 'em', 'span'],
-            ALLOWED_ATTR: ['class', 'style'],
+            // Без inline style: тексты тостов включают серверные строки и названия товаров (защита от CSS-инъекций)
+            ALLOWED_ATTR: ['class'],
             ALLOW_DATA_ATTR: false
         })
         : escapeHtml(rawMsgStr).replace(/\bon\w+\s*=/gi, 'data-blocked=');

@@ -232,6 +232,7 @@
       "copy_error": "Copy error",
       "phone_verified": "Phone verified!",
       "tg_verified": "Telegram verified!",
+      "tg_verify_failed": "Could not verify Telegram. Press \"Verify\" again.",
       "enter_email_pass": "Enter Email and password!",
       "need_nickname": "A nickname is required for registration!",
       "reg_success": "Registration successful! Check your email.",

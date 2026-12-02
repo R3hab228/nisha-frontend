@@ -706,17 +706,18 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         vi.advanceTimersByTime(3600);
         expect(window.isOrderSubmitting).toBe(false);
 
-        // Fallback RPC path when /api/create-order rejects with network timeout
+        // Server unavailable: NO direct create_atomic_order RPC fallback (prevents duplicates / bypassing backend guards)
         const rpcMock = vi.fn(async () => ({ data: { order_id: 'RPC-888', total_sum: 900 }, error: null }));
         window._supabase = { rpc: rpcMock };
-        cartMod.setActiveCart([{ id: 'ord-2', name: 'Silk Scarf', price: 900 }]);
+        const pendingItem = { id: 'ord-2', name: 'Silk Scarf', price: 900 };
+        cartMod.setActiveCart([pendingItem]);
         window.apiClient.post.mockImplementation(async (url) => {
-            if (url === '/api/create-order') throw new Error('Network timeout');
+            if (url === '/api/create-order') throw new Error('Network down');
             return { success: true };
         });
 
         await cartMod.executeOrderFinal('rpc@example.com');
-        expect(rpcMock).toHaveBeenCalledWith('create_atomic_order', expect.objectContaining({ p_item_ids: ['ord-2'] }));
-        expect(cartMod.getActiveCart()).toEqual([]);
+        expect(rpcMock).not.toHaveBeenCalledWith('create_atomic_order', expect.anything());
+        expect(cartMod.getActiveCart()).toEqual([pendingItem]);
     });
 });

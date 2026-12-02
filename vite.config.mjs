@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { syncLocales } from './scripts/sync-locales.mjs';
+import { buildPagesHeaders } from './scripts/pages-headers.mjs';
 
 function resolveCommitHash() {
   if (process.env.VERCEL_GIT_COMMIT_SHA) {
@@ -57,6 +58,19 @@ function swBuildIdPlugin() {
         const publicSrc = readFileSync(swPublicPath, 'utf8');
         writeFileSync(swRootPath, publicSrc);
       }
+    },
+  };
+}
+
+// Пишет dist/_headers для Cloudflare Pages из vercel.json (те же CSP/HSTS/кэш), чтобы зеркало на *.pages.dev
+// не отдавалось без заголовков безопасности. На Vercel файл не используется.
+function pagesHeadersPlugin() {
+  return {
+    name: 'nisha-pages-headers',
+    apply: 'build',
+    closeBundle() {
+      const vercelJson = JSON.parse(readFileSync(resolve(import.meta.dirname, 'vercel.json'), 'utf8'));
+      writeFileSync(resolve(import.meta.dirname, 'dist', '_headers'), buildPagesHeaders(vercelJson));
     },
   };
 }
@@ -151,6 +165,7 @@ export default defineConfig({
     syncLocalesPlugin(),
     swBuildIdPlugin(),
     minifyHtmlPlugin(),
+    pagesHeadersPlugin(),
     ...(process.env.SENTRY_AUTH_TOKEN
       ? [
           sentryVitePlugin({

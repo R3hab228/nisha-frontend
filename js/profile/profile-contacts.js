@@ -390,7 +390,8 @@ async function commitVerifiedPhone(sb, activeUser, pendingVal, store) {
  * @returns {Promise<'aborted'|'ok'>}
  */
 async function commitVerifiedTg(sb, activeUser, pendingVal, cfg, store) {
-    const formattedTg = '@' + pendingVal.replace(/^@+/, '').trim();
+    // Тот же формат, что пишет бот (@ник в нижнем регистре) — запись совпадает и не требует повторной проверки
+    const formattedTg = '@' + pendingVal.replace(/^@+/, '').trim().toLowerCase();
     if (activeUser) {
         try {
             const { error: updErr } = await sb.from('profiles').update({ tg: formattedTg }).eq('id', activeUser.id);
@@ -398,6 +399,17 @@ async function commitVerifiedTg(sb, activeUser, pendingVal, cfg, store) {
                 resetContactSaveButtons('tg');
                 notifyToast(cfg.duplicateToast, 'error');
                 return 'aborted';
+            }
+            if (updErr && /TG_VERIFICATION_REQUIRED/i.test(String(updErr.message || ''))) {
+                // Ник подтверждён в боте другим аккаунтом сайта: бот привязывает его только к своему userId.
+                // Если бот уже записал ник в наш профиль — всё в порядке, иначе не показываем ложный успех.
+                const { data: freshProfile } = await sb.from('profiles').select('tg').eq('id', activeUser.id).maybeSingle();
+                const savedTg = String(freshProfile?.tg || '').replace(/^@+/, '').toLowerCase();
+                if (savedTg !== formattedTg.slice(1)) {
+                    resetContactSaveButtons('tg');
+                    notifyToast(tProfile('messages.tg_verify_failed', 'Не удалось подтвердить Telegram. Нажмите «Подтвердить» ещё раз.'), 'error');
+                    return 'aborted';
+                }
             }
             await sb.auth.updateUser({ data: { tg: formattedTg } });
         } catch {}
@@ -571,17 +583,6 @@ export async function saveContactFromInput(type, isModal = false) {
         }
     } catch {}
 
-    try {
-        let query = sb.from('profiles').select('id').neq('id', activeUser.id).limit(1);
-        query = isPhone ? query.eq('phone', clean) : query.ilike('tg', clean);
-        const { data: existing } = await query;
-        if (existing && existing.length > 0) {
-            notifyToast(cfg.linkedToast, 'error');
-            input.focus();
-            return;
-        }
-    } catch {}
-
     if (isPhone) {
         lastPhoneSendTimestamp = Date.now();
         isPhoneOtpCompleted = false;
@@ -597,7 +598,12 @@ export async function saveContactFromInput(type, isModal = false) {
     }
 
     try {
-        const { error: otpError } = await sb.rpc('generate_secure_otp', { p_phone: otpTarget });
+        const { error: rawOtpError } = await sb.rpc('generate_secure_otp', { p_phone: otpTarget });
+        // Ожидающую OTP-запись создаёт и сервер (/api/auth/telegram-link-token): фатальна только блокировка номера
+        const otpError = rawOtpError && /BLACKLISTED/i.test(String(rawOtpError?.message || '')) ? rawOtpError : null;
+        if (rawOtpError && !otpError) {
+            console.warn(`OTP generate skipped (${type}), server will create pending OTP:`, rawOtpError);
+        }
         if (otpError) {
             console.error(`OTP generate error (${type}):`, otpError);
             const isBlockedErr = /BLACKLISTED/i.test(String(otpError?.message || ''));

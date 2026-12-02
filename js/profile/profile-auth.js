@@ -236,7 +236,8 @@ function clearSensitiveUserStorage(prevUserId = null) {
         'nisha_pending_otp_tg',
         'nisha_checkout_data',
         'nisha_email_preference',
-        'nisha_drop_draft_v1'
+        'nisha_drop_draft_v1',
+        'nisha_phone_proof_v1'
     ];
     if (prevUserId) {
         keysToClear.push(`nisha_hidden_orders_${prevUserId}`);

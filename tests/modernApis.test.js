@@ -1932,10 +1932,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(postSpy).toHaveBeenCalledTimes(1);
         });
 
-        it('includes Sentry fallback CDN in pwa-network.js for adblock resilience', () => {
+        it('loads pinned Sentry CDN bundle with SRI and no dead jsDelivr fallback', () => {
             const pwaCode = readPwaNetworkSource();
             expect(pwaCode).toContain('https://browser.sentry-cdn.com/11.15.0/bundle.min.js');
-            expect(pwaCode).toContain('https://cdn.jsdelivr.net/npm/@sentry/browser@8.38.0/bundle.min.js');
+            expect(pwaCode).toContain("integrity: 'sha384-");
+            expect(pwaCode).not.toContain("loadExternalScript('https://cdn.jsdelivr.net/npm/@sentry/browser");
         });
     });
 

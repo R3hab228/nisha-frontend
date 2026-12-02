@@ -687,7 +687,7 @@ export function renderProposalPreviews() {
             }).catch(err => {
                 console.warn('[Sortable] Local load failed, trying CDN:', err);
                 if (typeof loadExternalScript === 'function') {
-                    loadExternalScript('https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js').then(initSortable).catch(() => {});
+                    loadExternalScript('https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js', { integrity: 'sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc', crossOrigin: 'anonymous' }).then(initSortable).catch(() => {});
                 }
             });
         }

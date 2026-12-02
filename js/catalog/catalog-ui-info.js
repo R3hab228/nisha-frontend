@@ -125,7 +125,10 @@ export async function startOnboardingTour() {
             console.warn('[Driver.js] Local load failed, falling back to CDN:', err);
             if (hasAction('loadExternalStyle')) invokeAction('loadExternalStyle', 'https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css');
             if (typeof loadExternalScript === 'function') {
-                loadExternalScript('https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js').then(() => {
+                loadExternalScript('https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js', {
+                    integrity: 'sha384-0fSBYDd+zN+yo/szH/rAT0tN30dPGCDcfyS9XXEQtz/tXLMqBh/ewu0KDMlZQKjQ',
+                    crossOrigin: 'anonymous'
+                }).then(() => {
                     startOnboardingTour();
                 }).catch(() => {});
             }
