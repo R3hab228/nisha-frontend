@@ -265,7 +265,13 @@ describe('Theme wiring & isolation', () => {
         const themesDir = path.join(ROOT, 'public', 'themes');
         const animated = fs.readFileSync(path.join(themesDir, 'snowman.svg'), 'utf8');
         const still = fs.readFileSync(path.join(themesDir, 'snowman-still.svg'), 'utf8');
-        expect(animated).toMatch(/#arm\{[^}]*animation:wave/);
+        // Пиксельная покадровая анимация руки (без поворотов, сетка пикселей не ломается)
+        for (const pose of ['pR', 'pC', 'pA', 'pB']) {
+            expect(animated).toMatch(new RegExp(`class="arm ${pose}"`));
+            expect(animated).toMatch(new RegExp(`\\.${pose}\\{animation:${pose} 6s step-end`));
+        }
+        expect(animated).not.toMatch(/rotate\(|stroke=/);
+        expect(animated).toContain('shape-rendering="crispEdges"');
         expect(animated).toContain('prefers-reduced-motion:reduce');
         expect(still).not.toMatch(/animation|@keyframes/);
         for (const svg of [animated, still]) {
@@ -287,7 +293,11 @@ describe('Theme wiring & isolation', () => {
         const z = Number((frostBody.match(/z-index:\s*(\d+)/) || [])[1]);
         expect(z).toBeLessThan(15);
         expect(fs.existsSync(path.join(ROOT, 'public', 'themes', 'frost-corner.svg'))).toBe(true);
-        expect(winterCss).toMatch(/\.system-status-bar::before\s*\{[^}]*pointer-events:\s*none/);
+        expect(winterCss).toMatch(/\.system-status-bar::before,\s*html\[data-theme="winter"\] \.system-status-bar::after\s*\{[^}]*pointer-events:\s*none/);
+        for (const f of ['badge-snow-mid.svg', 'badge-snow-left.svg', 'badge-snow-right.svg']) {
+            expect(fs.existsSync(path.join(ROOT, 'public', 'themes', f)), f).toBe(true);
+            expect(winterCss).toContain(`/themes/${f}`);
+        }
     });
 
     it('ранний скрипт применяет только разрешённую тему до отрисовки', () => {

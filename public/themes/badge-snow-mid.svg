@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 8" width="24" height="8" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: середина снежной шапки бейджа (повторяется по ширине). Пышный неровный верх, тень на рамке и капли. -->
+<path fill="#ffffff" d="M4 0h4v1h-4zM16 0h3v1h-3zM2 1h8v1h-8zM14 1h7v1h-7zM0 2h24v2h-24z"/>
+<path fill="#f1f5fa" d="M0 4h24v1h-24z"/>
+<path fill="#dfe7f0" d="M0 5h24v1h-24z"/>
+<path fill="#ffffff" d="M5 1h2v1h-2zM3 3h1v1h-1zM17 1h1v1h-1z"/>
+<path fill="#8f9bad" d="M0 6h24v1h-24z"/>
+<path fill="#b9c6d8" d="M6 7h2v1h-2zM18 7h1v1h-1z"/>
+</svg>

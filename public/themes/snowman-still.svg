@@ -1,14 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" width="64" height="72">
-<!-- NISHA · зимняя тема: статичный снеговик (уменьшение движения / экономия энергии). Сгенерирован из snowman.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36" width="64" height="72" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: статичный снеговик (уменьшение движения / экономия энергии), рука поднята в приветствии. Сгенерирован из snowman.svg. -->
 <style>
-.px{shape-rendering:crispEdges}
-#arm{transform-box:view-box;transform-origin:20.5px 18.5px;transform:rotate(-6deg)}
-#fingers{transform-box:view-box;transform-origin:25.5px 13.5px}
-#head{transform-box:view-box;transform-origin:16px 14px}
-#eyes{transform-box:view-box;transform-origin:16px 9.5px}
-#tail{transform-box:view-box;transform-origin:15px 15px}
+.arm{opacity:0}.pA{opacity:1}.t2{opacity:0}
 </style>
-<g class="px">
 <path fill="#9aa6b8" d="M3 35h26v1h-26z"/>
 <path fill="#c9d6e3" d="M7 34h18v1h-18z"/>
 <path fill="#eef3f8" d="M13 23h6v1h-6zM11 24h10v1h-10zM10 25h12v1h-12zM9 26h14v6h-14zM10 32h12v1h-12zM11 33h10v1h-10zM13 34h6v1h-6z"/>
@@ -18,13 +12,14 @@
 <path fill="#b9c6d8" d="M19 15h1v1h-1zM19 16h2v6h-2zM18 22h2v1h-2z"/>
 <path fill="#ffffff" d="M13 16h2v1h-2zM12 17h1v1h-1z"/>
 <path fill="#2a1b33" d="M16 17h1v1h-1zM16 19h1v1h-1zM16 21h1v1h-1z"/>
-</g>
-<path fill="none" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round" d="M11.5 18.5L6.5 21.5M7.8 20.7L7 19.2M6.5 21.5L4.9 21.4"/>
-<g id="arm">
-<path fill="none" stroke="#7a4a2a" stroke-width="1.2" stroke-linecap="round" d="M20.5 18.5L25.5 13.5M23.2 15.8L22.6 14.4"/>
-<g id="fingers"><path fill="none" stroke="#7a4a2a" stroke-width="1.1" stroke-linecap="round" d="M25.5 13.5L27.1 11.7M25.5 13.5L25.7 11.2M25.5 13.5L27.7 13.7"/></g>
-</g>
-<g id="head" class="px">
+<!-- Левая рука-веточка (неподвижная) -->
+<path fill="#7a4a2a" d="M9 18h2v1h-2zM7 19h2v1h-2zM6 20h1v1h-1zM5 19h1v1h-1zM4 18h1v1h-1zM5 21h1v1h-1z"/>
+<!-- Правая рука: 4 пиксельных кадра -->
+<path class="arm pR" fill="#7a4a2a" d="M21 18h2v1h-2zM23 19h2v1h-2zM25 20h1v1h-1zM26 19h1v1h-1zM27 18h1v1h-1zM26 21h1v1h-1z"/>
+<path class="arm pC" fill="#7a4a2a" d="M21 17h2v1h-2zM23 16h2v1h-2zM25 15h1v1h-1zM25 14h1v1h-1zM25 13h1v1h-1zM26 15h1v1h-1zM27 14h1v1h-1z"/>
+<path class="arm pA" fill="#7a4a2a" d="M21 17h1v1h-1zM22 16h1v1h-1zM23 15h1v1h-1zM24 14h1v1h-1zM25 13h1v1h-1zM25 12h1v1h-1zM25 11h1v1h-1zM26 13h1v1h-1zM27 12h1v1h-1z"/>
+<path class="arm pB" fill="#7a4a2a" d="M21 16h1v2h-1zM22 14h1v2h-1zM23 12h1v2h-1zM22 11h1v1h-1zM21 10h1v1h-1zM24 11h1v1h-1zM24 10h1v1h-1z"/>
+<!-- Голова -->
 <path fill="#eef3f8" d="M14 7h4v1h-4zM13 8h6v1h-6zM12 9h8v3h-8zM13 12h6v1h-6zM14 13h4v1h-4z"/>
 <path fill="#b9c6d8" d="M18 9h2v3h-2zM17 12h2v1h-2z"/>
 <path fill="#ffffff" d="M13 8h2v1h-2z"/>
@@ -33,15 +28,14 @@
 <path fill="#c2185b" d="M13 5h6v1h-6z"/>
 <path fill="#2fd59a" d="M16 4h1v1h-1zM18 4h1v1h-1z"/>
 <path fill="#ff4d6d" d="M17 4h1v1h-1z"/>
-<g id="eyes"><path fill="#1a1121" d="M14 9h1v1h-1zM17 9h1v1h-1z"/></g>
+<path id="eyes" fill="#1a1121" d="M14 9h1v1h-1zM17 9h1v1h-1z"/>
 <path fill="#ff8a3d" d="M16 10h2v1h-2z"/>
 <path fill="#ffb36b" d="M18 10h1v1h-1z"/>
 <path fill="#f0a8c4" d="M13 11h1v1h-1zM18 11h1v1h-1z"/>
 <path fill="#4a3560" d="M15 12h2v1h-2z"/>
-</g>
-<g class="px">
+<!-- Шарф -->
 <path fill="#c2185b" d="M13 13h7v2h-7z"/>
 <path fill="#f0a8c4" d="M15 13h1v2h-1zM18 13h1v2h-1z"/>
-<g id="tail"><path fill="#c2185b" d="M14 15h2v4h-2z"/><path fill="#f0a8c4" d="M14 16h2v1h-2zM14 19h1v1h-1zM15 19h1v1h-1z" opacity=".9"/></g>
-</g>
+<g class="t1"><path fill="#c2185b" d="M14 15h2v4h-2z"/><path fill="#f0a8c4" d="M14 16h2v1h-2zM14 19h1v1h-1zM15 19h1v1h-1z"/></g>
+<g class="t2"><path fill="#c2185b" d="M14 15h2v2h-2zM15 17h2v2h-2z"/><path fill="#f0a8c4" d="M14 16h2v1h-2zM15 19h1v1h-1zM16 19h1v1h-1z"/></g>
 </svg>
