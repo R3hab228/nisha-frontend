@@ -755,6 +755,50 @@ export function setIsSubsetOf(setA, setB) {
 exposeGlobal('setIsSubsetOf', setIsSubsetOf);
 
 /**
+ * Приводит начало набранного/вставленного номера к виду 380XXXXXXXXX, если поле ещё пустое:
+ * «0991234567» → «380991234567», «991234567» → «380991234567», «80991234567» → «380991234567».
+ * Пока в поле уже есть цифры после +380, ввод не трогаем (обычное редактирование).
+ * Ведущий «0» сразу после +380 отбрасываем: кодов операторов на 0 в Украине нет.
+ * @param {string} chunk — что набрали или вставили
+ * @param {string} currentUnmasked — цифры, уже стоящие в поле (unmaskedValue маски)
+ * @returns {string}
+ */
+export function normalizeUaPhoneChunk(chunk, currentUnmasked) {
+    const str = String(chunk ?? '');
+    const digits = str.replace(/\D/g, '');
+    const current = String(currentUnmasked ?? '').replace(/\D/g, '');
+    if (!digits) return str;
+    if (current === '') {
+        if (digits.startsWith('380')) return digits;
+        if (digits.startsWith('80')) return '3' + digits;
+        if (digits.startsWith('0')) return '38' + digits;
+        if (digits === '3' || digits === '38') return digits;
+        return '380' + digits;
+    }
+    // Начали с «3» / «38», но дальше не префикс: «3»+«9» — это код 39, «38»+«9» — это +38 и номер без нуля
+    if (current === '3') return digits.startsWith('8') ? digits : '80' + '3' + digits;
+    if (current === '38') return digits.startsWith('0') ? digits : '0' + digits;
+    if (current === '380') {
+        // Вставка полного номера в поле, где уже стоит только префикс
+        if (digits.length >= 10 && /^(380|80|0)/.test(digits)) return normalizeUaPhoneChunk(digits, '').slice(3);
+        return digits.startsWith('0') ? digits.slice(1) : digits;
+    }
+    return str;
+}
+
+/**
+ * Единые настройки маски украинского телефона для IMask (чекаут, поиск заказов, профиль).
+ * @returns {{ mask: string, prepare: (chunk: string, masked: { unmaskedValue: string }) => string }}
+ */
+export function uaPhoneMaskOptions() {
+    return {
+        mask: '+{380} (00) 000-00-00',
+        prepare: (chunk, masked) => normalizeUaPhoneChunk(chunk, masked && masked.unmaskedValue)
+    };
+}
+exposeGlobal('uaPhoneMaskOptions', uaPhoneMaskOptions);
+
+/**
  * Formats Ukrainian phone numbers into `+380 (XX) XXX-XX-XX` display mask format.
  * @param {string|null|undefined} raw
  * @returns {string}

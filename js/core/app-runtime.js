@@ -6,6 +6,7 @@
 // ==========================================
 
 import { emitAppEvent, invokeAction } from './action-registry.js';
+import { uaPhoneMaskOptions } from './helpers-core-utils.js';
 
 /**
  * Инициализирует плавный скролл Lenis только для десктопа (>900px).
@@ -299,7 +300,7 @@ export function initPhoneInputMasks() {
     const searchPhoneInput = document.getElementById('ordersSearchPhone');
 
     if (phoneInput) {
-        const phoneMask = IMaskLib(phoneInput, { mask: '+{380} (00) 000-00-00' });
+        const phoneMask = IMaskLib(phoneInput, uaPhoneMaskOptions());
         phoneInput._nishaPhoneMask = phoneMask;
         if (phoneInput.value && typeof window.formatPhoneInput === 'function') {
             window.formatPhoneInput(phoneInput);
@@ -352,7 +353,7 @@ export function initPhoneInputMasks() {
     }
 
     if (searchPhoneInput) {
-        IMaskLib(searchPhoneInput, { mask: '+{380} (00) 000-00-00' });
+        IMaskLib(searchPhoneInput, uaPhoneMaskOptions());
     }
 }
 

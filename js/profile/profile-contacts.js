@@ -13,7 +13,7 @@ import {
     getGlobalFn,
     bindWindowFn
 } from './profile-state.js';
-import { formatUaPhoneDisplay } from '../core/helpers-core-utils.js';
+import { formatUaPhoneDisplay, uaPhoneMaskOptions } from '../core/helpers-core-utils.js';
 import { fetchOtpVerifiedStatus } from '../core/phone-proof.js';
 
 /** @type {Record<string, any>} */
@@ -236,7 +236,7 @@ export function showContactInput(type, isModal = false) {
     if (type === 'phone') {
         const attachMask = (/** @type {any} */ MaskLib) => {
             if (MaskLib && input && (!input._imask || input._imask._isStub)) {
-                input._imask = MaskLib(input, { mask: '+{380} (00) 000-00-00' });
+                input._imask = MaskLib(input, uaPhoneMaskOptions());
             }
         };
         if (typeof IMask === 'function' && !IMask._isStub) {
