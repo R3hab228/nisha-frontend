@@ -331,6 +331,25 @@ function triggerEasterEgg() {
 
 // === ПРИВАТНАЯ АНАЛИТИКА (PLAUSIBLE / POSTHOG) И ВИЗУАЛЬНЫЙ РЕТРО-СЧЕТЧИК WIN95 ===
 let _hitCounterStarted = false;
+
+/**
+ * Renders the visitor count as 5 odometer cells; leading zeros get .is-lead (dimmed).
+ * @param {HTMLElement} el
+ * @param {number|string} count
+ */
+function renderHitDigits(el, count) {
+    const str = String(Math.max(0, Math.floor(Number(count) || 0))).padStart(5, '0');
+    const firstSignificant = str.search(/[1-9]/);
+    const frag = document.createDocumentFragment();
+    str.split('').forEach((d, i) => {
+        const cell = document.createElement('span');
+        cell.className = (firstSignificant === -1 ? i < str.length - 1 : i < firstSignificant) ? 'hit-digit is-lead' : 'hit-digit';
+        cell.textContent = d;
+        frag.appendChild(cell);
+    });
+    el.replaceChildren(frag);
+    el.setAttribute('aria-label', String(Number(str)));
+}
 async function initHitCounter() {
     if (_hitCounterStarted) return;
     _hitCounterStarted = true;
@@ -361,7 +380,7 @@ async function initHitCounter() {
         // Счётчик показывает посетителей ЗА СЕГОДНЯ: вчерашнее число из кэша не показываем
         const cachedDate = storeApi ? storeApi.get('nisha_last_hit_date') : null;
         const cachedCount = (storeApi && cachedDate === todayDate ? storeApi.get('nisha_last_hit_count', '0') : '0') || '0';
-        if (Number(cachedCount) > 0) counterEl.textContent = String(cachedCount).padStart(5, '0').split('').join(' ');
+        if (Number(cachedCount) > 0) renderHitDigits(counterEl, cachedCount);
 
         const data = await /** @type {any} */ (apiClient).post('/api/hit', {
             date: todayDate,
@@ -378,8 +397,7 @@ async function initHitCounter() {
                 storeApi.set('nisha_last_hit_date', todayDate);
             }
             
-            const strCount = data.count.toString().padStart(5, '0');
-            counterEl.textContent = strCount.split('').join(' ');
+            renderHitDigits(counterEl, data.count);
         }
     } catch (err) {
         console.warn("Счетчик работает в оффлайн-режиме (Сервер спит или нет сети):", /** @type {any} */ (err).message);

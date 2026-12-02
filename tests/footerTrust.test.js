@@ -17,6 +17,19 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(locales.en.visitors).toBe('TODAY:');
     });
 
+    it('счётчик как механический: 5 ячеек, ведущие нули приглушены, без innerHTML', () => {
+        expect(footer).toContain('<span id=hitCounterValue class=hit-digits>' + '<span class=hit-digit>-</span>'.repeat(5) + '</span>');
+        const css = read('css/01-base-and-catalog.css');
+        expect(css).toMatch(/\.hit-counter-label \{ color: #8a8a8a;/);
+        expect(css).toMatch(/\.hit-digit \{[^}]*width: 22px; height: 30px;/);
+        expect(css).toMatch(/\.hit-digit\.is-lead \{/);
+        expect(css).not.toMatch(/\.hit-counter span \{/);
+        const src = read('js/ui/system-features.js');
+        expect(src).toMatch(/function renderHitDigits\(el, count\)/);
+        expect(src).toMatch(/el\.replaceChildren\(frag\)/);
+        expect(src).toMatch(/renderHitDigits\(counterEl, data\.count\)/);
+    });
+
     it('из кэша показываем число только за сегодняшнюю дату', () => {
         const src = read('js/ui/system-features.js');
         expect(src).toMatch(/cachedDate === todayDate \? storeApi\.get\('nisha_last_hit_count', '0'\)/);
