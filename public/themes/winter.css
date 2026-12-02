@@ -75,17 +75,6 @@ html[data-theme="winter"] .sold-out .item-size {
     border-color: #2f2540;
 }
 
-/* ---------- Счётчики в фильтрах: цифры прежнего цвета (как в классике) в маленьком чипе Win95 ----------
-   Тёмно-сливовый фон и рамка отделяют число от названия категории. */
-html[data-theme="winter"] .filter-count-badge {
-    display: inline-block;
-    padding: 0 4px;
-    line-height: 1.45;
-    background-color: #1e1729;
-    border: 1px solid #3a2c4d;
-    vertical-align: 1px;
-}
-
 /* ---------- Цены, избранное, звёзды — без свечений ---------- */
 html[data-theme="winter"] .fav-star.active,
 html[data-theme="winter"] .fav-star-modal.active { text-shadow: 1px 1px 0 #000; }
