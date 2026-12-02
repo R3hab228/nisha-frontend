@@ -197,8 +197,8 @@ export function renderCartItems() {
 
     list.innerHTML = `
         <div class="cart-warning-bar" style="padding: 10px 14px; margin-bottom: 10px; border-bottom: 1px dashed #333; background: #000; text-align: center;">
-            <div style="color: var(--accent-red); font-size: 11px; line-height: 1.45; font-family: var(--font-main);" data-i18n="cart.warning">
-                ${tSafe('cart.warning', 'Товары не забронированы и могут быть куплены кем-то другим до момента оплаты.')}
+            <div style="color: var(--accent-yellow); font-size: 11px; line-height: 1.45; font-family: var(--font-main);" data-i18n="cart.warning">
+                ${tSafe('cart.warning', 'Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа.')}
             </div>
         </div>
     `;
@@ -249,6 +249,13 @@ export function renderCartItems() {
         `;
         list.appendChild(row);
     });
+    if (!hasLearnedCartSwipe()) {
+        const hint = document.createElement('div');
+        hint.className = 'cart-swipe-hint';
+        hint.setAttribute('data-i18n', 'cart.swipe_hint');
+        hint.textContent = tSafe('cart.swipe_hint', '← Свайпните товар влево, чтобы убрать его из корзины');
+        list.appendChild(hint);
+    }
     if (!list._swipeDelegatedBound) {
         list._swipeDelegatedBound = true;
         list.addEventListener('touchstart', (/** @type {any} */ e) => invokeAction('handleSwipeStart', e), { passive: true });
@@ -380,6 +387,7 @@ export function toggleCartDropdown(e) {
             if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter(dropdown);
             checkCartItemsAvailability();
             renderCartItems();
+            maybePeekCartSwipe();
             pushBackLayer({
                 key: 'cart:main',
                 type: 'cart',
@@ -453,6 +461,87 @@ export function closeCartDropdown(e, options = {}) {
     }
 }
 
+const CART_SWIPE_LEARNED_KEY = 'nisha_cart_swipe_learned';
+const CART_SWIPE_PEEKS_KEY = 'nisha_cart_swipe_peeks';
+const CART_SWIPE_MAX_PEEKS = 2;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let _cartPeekTimer;
+/** @type {Animation[]} */
+let _cartPeekAnimations = [];
+
+/** @param {string} key */
+function readCartHintStore(key) {
+    try { return typeof localStorage !== 'undefined' ? localStorage.getItem(key) : null; } catch { return null; }
+}
+/** @param {string} key @param {string} value */
+function writeCartHintStore(key, value) {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(key, value); } catch { /* приватный режим */ }
+}
+
+/** Человек уже удалял товар свайпом — подсказки больше не нужны. */
+export function hasLearnedCartSwipe() {
+    return readCartHintStore(CART_SWIPE_LEARNED_KEY) === '1';
+}
+
+export function markCartSwipeLearned() {
+    writeCartHintStore(CART_SWIPE_LEARNED_KEY, '1');
+    cancelCartSwipePeek();
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.cart-swipe-hint').forEach((el) => el.remove());
+    }
+}
+
+export function cancelCartSwipePeek() {
+    clearTimeout(_cartPeekTimer);
+    _cartPeekTimer = undefined;
+    _cartPeekAnimations.forEach((a) => { try { a.cancel(); } catch { /* уже снята */ } });
+    _cartPeekAnimations = [];
+}
+
+/**
+ * Первые два открытия корзины на телефоне: первая строка сама чуть отъезжает влево, показывая
+ * красный крестик под ней, и возвращается — так видно, что товар убирается свайпом.
+ * Без «меньше движения» / режима экономии, только там, где крестика удаления нет (телефон).
+ */
+export function maybePeekCartSwipe() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    if (hasLearnedCartSwipe()) return;
+    const peeks = Number(readCartHintStore(CART_SWIPE_PEEKS_KEY) || '0');
+    if (!(peeks < CART_SWIPE_MAX_PEEKS)) return;
+    const reduceMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rootEl = document.documentElement;
+    if (reduceMotion || (rootEl && rootEl.classList && rootEl.classList.contains('low-power-mode'))) return;
+
+    cancelCartSwipePeek();
+    _cartPeekTimer = setTimeout(() => {
+        const row = typeof document.querySelector === 'function' ? document.querySelector('#cartDropdown.active .cart-item-row') : null;
+        const surface = /** @type {HTMLElement | null} */ (row ? row.querySelector('.swipe-surface') : null);
+        const cross = /** @type {HTMLElement | null} */ (row ? row.querySelector('.swipe-cross-wrap') : null);
+        const removeBtn = row ? row.querySelector('.cart-item-remove') : null;
+        if (!surface || typeof surface.animate !== 'function') return;
+        // Есть видимый крестик (ПК) — подсказка не нужна
+        if (removeBtn && getComputedStyle(removeBtn).display !== 'none') return;
+        writeCartHintStore(CART_SWIPE_PEEKS_KEY, String(peeks + 1));
+        const timing = { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+        _cartPeekAnimations = [
+            surface.animate([
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-64px)', offset: 0.35 },
+                { transform: 'translateX(-64px)', offset: 0.6 },
+                { transform: 'translateX(0)' }
+            ], timing)
+        ];
+        if (cross && typeof cross.animate === 'function') {
+            _cartPeekAnimations.push(cross.animate([
+                { opacity: 0 },
+                { opacity: 0.9, offset: 0.35 },
+                { opacity: 0.9, offset: 0.6 },
+                { opacity: 0 }
+            ], timing));
+        }
+    }, 650);
+}
+
 /**
  * Определяет элемент поверхности свайпа для строки корзины.
  * @param {TouchEvent|Event} e
@@ -485,6 +574,7 @@ if (typeof window !== 'undefined') {
         cartSwipeArmed = false;
         cartState.cartSwipeStartX = cartSwipeStartX;
         cartState.cartSwipeCurrentX = cartSwipeCurrentX;
+        cancelCartSwipePeek();
         rowSurface.style.transition = 'none';
     };
 
@@ -531,6 +621,7 @@ if (typeof window !== 'undefined') {
 
         if (diff > 120) {
             if (typeof triggerHaptic === 'function') triggerHaptic('heavy');
+            markCartSwipeLearned();
             rowSurface.style.transform = 'translateX(-150%)';
             rowSurface.style.opacity = '0';
 

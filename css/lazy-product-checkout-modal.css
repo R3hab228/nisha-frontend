@@ -622,6 +622,32 @@
     color: var(--accent-red);
 }
 
+/* Подсказка под телефоном в оформлении: спокойная, пока человек ничего не нажал;
+   красная (с коротким «встряхиванием») — только после попытки оформить заказ без подтверждения. */
+#otpStatus.otp-status {
+    color: #9aa0a6;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    line-height: 1.45;
+    margin-top: 2px;
+}
+#otpStatus.otp-status.is-attention {
+    color: var(--accent-red);
+    animation: fieldErrorShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+/* Кнопка «Подтвердить» дважды мягко пульсирует — показывает, куда нажать */
+#btnGetOtp.otp-nudge { animation: otpNudgePulse 0.5s ease-in-out 2; }
+@keyframes otpNudgePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 0, 0); }
+    50% { transform: scale(1.04); box-shadow: 0 0 0 3px var(--accent-green), 0 0 14px rgba(0, 255, 0, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #otpStatus.otp-status.is-attention { animation: none; }
+    #btnGetOtp.otp-nudge { animation: none; box-shadow: 0 0 0 3px var(--accent-green); }
+}
+.low-power-mode #otpStatus.otp-status.is-attention { animation: none; }
+.low-power-mode #btnGetOtp.otp-nudge { animation: none; box-shadow: 0 0 0 3px var(--accent-green); }
+
 .input-field-error {
     border: 2px solid var(--accent-red) !important;
     box-shadow: 0 0 8px rgba(255, 0, 0, 0.45) !important;

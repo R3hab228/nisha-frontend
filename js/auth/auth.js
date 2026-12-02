@@ -7,6 +7,7 @@ import { store, storage } from '../../src/modules/index.js';
 import { invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeSupabase, getTurnstileApi, tSafe } from '../core/runtime-env.js';
 import { fetchOtpVerifiedStatus } from '../core/phone-proof.js';
+import { setOrderSubmitReady } from '../cart/checkout-phone-gate.js';
 
 // --- CLOUDFLARE TURNSTILE (CAPTCHA / BOT SHIELD) ---
 const locHost = (typeof window !== 'undefined' && window.location && window.location.hostname) || '';
@@ -338,10 +339,7 @@ function updateProposeAndCheckoutFields() {
     if (phone && isPhoneMatchingVerified(currentInputPhone, phone)) {
         window.otpVerified = true;
         otpVerified = true;
-        if (btnSubmit) {
-            btnSubmit.style.opacity = '1';
-            btnSubmit.style.pointerEvents = 'auto';
-        }
+        setOrderSubmitReady(btnSubmit, true);
         if (statusOtp) statusOtp.style.display = 'none';
         if (orderPhoneInput) {
             orderPhoneInput.classList.add('input-valid');
@@ -412,10 +410,7 @@ async function checkPhoneAuth() {
         otpVerified = true;
         window.otpVerified = true;
         if (_storage) _storage.set('nisha_last_phone', cleanPhone);
-        if (btnSubmit) {
-            btnSubmit.style.opacity = '1';
-            btnSubmit.style.pointerEvents = 'auto';
-        }
+        setOrderSubmitReady(btnSubmit, true);
         if (statusOtp) statusOtp.style.display = 'none';
         const phoneEl = document.getElementById('orderPhone');
         if (phoneEl) {
@@ -431,10 +426,7 @@ async function checkPhoneAuth() {
     // Блокируем кнопку заказа по умолчанию
     otpVerified = false;
     window.otpVerified = false;
-    if (btnSubmit) {
-        btnSubmit.style.opacity = '0.5';
-        btnSubmit.style.pointerEvents = 'none';
-    }
+    setOrderSubmitReady(btnSubmit, false);
 
     // Если номер короткий - просто показываем кнопку подтверждения
     if (!cleanPhone || cleanPhone.replace(/\D/g, '').length < 10) {
@@ -460,10 +452,7 @@ async function checkPhoneAuth() {
                 otpVerified = true;
                 window.otpVerified = true;
                 if (_storage) _storage.set('nisha_last_phone', cleanPhone);
-                if (btnSubmit) {
-                    btnSubmit.style.opacity = '1';
-                    btnSubmit.style.pointerEvents = 'auto';
-                }
+                setOrderSubmitReady(btnSubmit, true);
                 if (statusOtp) statusOtp.style.display = 'none';
                 const phoneEl = document.getElementById('orderPhone');
                 if (phoneEl) {

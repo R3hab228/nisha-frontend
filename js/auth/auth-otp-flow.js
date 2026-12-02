@@ -223,6 +223,7 @@ export async function runGenerateAndSendOTP(ctx) {
     const statusEl = document.getElementById('otpStatus');
     if (statusEl) {
         const botPromptText = tSafe('profile.go_to_bot_phone', "Перейдите в бота и нажмите 'СТАРТ' для подтверждения... ");
+        statusEl.classList.remove('is-attention');
         statusEl.innerHTML = botPromptText + ' ' + ctx.getWin95HourglassHtml(14);
     }
 

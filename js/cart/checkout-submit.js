@@ -19,6 +19,7 @@ import { syncCartToServer } from './cart-operations.js';
 import { _npNorm } from './novaposhta-helpers.js';
 import { ensureCityRef, ensureBranchRef } from './novaposhta-delivery.js';
 import { clearCheckoutDraft } from './checkout-form.js';
+import { nudgePhoneVerification } from './checkout-phone-gate.js';
 import { hasAction, invokeAction, registerActions, resolveAction } from '../core/action-registry.js';
 import { getRuntimeUser, getRuntimeProfile, getRuntimeFingerprint, getRuntimeStorage, getRuntimeSiteLang, tSafe } from '../core/runtime-env.js';
 import { clearAllBargainState } from '../core/bargain-storage.js';
@@ -130,8 +131,8 @@ async function submitOrderInternal() {
     const isVerified = Boolean(window.otpVerified || g.otpVerified);
     if (!isVerified) {
         trackAttempt('validation_failed', 'phone_unverified');
-        const verifyPhoneMsg = tSafe('checkout.verify_phone_first', 'Подтвердите номер телефона!');
-        showToast?.(verifyPhoneMsg, 'error');
+        // Без всплывающего тоста: подсказка «что сделать» появляется прямо у поля телефона (checkout-phone-gate.js)
+        nudgePhoneVerification();
         return;
     }
 

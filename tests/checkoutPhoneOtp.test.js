@@ -219,7 +219,8 @@ describe('Checkout Phone OTP Verification & Win95 Success Button State', () => {
 
         expect(window.otpVerified).toBe(false);
         expect(elements.btnSubmitOrder.style.opacity).toBe('0.5');
-        expect(elements.btnSubmitOrder.style.pointerEvents).toBe('none');
+        // Кнопка приглушена, но нажимается: нажатие подсказывает подтвердить номер (checkout-phone-gate.js)
+        expect(elements.btnSubmitOrder.style.pointerEvents).toBe('auto');
         expect(elements.btnGetOtp.classList.contains('btn-otp-success')).toBe(false);
         expect(elements.btnGetOtp.disabled).toBe(false);
     });

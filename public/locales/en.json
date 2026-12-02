@@ -81,7 +81,8 @@
       "empty_desc": "You haven't added anything yet.",
       "add_more": "Add items for",
       "free_unlocked": "[ FREE SHIPPING UNLOCKED ]",
-      "warning": "Items are not reserved and can be purchased by someone else until payment is made."
+      "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours.",
+      "swipe_hint": "← Swipe an item left to remove it from the cart"
     },
     "footer": {
       "visitors": "VISITORS:",
@@ -268,12 +269,13 @@
       "valid_phone": "Enter your full phone number (+380...)!"
     },
     "checkout": {
-      "desc": "Fill in shipping details. Reserved for 2 hours.",
+      "desc": "Fill in shipping details. Once you place the order, the item is held for you for 2 hours.",
       "name": "Full Name:",
       "phone": "Phone (REQUIRED):",
       "btn_otp": "Verify",
       "btn_otp_success": "SUCCESS ✓",
-      "otp_status": "Please verify your number first!",
+      "otp_status": "Verify your number in Telegram: one tap and you can place the order.",
+      "otp_status_attention": "To place the order, verify your number: tap \"Verify\" next to the phone field.",
       "city": "City (Nova Poshta):",
       "branch": "Branch or Postomat:",
       "promo": "Promo code (if any):",

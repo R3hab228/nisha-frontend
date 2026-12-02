@@ -636,7 +636,7 @@
 <button class=close-btn data-action=close-modal data-modal-id=checkoutModal aria-label="Закрыть окно">X</button>
 </div>
 <div class=form-layout id=checkoutFormLayout>
-<p style=margin:0;font-size:13px;color:#aaa data-i18n=checkout.desc>Заполните данные для отправки. Бронь 2 часа.</p>
+<p style=margin:0;font-size:13px;color:#aaa data-i18n=checkout.desc>Заполните данные для отправки. После оформления вещь закрепится за вами на 2 часа.</p>
 <input id=botTrap style=opacity:0;position:absolute;top:0;left:0;height:0;width:0;z-index:-1 tabindex=-1 autocomplete=off>
 <label data-i18n=checkout.name>ФИО Получателя:</label>
 <input id=orderName name=fullname class=form-input placeholder="Іванов Іван Іванович" data-i18n-ph="checkout.name_ph" autocomplete=name>
@@ -646,7 +646,7 @@
 <input type=tel id=orderPhone class=form-input placeholder=+380... inputmode=numeric>
 <button class="search-btn btn-target" id=btnGetOtp data-action="generate-and-send-otp" style="white-space:nowrap;padding:10px 15px;font-size:12px" data-i18n=checkout.btn_otp>Подтвердить</button>
 </div>
-<div id=otpStatus style="color:var(--accent-red);font-size:11px;font-family:var(--font-mono);line-height:1.4;margin-top:2px" data-i18n=checkout.otp_status>Сначала подтвердите номер для заказа!</div>
+<div id=otpStatus class=otp-status role=status aria-live=polite data-i18n=checkout.otp_status>Подтвердите номер в Telegram: один тап — и можно оформлять заказ.</div>
 </div>
 <label data-i18n=checkout.city>Город (Новая Почта):</label>
 <div class=np-input-wrap style="position:relative; z-index:35;">
@@ -692,7 +692,7 @@
 <span data-i18n=checkout.save_to_profile>Запомнить этот адрес в профиле</span>
 </label>
 </div>
-<button class="cart-checkout-btn btn-target" id=btnSubmitOrder data-action="submit-order" style=margin-top:15px;width:100%;opacity:.5;pointer-events:none data-i18n=checkout.btn_submit>ПОДТВЕРДИТЬ ЗАКАЗ</button>
+<button class="cart-checkout-btn btn-target" id=btnSubmitOrder data-action="submit-order" aria-disabled=true aria-describedby=otpStatus style=margin-top:15px;width:100%;opacity:.5 data-i18n=checkout.btn_submit>ПОДТВЕРДИТЬ ЗАКАЗ</button>
 </div>
 </div>
 </div>

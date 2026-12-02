@@ -82,7 +82,8 @@
         "empty_desc": "Ви ще нічого не додали.",
         "add_more": "Додай ще на",
         "free_unlocked": "[ ДОСТАВКА БЕЗКОШТОВНА ]",
-        "warning": "Товари не заброньовані і можуть бути куплені кимось іншим до моменту оплати."
+        "warning": "Поки замовлення не оформлене, річ може купити хтось інший. Після оформлення тримаємо її за вами 2 години.",
+        "swipe_hint": "← Свайпніть товар вліво, щоб прибрати його з кошика"
       },
       "footer": {
         "visitors": "VISITORS:",
@@ -269,12 +270,13 @@
         "valid_phone": "Введіть повний номер телефону (+380...)!"
       },
       "checkout": {
-        "desc": "Заповніть дані для відправки. Бронь 2 години.",
+        "desc": "Заповніть дані для відправки. Після оформлення річ закріпиться за вами на 2 години.",
         "name": "ПІБ Одержувача:",
         "phone": "Телефон (ОБОВ'ЯЗКОВО):",
         "btn_otp": "Підтвердити",
         "btn_otp_success": "УСПІХ ✓",
-        "otp_status": "Спершу підтвердіть номер для замовлення!",
+        "otp_status": "Підтвердіть номер у Telegram: один тап — і можна оформлювати замовлення.",
+        "otp_status_attention": "Щоб оформити замовлення, підтвердіть номер: натисніть «Підтвердити» поруч із телефоном.",
         "city": "Місто (Нова Пошта):",
         "branch": "Відділення або Поштомат:",
         "promo": "Промокод (якщо є):",
@@ -781,7 +783,8 @@
         "empty_desc": "Вы еще ничего не добавили.",
         "add_more": "Добавь еще на",
         "free_unlocked": "[ ДОСТАВКА БЕСПЛАТНА ]",
-        "warning": "Товары не забронированы и могут быть куплены кем-то другим до момента оплаты."
+        "warning": "Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа.",
+        "swipe_hint": "← Свайпните товар влево, чтобы убрать его из корзины"
       },
       "footer": {
         "visitors": "VISITORS:",
@@ -968,12 +971,13 @@
         "valid_phone": "Введите полный номер телефона (+380...)!"
       },
       "checkout": {
-        "desc": "Заполните данные для отправки. Бронь 2 часа.",
+        "desc": "Заполните данные для отправки. После оформления вещь закрепится за вами на 2 часа.",
         "name": "ФИО Получателя:",
         "phone": "Телефон (ОБЯЗАТЕЛЬНО):",
         "btn_otp": "Подтвердить",
         "btn_otp_success": "УСПЕХ ✓",
-        "otp_status": "Сначала подтвердите номер для заказа!",
+        "otp_status": "Подтвердите номер в Telegram: один тап — и можно оформлять заказ.",
+        "otp_status_attention": "Чтобы оформить заказ, подтвердите номер: нажмите «Подтвердить» рядом с телефоном.",
         "city": "Город (Новая Почта):",
         "branch": "Отделение или Почтомат:",
         "promo": "Промокод (если есть):",
@@ -1480,7 +1484,8 @@
         "empty_desc": "You haven't added anything yet.",
         "add_more": "Add items for",
         "free_unlocked": "[ FREE SHIPPING UNLOCKED ]",
-        "warning": "Items are not reserved and can be purchased by someone else until payment is made."
+        "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours.",
+        "swipe_hint": "← Swipe an item left to remove it from the cart"
       },
       "footer": {
         "visitors": "VISITORS:",
@@ -1667,12 +1672,13 @@
         "valid_phone": "Enter your full phone number (+380...)!"
       },
       "checkout": {
-        "desc": "Fill in shipping details. Reserved for 2 hours.",
+        "desc": "Fill in shipping details. Once you place the order, the item is held for you for 2 hours.",
         "name": "Full Name:",
         "phone": "Phone (REQUIRED):",
         "btn_otp": "Verify",
         "btn_otp_success": "SUCCESS ✓",
-        "otp_status": "Please verify your number first!",
+        "otp_status": "Verify your number in Telegram: one tap and you can place the order.",
+        "otp_status_attention": "To place the order, verify your number: tap \"Verify\" next to the phone field.",
         "city": "City (Nova Poshta):",
         "branch": "Branch or Postomat:",
         "promo": "Promo code (if any):",
