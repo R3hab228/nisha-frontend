@@ -229,7 +229,7 @@ html[data-theme="winter"] .system-status-bar {
     border-right-color: #7d8794;
 }
 html[data-theme="winter"] .system-status-bar .status-sale { color: #c8102e; }
-html[data-theme="winter"] .system-status-bar .status-hot { color: #c2185b; }
+html[data-theme="winter"] .system-status-bar .status-hot { color: #4a80f5; } /* как «Мої замовлення» */
 html[data-theme="winter"] .system-status-bar .status-top { color: #6a3fc0; }
 html[data-theme="winter"] .system-status-bar .status-bid { color: #0a7d55; }
 html[data-theme="winter"] .system-status-bar .status-divider { background: #9aa6b8; }
@@ -999,10 +999,9 @@ html[data-theme="winter"] .fav-star-modal::before {
 }
 html[data-theme="winter"] .fav-star.active::before,
 html[data-theme="winter"] .fav-star-modal.active::before { background-size: 150% 150%, auto; }
-@media (hover: hover) {
-    html[data-theme="winter"] .fav-star:hover::before,
-    html[data-theme="winter"] .fav-star-modal:hover::before { background-size: 150% 150%, auto; }
-}
+/* Наведение мышью ничего не меняет: снежинка не заливается и не увеличивается — только клик */
+html[data-theme="winter"] .fav-star:hover,
+html[data-theme="winter"] .fav-star-modal:hover { transform: none; }
 @media (prefers-reduced-motion: reduce) {
     html[data-theme="winter"] .fav-star::before,
     html[data-theme="winter"] .fav-star-modal::before { transition: none; }
