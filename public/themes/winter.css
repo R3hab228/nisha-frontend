@@ -63,14 +63,11 @@ html[data-theme="winter"] .close-btn:active,
 html[data-theme="winter"] #modalBtnLogin:active { background-color: #e6d6bc; }
 
 /* ---------- Плашка размера на карточке: сливовый фон + лавандовый текст ----------
-   Размер — ключевой параметр при выборе, поэтому плашка заметно отделена от серого текста карточки.
-   Контраст текста к фону ~9:1. */
+   Начертание как в классике (без жирности), меняются только цвета. Контраст текста к фону ~9:1. */
 html[data-theme="winter"] .item-size {
     background-color: #2a1b33;
     color: #c9c0ff;
     border-color: #4a3560;
-    font-weight: 700;
-    letter-spacing: 0.3px;
 }
 html[data-theme="winter"] .sold-out .item-size {
     background-color: #1a1420;
@@ -78,11 +75,9 @@ html[data-theme="winter"] .sold-out .item-size {
     border-color: #2f2540;
 }
 
-/* ---------- Счётчики в фильтрах: приглушённая лаванда в маленьком чипе Win95 ----------
-   Вместо тревожного красного; красный остаётся только для скидок и избранного.
+/* ---------- Счётчики в фильтрах: цифры прежнего цвета (как в классике) в маленьком чипе Win95 ----------
    Тёмно-сливовый фон и рамка отделяют число от названия категории. */
 html[data-theme="winter"] .filter-count-badge {
-    color: #b3a8f0 !important;
     display: inline-block;
     padding: 0 4px;
     line-height: 1.45;
