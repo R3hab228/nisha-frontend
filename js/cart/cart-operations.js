@@ -196,7 +196,9 @@ export function addToCartWithAnimation(itemId, btnElement, event) {
         requestAnimationFrame(() => {
             flyingImg.style.left = '20px';
             flyingImg.style.top = `${window.innerHeight - 60}px`;
-            flyingImg.style.transform = 'scale(0.1) rotate(360deg)';
+            // Зимняя тема: летит подарок с пиксельным бантом — без вращения, чтобы пиксели оставались ровными
+            const isWinter = document.documentElement.getAttribute('data-theme') === 'winter';
+            flyingImg.style.transform = isWinter ? 'scale(0.2)' : 'scale(0.1) rotate(360deg)';
             flyingImg.style.opacity = '0.3';
         });
     });

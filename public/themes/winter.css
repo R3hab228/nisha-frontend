@@ -1007,3 +1007,147 @@ html[data-theme="winter"] .fav-star-modal.active::before { background-size: 150%
     html[data-theme="winter"] .fav-star::before,
     html[data-theme="winter"] .fav-star-modal::before { transition: none; }
 }
+
+/* ==========================================================================
+   ГИРЛЯНДА В ШАПКЕ: пиксельный провод с лампочками по верхнему краю.
+   Огоньки по очереди гаснут и загораются (шаг 0.8 с), без свечений; ночью — чуть ярче.
+   Декоративная: клики не перехватывает, текст шапки не задевает.
+   ========================================================================== */
+html[data-theme="winter"] header:not(.driver-popover-title) { position: relative; }
+html[data-theme="winter"] header:not(.driver-popover-title)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 16px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.88;
+    image-rendering: pixelated;
+    background: url('/themes/garland.svg') repeat-x 0 0 / 96px 16px;
+}
+html[data-theme="winter"].winter-night header:not(.driver-popover-title)::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] header:not(.driver-popover-title)::after { background-image: url('/themes/garland-still.svg'); }
+}
+html[data-theme="winter"].low-power-mode header:not(.driver-popover-title)::after { background-image: url('/themes/garland-still.svg'); }
+
+/* ==========================================================================
+   ТОВАР ЛЕТИТ В КОРЗИНУ ПОДАРКОМ: фото внутри (тот же размер 60×60), ягодная лента крестом
+   и пиксельный бант сверху. Летит по дуге и уменьшается без вращения — пиксели остаются ровными.
+   ========================================================================== */
+html[data-theme="winter"] .flying-item {
+    border: 2px solid #7a0f3a;
+    border-radius: 2px;
+    transition:
+        transform 0.85s cubic-bezier(0.55, 0, 0.85, 0.6),
+        opacity 0.85s ease-in,
+        left 0.85s cubic-bezier(0.3, 0, 0.7, 1),
+        top 0.85s cubic-bezier(0.5, -0.6, 0.8, 1);
+}
+html[data-theme="winter"] .flying-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, transparent 24px, #7a0f3a 24px 25px, #c2185b 25px 27px, #f0a8c4 27px 28px, #c2185b 28px 31px, #7a0f3a 31px 32px, transparent 32px),
+        linear-gradient(180deg, transparent 24px, #7a0f3a 24px 25px, #f0a8c4 25px 26px, #c2185b 26px 31px, #7a0f3a 31px 32px, transparent 32px);
+}
+html[data-theme="winter"] .flying-item::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    width: 28px;
+    height: 14px;
+    margin-left: -14px;
+    image-rendering: pixelated;
+    background: url('/themes/gift-bow.svg') no-repeat 0 0 / 28px 14px;
+}
+
+/* ==========================================================================
+   ПОЛОСЫ ПРОКРУТКИ (только ПК): графитовая дорожка, кремовый ползунок Win95
+   со светлой кромкой сверху-слева и тёмной снизу-справа.
+   ========================================================================== */
+@media (min-width: 901px) and (pointer: fine) {
+    html[data-theme="winter"]::-webkit-scrollbar,
+    html[data-theme="winter"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+    html[data-theme="winter"]::-webkit-scrollbar-track,
+    html[data-theme="winter"] ::-webkit-scrollbar-track {
+        background: #0b0b0d;
+        border-left: 1px solid #2b2f36;
+    }
+    html[data-theme="winter"]::-webkit-scrollbar-thumb,
+    html[data-theme="winter"] ::-webkit-scrollbar-thumb {
+        background: #f5ecdc;
+        border: 1px solid;
+        border-color: #fffaf0 #8b7d66 #8b7d66 #fffaf0;
+        border-radius: 0;
+    }
+    html[data-theme="winter"]::-webkit-scrollbar-thumb:hover,
+    html[data-theme="winter"] ::-webkit-scrollbar-thumb:hover { background: #fff6e6; }
+    html[data-theme="winter"]::-webkit-scrollbar-thumb:active,
+    html[data-theme="winter"] ::-webkit-scrollbar-thumb:active { background: #e8dcc6; }
+    html[data-theme="winter"]::-webkit-scrollbar-corner,
+    html[data-theme="winter"] ::-webkit-scrollbar-corner { background: #0b0b0d; }
+}
+/* Firefox не знает ::-webkit-scrollbar — те же цвета стандартным свойством (Chrome его не видит, иначе отключил бы Win95-ползунок). */
+@supports (-moz-appearance: none) {
+    html[data-theme="winter"] { scrollbar-color: #f5ecdc #0b0b0d; }
+}
+
+/* ==========================================================================
+   ЖИВОЙ ПОИСК: окно Win95 с графитовой рамкой, как остальные выпадающие списки.
+   Наведение — сливовая строка с лавандовой меткой, совпадение — лаванда, без зелёных свечений.
+   ========================================================================== */
+html[data-theme="winter"] .live-search-dropdown,
+html[data-theme="winter"] #liveSearchDropdown,
+html[data-theme="winter"] #liveSearchDropdown[popover],
+html[data-theme="winter"] #liveSearchDropdown:popover-open {
+    background: #0b0b0d !important;
+    background-color: #0b0b0d !important;
+    border: 2px solid #545a63 !important;
+    border-top: none !important;
+    box-shadow: 0 10px 24px #000 !important;
+}
+/* Поле поиска с открытым списком — лавандовая рамка, как у раскрытых выпадающих списков */
+html[data-theme="winter"] .search-input:focus { border-color: #a99cf5; }
+html[data-theme="winter"] .live-search-item,
+html[data-theme="winter"] .search-history-item { border-bottom-color: #1d2026; }
+html[data-theme="winter"] .live-search-item:hover,
+html[data-theme="winter"] .search-history-item:hover {
+    background: #2a1b33;
+    color: #e4ecf3;
+    box-shadow: inset 2px 0 0 #a99cf5;
+}
+html[data-theme="winter"] .live-search-img { border-color: #2b2f36; }
+html[data-theme="winter"] .live-search-title { color: #e4ecf3; }
+html[data-theme="winter"] .live-search-title span[style] {
+    color: #c9c0ff !important;
+    background: #2a1b33 !important;
+}
+html[data-theme="winter"] .live-search-price { color: #2fd59a; }
+html[data-theme="winter"] .live-search-price span[style*="text-shadow"] {
+    color: #2fd59a !important;
+    text-shadow: none !important;
+}
+html[data-theme="winter"] .live-search-bargain-badge,
+html[data-theme="winter"] .live-search-item:hover .live-search-bargain-badge {
+    color: #a99cf5 !important;
+    text-shadow: none !important;
+}
+html[data-theme="winter"] .live-search-item:hover .live-search-bargain-badge { color: #c9c0ff !important; }
+html[data-theme="winter"] .live-search-reserved-badge {
+    color: #f5ecdc;
+    border-color: #f5ecdc;
+    background: #0b0b0d;
+    box-shadow: none;
+}
+html[data-theme="winter"] .search-history-title {
+    background: #111216;
+    border-bottom-color: #1d2026;
+    color: #8b919a;
+}
+html[data-theme="winter"] .search-history-item { color: #b9c1cb; }
+html[data-theme="winter"] .search-history-clear { color: #ff4d6d; }

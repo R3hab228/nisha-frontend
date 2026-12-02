@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 8" width="96" height="16" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: пиксельная гирлянда шапки — огоньки по очереди гаснут и загораются, без свечения. -->
+<style>
+.b1{animation:g1 2.4s step-end infinite}.b2{animation:g2 2.4s step-end infinite}.b3{animation:g3 2.4s step-end infinite}
+@keyframes g1{0%{opacity:0}33.33%{opacity:1}}
+@keyframes g2{0%{opacity:1}33.33%{opacity:0}66.67%{opacity:1}}
+@keyframes g3{0%{opacity:1}66.67%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.b{animation:none}}
+</style>
+<path fill="#3f7a5c" d="M0 0h4v1h-4zM45 0h3v1h-3zM4 1h9v1h-9zM36 1h9v1h-9zM13 2h23v1h-23z"/>
+<path fill="#b9c1cb" d="M8 2h1v1h-1zM40 2h1v1h-1zM24 3h1v1h-1z"/>
+<path fill="#5a0c2c" d="M7 3h3v1h-3zM7 4h3v1h-3zM7 5h3v1h-3zM8 6h1v1h-1z"/>
+<path fill="#124a37" d="M23 4h3v1h-3zM23 5h3v1h-3zM23 6h3v1h-3zM24 7h1v1h-1z"/>
+<path fill="#3a3366" d="M39 3h3v1h-3zM39 4h3v1h-3zM39 5h3v1h-3zM40 6h1v1h-1z"/>
+<g class="b b1"><path fill="#c2185b" d="M9 3h1v1h-1zM9 4h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1z"/><path fill="#ff4d6d" d="M8 3h1v1h-1zM7 4h2v1h-2zM7 5h2v1h-2z"/><path fill="#ffd1dc" d="M7 3h1v1h-1z"/></g>
+<g class="b b2"><path fill="#1fa877" d="M25 4h1v1h-1zM25 5h1v1h-1zM25 6h1v1h-1zM24 7h1v1h-1z"/><path fill="#45e0aa" d="M24 4h1v1h-1zM23 5h2v1h-2zM23 6h2v1h-2z"/><path fill="#d6fff0" d="M23 4h1v1h-1z"/></g>
+<g class="b b3"><path fill="#8d7fe6" d="M41 3h1v1h-1zM41 4h1v1h-1zM41 5h1v1h-1zM40 6h1v1h-1z"/><path fill="#c9c0ff" d="M40 3h1v1h-1zM39 4h2v1h-2zM39 5h2v1h-2z"/><path fill="#f1eeff" d="M39 3h1v1h-1z"/></g>
+</svg>

@@ -124,7 +124,7 @@ describe('зимние эффекты (winter-fx)', () => {
 
 describe('зимние пиксельные ассеты и стили', () => {
     const winterCss = read(themes('winter.css'));
-    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh'];
+    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute', 'np-sleigh', 'garland'];
 
     it('у каждой анимации есть статичная версия; SVG безопасны и лёгкие', () => {
         for (const name of pairs) {
@@ -273,5 +273,37 @@ describe('зимние пиксельные ассеты и стили', () => {
         const css = read(path.join(ROOT, 'css', '08-profile-and-pwa.css'));
         expect(css).toMatch(/\.profile-theme-state::before\s*\{[^}]*margin-right/);
         expect(css).toMatch(/\.profile-theme-state::after\s*\{[^}]*margin-left/);
+    });
+    it('гирлянда, подарок в корзину, полосы прокрутки, живой поиск и кнопки окна 404', () => {
+        const block = (sel) => {
+            const i = winterCss.indexOf(sel + ' {');
+            expect(i, sel).toBeGreaterThan(-1);
+            return winterCss.slice(i, winterCss.indexOf('}', i));
+        };
+        // гирлянда: поверх шапки, не перехватывает клики, ночью ярче, в экономии — статичная
+        const garland = block('html[data-theme="winter"] header:not(.driver-popover-title)::after');
+        expect(garland).toMatch(/pointer-events: none/);
+        expect(garland).toContain("url('/themes/garland.svg') repeat-x 0 0 / 96px 16px");
+        expect(winterCss).toContain('.winter-night header:not(.driver-popover-title)::after { opacity: 1; }');
+        expect(winterCss).toContain(".low-power-mode header:not(.driver-popover-title)::after { background-image: url('/themes/garland-still.svg'); }");
+        // подарок: лента крестом и пиксельный бант; в зиме летит без вращения
+        expect(block('html[data-theme="winter"] .flying-item::after')).toContain("url('/themes/gift-bow.svg') no-repeat 0 0 / 28px 14px");
+        const bow = read(themes('gift-bow.svg'));
+        expect(bow).toContain('viewBox="0 0 14 7" width="28" height="14"');
+        expect(bow).not.toMatch(/<script|\son\w+=|href=/i);
+        const ops = read(path.join(ROOT, 'js', 'cart', 'cart-operations.js'));
+        expect(ops).toContain("isWinter ? 'scale(0.2)' : 'scale(0.1) rotate(360deg)'");
+        // полосы прокрутки: кремовый ползунок Win95 только на ПК; Firefox — через @supports, чтобы Chrome не потерял стиль
+        expect(winterCss).toContain('@media (min-width: 901px) and (pointer: fine)');
+        expect(winterCss).toMatch(/::-webkit-scrollbar-thumb \{\s*background: #f5ecdc;[^}]*border-color: #fffaf0 #8b7d66 #8b7d66 #fffaf0/);
+        expect(winterCss).toMatch(/@supports \(-moz-appearance: none\) \{\s*html\[data-theme="winter"\] \{ scrollbar-color: #f5ecdc #0b0b0d; \}/);
+        // живой поиск: графитовая рамка (перебивает !important классики), без зелёных свечений
+        expect(winterCss).toMatch(/#liveSearchDropdown:popover-open \{\s*background: #0b0b0d !important;[^}]*border: 2px solid #545a63 !important/);
+        expect(winterCss).toMatch(/\.live-search-price span\[style\*="text-shadow"\] \{[^}]*text-shadow: none !important/);
+        // 404: три кнопки 11×9 на целом масштабе ×2, значки по центру
+        expect(read(themes('window-buttons.svg'))).toContain('viewBox="0 0 35 9" width="70" height="18"');
+        const page404 = read(path.join(ROOT, '404.html'));
+        expect(page404).toMatch(/width: 70px;\s*height: 18px;/);
+        expect(page404).toContain("url('/themes/window-buttons.svg') no-repeat 0 0 / 70px 18px");
     });
 });
