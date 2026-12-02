@@ -67,9 +67,8 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(block).toMatch(/\.legal-links-col a \{ display: flex;[^}]*min-height: 42px;/);
         expect(block).toMatch(/\.legal-links-col a \+ a::before \{ content: none; \}/);
         expect(block).toMatch(/\.footer-contacts-btns \{ gap: 18px; \}/);
-        const css = read('css/01-base-and-catalog.css');
         expect(css).toMatch(/\.footer-contacts-btns \{ display: flex; justify-content: center; align-items: center; gap: 26px; \}/);
         expect(css).not.toMatch(/footer-contacts-btns \{ display: contents/);
-        expect(block).toMatch(/\.legal-info \.footer-contacts-btns a \{ display: flex;[^}]*min-height: 44px;[^}]*font-size: 12px;/);
+        expect(block).toMatch(/\.legal-info \.footer-contacts-btns a \{ display: flex;[^}]*min-height: 44px;[^}]*font-size: 13px;/);
     });
 });
