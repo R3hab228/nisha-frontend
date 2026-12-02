@@ -127,9 +127,10 @@ test.describe('NISHA STORE — Production Smoke E2E', () => {
         await expect(firstCard).toBeVisible({ timeout: 15000 });
 
         // 1. Active filter chips: enable "Only Sale" or search -> chip appears -> click removes it
+        // Ввод показывает живую подсказку; фильтр каталога (и чип) применяется по Enter
         const searchInput = page.locator('#mainSearch');
         await searchInput.fill('nike');
-        await page.waitForTimeout(350);
+        await searchInput.press('Enter');
 
         const searchChip = page.locator('#activeFiltersBar .filter-chip[data-filter-type="search"]');
         await expect(searchChip).toBeVisible({ timeout: 5000 });
@@ -154,8 +155,11 @@ test.describe('NISHA STORE — Production Smoke E2E', () => {
             await slideLink.click();
             const pswpCloseBtn = page.locator('.pswp__button--close');
             if (await pswpCloseBtn.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false)) {
-                await pswpCloseBtn.click();
-                await expect(page.locator('.pswp')).toBeHidden({ timeout: 5000 });
+                // PhotoSwipe игнорирует закрытие во время 200-мс анимации открытия — повторяем клик, пока галерея не закроется
+                await expect(async () => {
+                    if (await pswpCloseBtn.isVisible()) await pswpCloseBtn.click();
+                    await expect(page.locator('.pswp')).toBeHidden({ timeout: 1000 });
+                }).toPass({ timeout: 8000 });
                 await page.waitForTimeout(300);
                 await expect(productModal).toBeVisible();
             }
@@ -267,7 +271,8 @@ test.describe('NISHA STORE — Production Smoke E2E', () => {
 
         const firstPrice = page.locator('#itemsGrid .item-card:not(.skeleton-card) .item-price').first();
         await expect(firstPrice).toBeVisible({ timeout: 15000 });
-        await expect(firstPrice).toContainText('₴');
+        // Гривна в каталоге отображается как «грн» (раньше «₴») — принимаем оба формата
+        await expect(firstPrice).toContainText(/₴|грн/);
 
         // Cycle UAH -> USD -> EUR via the public currency API and verify live DOM + cookie persistence
         await page.evaluate(() => window.cycleCurrency?.());

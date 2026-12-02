@@ -55,7 +55,10 @@ describe('Automated Locale Sync & Lazy Checkout Auth OTP Split', () => {
 
         expect(authSrc).toContain("import('./auth-otp-flow.js')");
         expect(authSrc).not.toContain('generate_secure_otp');
-        expect(otpFlowSrc).toContain('generate_secure_otp');
+        // OTP-запись создаёт сервер; браузер больше не вызывает функции базы напрямую
+        expect(otpFlowSrc).not.toContain("rpc('generate_secure_otp'");
+        expect(otpFlowSrc).toContain('/api/auth/telegram-link-token');
+        expect(otpFlowSrc).not.toContain('start=otp_');
         expect(otpFlowSrc).toContain('export async function runGenerateAndSendOTP');
         expect(viteConfigSrc).toContain('auth-otp-flow');
         expect(viteConfigSrc).toContain('syncLocalesPlugin');

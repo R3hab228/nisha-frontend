@@ -171,39 +171,13 @@ export async function runGenerateAndSendOTP(ctx) {
     stopOtpCountdown();
     otpInterval = setInterval(updateOtpBtnText, 1000);
 
-    // 4. Генерация кода в базе
-    let otpError = null;
-    try {
-        const genRes = await sb.rpc('generate_secure_otp', { p_phone: cleanPhone });
-        otpError = genRes?.error || null;
-    } catch (err) {
-        otpError = err;
-    }
-    // Ожидающую OTP-запись теперь создаёт и сервер (/api/auth/telegram-link-token).
-    // Блокируем поток только на BLACKLISTED; прочие ошибки прямого RPC (в т.ч. отозванные права anon) не фатальны.
-    if (otpError && !/BLACKLISTED/i.test(String(otpError?.message || ''))) {
-        console.warn('[OTP] generate_secure_otp skipped, server will create pending OTP:', otpError);
-        otpError = null;
-    }
-    if (otpError) {
-        const errText = String(otpError?.message || '');
-        if (/BLACKLISTED/i.test(errText)) {
-            const statusEl = document.getElementById('otpStatus');
-            const secBlockedText = tSafe('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН');
-            if (statusEl) statusEl.innerHTML = `<span class="otp-status-blocked">${secBlockedText}</span>`;
-            showToast(tSafe('auth.access_denied', 'Доступ запрещен'), 'error');
-        } else {
-            showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-        }
-        stopOtpCountdown();
-        ctx.setOtpButtonDefault(btnOtp);
-        return;
-    }
-
-    // 5. Получаем одноразовый токен и открываем Telegram-бота
+    // 4. Сервер (/api/auth/telegram-link-token) создаёт ожидающую OTP-запись, проверяет чёрный список
+    //    и выдаёт одноразовую ссылку на бота. Прямых вызовов функций базы из браузера больше нет.
     const payloadPhone = cleanPhone.replace('+', '');
     const activeUser = ctx.getActiveUser();
     let tgLink = '';
+    let isServerBlacklisted = false;
+    let isRateLimited = false;
     try {
         const client = (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function')
             ? window.apiClient
@@ -213,7 +187,11 @@ export async function runGenerateAndSendOTP(ctx) {
                 type: 'otp',
                 phone: cleanPhone
             }, { timeout: 8000, retries: 1 });
-            if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
+            if (tokenRes && tokenRes.code === 'BLACKLISTED') {
+                isServerBlacklisted = true;
+            } else if (tokenRes && (tokenRes.code === 'RATE_LIMITED' || tokenRes._status === 429)) {
+                isRateLimited = true;
+            } else if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
                 tgLink = tokenRes.botUrl;
                 // Гость: сохраняем proof-токен — после подтверждения в боте он даёт доступ к заказам ТОЛЬКО этому браузеру
                 if (!activeUser && typeof tokenRes.token === 'string' && /^otpt_[A-Za-z0-9_-]{16,48}$/.test(tokenRes.token)) {
@@ -231,19 +209,28 @@ export async function runGenerateAndSendOTP(ctx) {
             }
         }
     } catch (tokenErr) {
-        console.warn('[OTP] telegram-link-token fallback:', tokenErr);
+        console.warn('[OTP] telegram-link-token failed:', tokenErr);
+    }
+
+    if (isServerBlacklisted) {
+        const statusEl = document.getElementById('otpStatus');
+        const secBlockedText = tSafe('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН');
+        if (statusEl) statusEl.innerHTML = `<span class="otp-status-blocked">${secBlockedText}</span>`;
+        showToast(tSafe('auth.access_denied', 'Доступ запрещен'), 'error');
+        stopOtpCountdown();
+        ctx.setOtpButtonDefault(btnOtp);
+        return;
     }
 
     if (!tgLink) {
-        if (!activeUser || !activeUser.id) {
-            // Гостевой фоллбэк без UUID (не изменяет profiles)
-            tgLink = `https://t.me/nisha_store1_bot?start=otp_${payloadPhone}`;
-        } else {
-            showToast(tSafe('checkout.promo_error', 'Ошибка сервера'), 'error');
-            stopOtpCountdown();
-            ctx.setOtpButtonDefault(btnOtp);
-            return;
-        }
+        // Без серверного токена не открываем бота: старая ссылка с номером телефона в параметре start светила его в URL
+        // и не давала гостю доступ к заказам (нет proof-токена). Просим повторить через несколько секунд.
+        showToast(isRateLimited
+            ? tSafe('auth.otp_rate_limited', 'Слишком много попыток. Подождите минуту и повторите.')
+            : tSafe('auth.otp_server_retry', 'Сервер подтверждения недоступен. Повторите через несколько секунд.'), 'error');
+        stopOtpCountdown();
+        ctx.setOtpButtonDefault(btnOtp);
+        return;
     }
 
     if (/android|iphone|ipad|ipod/i.test(navigator.userAgent.toLowerCase())) {

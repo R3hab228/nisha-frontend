@@ -16,6 +16,8 @@ import {
     getNovaPoshtaTrackingUrl,
     getOrderTabBucket,
     getSelectedOrderIds,
+    setCurrentOrderTab,
+    setOrdersData,
     toggleOrderSelection
 } from './orders-state.js';
 import {
@@ -70,7 +72,10 @@ const ORDER_WINDOW_EXPORTS = {
     syncOrdersSelectionToolbar,
     renderFilteredOrders,
     hydrateVisibleOrderTracking,
-    refreshOrderTracking
+    refreshOrderTracking,
+    // Сеттеры локального состояния отображения (используются E2E-смоуком для синтетического заказа с ТТН)
+    setOrdersData,
+    setCurrentOrderTab
 };
 
 const ORDER_REGISTRY_ACTIONS = {

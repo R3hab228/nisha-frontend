@@ -531,7 +531,6 @@ export async function saveContactFromInput(type, isModal = false) {
 
     let clean = '';
     let rpcAvailVal = '';
-    let otpTarget = '';
     let tokenPayload = null;
 
     if (isPhone) {
@@ -553,7 +552,6 @@ export async function saveContactFromInput(type, isModal = false) {
             }
         } catch {}
         rpcAvailVal = clean;
-        otpTarget = clean;
         tokenPayload = { type: 'otp', phone: clean };
     } else {
         const rawVal = input.value.trim().replace(/^(https?:\/\/)?(www\.)?t\.me\//i, '@');
@@ -566,7 +564,6 @@ export async function saveContactFromInput(type, isModal = false) {
         clean = '@' + cleanUser;
         const cleanLower = cleanUser.toLowerCase();
         rpcAvailVal = cleanUser;
-        otpTarget = `tg_${cleanLower}`;
         tokenPayload = { type: 'tg', username: cleanLower };
     }
 
@@ -597,44 +594,18 @@ export async function saveContactFromInput(type, isModal = false) {
         saveBtn.innerHTML = getHourglass(14);
     }
 
-    try {
-        const { error: rawOtpError } = await sb.rpc('generate_secure_otp', { p_phone: otpTarget });
-        // Ожидающую OTP-запись создаёт и сервер (/api/auth/telegram-link-token): фатальна только блокировка номера
-        const otpError = rawOtpError && /BLACKLISTED/i.test(String(rawOtpError?.message || '')) ? rawOtpError : null;
-        if (rawOtpError && !otpError) {
-            console.warn(`OTP generate skipped (${type}), server will create pending OTP:`, rawOtpError);
-        }
-        if (otpError) {
-            console.error(`OTP generate error (${type}):`, otpError);
-            const isBlockedErr = /BLACKLISTED/i.test(String(otpError?.message || ''));
-            notifyToast(
-                isBlockedErr
-                    ? tProfile('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН')
-                    : tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'),
-                'error'
-            );
-            if (saveBtn) {
-                saveBtn.disabled = false;
-                saveBtn.textContent = '✓';
-            }
-            return;
-        }
-    } catch (e) {
-        console.error(`OTP RPC error (${type}):`, e);
-        notifyToast(tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'), 'error');
-        if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.textContent = '✓';
-        }
-        return;
-    }
-
+    // Сервер создаёт ожидающую OTP-запись, проверяет чёрный список и выдаёт одноразовую ссылку на бота
     let tgLink = '';
+    let tokenFailCode = '';
     try {
         if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
             const tokenRes = await window.apiClient.post('/api/auth/telegram-link-token', tokenPayload, { timeout: 8000, retries: 1 });
             if (tokenRes && typeof tokenRes.botUrl === 'string' && /^https:\/\/t\.me\/[a-zA-Z0-9_/?=&%-]+$/.test(tokenRes.botUrl)) {
                 tgLink = tokenRes.botUrl;
+            } else if (tokenRes && tokenRes.code === 'BLACKLISTED') {
+                tokenFailCode = 'BLACKLISTED';
+            } else if (tokenRes && (tokenRes.code === 'RATE_LIMITED' || tokenRes._status === 429)) {
+                tokenFailCode = 'RATE_LIMITED';
             }
         }
     } catch (e) {
@@ -642,7 +613,14 @@ export async function saveContactFromInput(type, isModal = false) {
     }
 
     if (!tgLink) {
-        notifyToast(tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'), 'error');
+        notifyToast(
+            tokenFailCode === 'BLACKLISTED'
+                ? tProfile('profile.security_blocked', '[!] ОШИБКА БЕЗОПАСНОСТИ: ВАШ НОМЕР ЗАБЛОКИРОВАН')
+                : tokenFailCode === 'RATE_LIMITED'
+                    ? tProfile('auth.otp_rate_limited', 'Слишком много попыток. Подождите минуту и повторите.')
+                    : tProfile('profile.otp_server_err', 'Ошибка сервера при генерации кода'),
+            'error'
+        );
         if (saveBtn) {
             saveBtn.disabled = false;
             saveBtn.textContent = '✓';

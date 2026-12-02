@@ -75,6 +75,35 @@ function pagesHeadersPlugin() {
   };
 }
 
+// Жёсткий бюджет размера чанков вместо общего предупреждения Vite:
+// любой JS-чанк больше CHUNK_BUDGET_KB валит сборку, кроме явно разрешённых ленивых чанков.
+// feature-heic (~3.2 MB, WASM-декодер libheif) грузится ТОЛЬКО когда пользователь выбрал .heic/.heif,
+// а нативный декодер браузера не справился; декодирование идёт во внутреннем Web Worker библиотеки.
+const CHUNK_BUDGET_KB = 1000;
+const LAZY_OVERSIZED_CHUNKS = new Set(['feature-heic']);
+function chunkBudgetPlugin() {
+  return {
+    name: 'nisha-chunk-budget',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const violations = [];
+      for (const output of Object.values(bundle)) {
+        if (output.type !== 'chunk') continue;
+        const sizeKb = Buffer.byteLength(output.code, 'utf8') / 1024;
+        if (sizeKb > CHUNK_BUDGET_KB && !LAZY_OVERSIZED_CHUNKS.has(output.name)) {
+          violations.push(`${output.fileName} (${sizeKb.toFixed(0)} kB)`);
+        }
+        if (LAZY_OVERSIZED_CHUNKS.has(output.name) && output.isEntry) {
+          violations.push(`${output.fileName}: большой чанк не должен быть точкой входа`);
+        }
+      }
+      if (violations.length > 0) {
+        this.error(`[chunk-budget] Чанки больше ${CHUNK_BUDGET_KB} kB: ${violations.join(', ')}. Разделите код или добавьте ленивый чанк в LAZY_OVERSIZED_CHUNKS осознанно.`);
+      }
+    },
+  };
+}
+
 // Безопасная минификация HTML в production-сборке:
 // сохраняет <script>, <style>, <textarea>, <pre> и пробелы между inline-тегами на одной строке,
 // сжимает JSON-LD/speculationrules, комментарии и межстрочные отступы.
@@ -166,6 +195,7 @@ export default defineConfig({
     swBuildIdPlugin(),
     minifyHtmlPlugin(),
     pagesHeadersPlugin(),
+    chunkBudgetPlugin(),
     ...(process.env.SENTRY_AUTH_TOKEN
       ? [
           sentryVitePlugin({
@@ -194,7 +224,9 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false,
-    chunkSizeWarningLimit: 1000,
+    // Общее предупреждение Vite поднято до размера ленивого HEIC-декодера; реальный бюджет 1000 kB
+    // для всех остальных чанков жёстко проверяет chunkBudgetPlugin (ошибка сборки, а не предупреждение).
+    chunkSizeWarningLimit: 3400,
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),

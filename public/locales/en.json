@@ -619,6 +619,8 @@
     "auth": {
       "turnstile_err": "Turnstile security check failed",
       "access_denied": "Access denied",
+      "otp_server_retry": "Verification server is unavailable. Try again in a few seconds.",
+      "otp_rate_limited": "Too many attempts. Wait a minute and try again.",
       "wait_sec": "Wait {{sec}}s",
       "db_connecting": "Connecting to DB..."
     },

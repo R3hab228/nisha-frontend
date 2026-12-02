@@ -620,6 +620,8 @@
       "auth": {
         "turnstile_err": "Помилка перевірки безпеки Turnstile",
         "access_denied": "Доступ заборонено",
+        "otp_server_retry": "Сервер підтвердження недоступний. Повторіть за кілька секунд.",
+        "otp_rate_limited": "Забагато спроб. Зачекайте хвилину та повторіть.",
         "wait_sec": "Зачекайте {{sec}}с",
         "db_connecting": "Зв'язок з БД..."
       },
@@ -1310,6 +1312,8 @@
       "auth": {
         "turnstile_err": "Ошибка проверки безопасности Turnstile",
         "access_denied": "Доступ запрещен",
+        "otp_server_retry": "Сервер подтверждения недоступен. Повторите через несколько секунд.",
+        "otp_rate_limited": "Слишком много попыток. Подождите минуту и повторите.",
         "wait_sec": "Ждите {{sec}}с",
         "db_connecting": "Связь с БД..."
       },
@@ -2000,6 +2004,8 @@
       "auth": {
         "turnstile_err": "Turnstile security check failed",
         "access_denied": "Access denied",
+        "otp_server_retry": "Verification server is unavailable. Try again in a few seconds.",
+        "otp_rate_limited": "Too many attempts. Wait a minute and try again.",
         "wait_sec": "Wait {{sec}}s",
         "db_connecting": "Connecting to DB..."
       },

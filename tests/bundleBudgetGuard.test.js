@@ -101,4 +101,22 @@ describe('Bundle Size Budget, Lazy CSS Split & Production Console Guard', () => 
         expect(cssSize.rawKb).toBeLessThanOrEqual(112);
         expect(cssSize.gzipKb).toBeLessThanOrEqual(22);
     });
+
+    it('keeps every JS chunk under 1000 kB except the lazy HEIC decoder, which is never preloaded on startup', () => {
+        const assetsDir = path.join(ROOT, 'dist', 'assets');
+        const indexHtmlPath = path.join(ROOT, 'dist', 'index.html');
+        if (!fs.existsSync(assetsDir) || !fs.existsSync(indexHtmlPath)) return;
+
+        const oversized = fs.readdirSync(assetsDir)
+            .filter((f) => f.endsWith('.js') && !f.startsWith('feature-heic-'))
+            .filter((f) => fs.statSync(path.join(assetsDir, f)).size / 1024 > 1000);
+        expect(oversized).toEqual([]);
+
+        const indexHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+        expect(indexHtml).not.toContain('feature-heic');
+
+        const viteCfg = fs.readFileSync(path.join(ROOT, 'vite.config.mjs'), 'utf8');
+        expect(viteCfg).toContain('chunkBudgetPlugin()');
+        expect(viteCfg).toContain("new Set(['feature-heic'])");
+    });
 });

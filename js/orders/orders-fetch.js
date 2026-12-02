@@ -41,51 +41,40 @@ function readPhoneProofToken(last9) {
 }
 
 /**
- * Заказы по номеру телефона через сервер (/api/orders/by-phone) — сервер сам проверяет владение номером.
- * Прямой RPC используется только если на бэкенде ещё нет маршрута (404) или он недоступен.
- * @param {any} sb
+ * Заказы по номеру телефона только через сервер (/api/orders/by-phone): сервер проверяет владение номером
+ * (номер профиля, подтверждение этим аккаунтом или proof-токен гостя). Прямого RPC из браузера больше нет.
  * @param {string} rawPhone
  * @returns {Promise<{ orders: any[], error: any }>}
  */
-async function fetchOrdersByPhoneSecure(sb, rawPhone) {
+async function fetchOrdersByPhoneSecure(rawPhone) {
     const clean = String(rawPhone || '').replace(/[^\d]/g, '');
     if (clean.length < 9) return { orders: [], error: null };
     const last9 = clean.slice(-9);
     const api = typeof window !== 'undefined' ? window.apiClient : null;
-
-    let useLegacyRpc = !api || typeof api.post !== 'function';
-    if (!useLegacyRpc && api) {
-        try {
-            const proofToken = readPhoneProofToken(last9);
-            const res = await api.post('/api/orders/by-phone', {
-                phone: clean,
-                ...(proofToken ? { proofToken } : {})
-            }, { timeout: 10000, retries: 1 });
-            if (res && res.success && Array.isArray(res.orders)) {
-                return { orders: res.orders, error: null };
-            }
-            const status = Number(res?._status || 0);
-            if (status === 404) {
-                useLegacyRpc = true;
-            } else if (status === 403) {
-                return { orders: [], error: new Error('ACCESS_DENIED: ' + String(res?.error || 'Номер телефона не подтвержден через OTP')) };
-            } else {
-                return { orders: [], error: new Error(String(res?.error || res?.message || 'Ошибка загрузки заказов')) };
-            }
-        } catch {
-            useLegacyRpc = true;
-        }
+    if (!api || typeof api.post !== 'function') {
+        return { orders: [], error: new Error('Ошибка загрузки заказов') };
     }
 
-    if (useLegacyRpc && sb && typeof sb.rpc === 'function') {
-        try {
-            const { data, error } = await sb.rpc('get_orders_by_phone', { search_phone: clean });
-            return { orders: Array.isArray(data) ? data : [], error: error || null };
-        } catch (rpcErr) {
-            return { orders: [], error: rpcErr };
+    try {
+        const proofToken = readPhoneProofToken(last9);
+        const res = await api.post('/api/orders/by-phone', {
+            phone: clean,
+            ...(proofToken ? { proofToken } : {})
+        }, { timeout: 10000, retries: 1 });
+        if (res && res.success && Array.isArray(res.orders)) {
+            return { orders: res.orders, error: null };
         }
+        const status = Number(res?._status || 0);
+        if (status === 403 && res?.code === 'PHONE_NOT_VERIFIED') {
+            return { orders: [], error: new Error('ACCESS_DENIED: ' + String(res?.error || 'Номер телефона не подтвержден через OTP')) };
+        }
+        if (status === 429 || res?.code === 'RATE_LIMITED') {
+            return { orders: [], error: new Error(String(res?.message || 'Слишком много запросов. Попробуйте через минуту.')) };
+        }
+        return { orders: [], error: new Error(String(res?.error || res?.message || 'Ошибка загрузки заказов')) };
+    } catch (err) {
+        return { orders: [], error: err instanceof Error ? err : new Error('Ошибка загрузки заказов') };
     }
-    return { orders: [], error: new Error('Ошибка загрузки заказов') };
 }
 
 /** @param {any[]} catalog */
@@ -328,7 +317,7 @@ export async function fetchMyOrders() {
                         queriedLast9.add(last9);
 
                         tasks.push(
-                            fetchOrdersByPhoneSecure(sb, canonicalPhone)
+                            fetchOrdersByPhoneSecure(canonicalPhone)
                                 .then(({ orders: phoneOrders }) => {
                                     if (Array.isArray(phoneOrders) && phoneOrders.length > 0) {
                                         for (const po of phoneOrders) {
@@ -527,7 +516,7 @@ export async function fetchMyOrders() {
         }
 
         try {
-            const { orders: guestOrders, error } = await fetchOrdersByPhoneSecure(sb, phone);
+            const { orders: guestOrders, error } = await fetchOrdersByPhoneSecure(phone);
             if (error && /ACCESS_DENIED/i.test(String(error.message || ''))) {
                 const deniedOtpMsg = tSafe('orders_modal.access_denied_otp', { defaultValue: 'Сначала подтвердите, что это ваш номер телефона.' });
                 const verifyBotMsg = tSafe('orders_modal.verify_bot_btn', { defaultValue: 'ПОДТВЕРДИТЬ НОМЕР В БОТЕ' });
