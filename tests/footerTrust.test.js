@@ -21,7 +21,7 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(footer).toContain('<span id=hitCounterValue class=hit-digits>' + '<span class=hit-digit>-</span>'.repeat(5) + '</span>');
         const css = read('css/01-base-and-catalog.css');
         expect(css).toMatch(/\.hit-counter-label \{ color: #8a8a8a;/);
-        expect(css).toMatch(/\.hit-digit \{[^}]*width: 22px; height: 30px;/);
+        expect(css).toMatch(/\.hit-digit \{[^}]*width: 20px; height: 26px;/);
         expect(css).toMatch(/\.hit-digit\.is-lead \{/);
         expect(css).not.toMatch(/\.hit-counter span \{/);
         const src = read('js/ui/system-features.js');

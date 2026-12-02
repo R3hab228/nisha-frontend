@@ -879,13 +879,12 @@ label:hover .win95-cb:checked {
 .cart-checkout-btn:active { border-style: inset; }
 
 footer:not(.driver-popover-footer) { text-align: center; padding: 30px 20px calc(120px + env(safe-area-inset-bottom, 0px)) 20px; background-color: #000000; border-top: 2px inset var(--border-light); color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 15px; margin-bottom: 0 !important; line-height: 1.5; font-family: var(--font-main); margin-top: auto; content-visibility: auto; contain-intrinsic-size: auto 280px; }
-/* Счётчик «за сегодня»: подпись без рамки + механический счётчик, каждая цифра в своей ячейке */
-.hit-counter { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; font-family: var(--font-mono); margin-bottom: 5px; }
+/* Счётчик «за сегодня» в стиле сайта: пунктирная рамка как у плиток подвала, квадратные ячейки без скруглений и свечения */
+.hit-counter { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; width: max-content; max-width: 100%; margin: 0 auto 5px; padding: 6px 10px; box-sizing: border-box; border: 1px dashed #333; background: #050505; font-family: var(--font-mono); }
 .hit-counter-label { color: #8a8a8a; font-size: 12px; font-weight: 700; letter-spacing: 3px; }
-.hit-digits { display: inline-flex; gap: 3px; }
-.hit-digit { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 30px; box-sizing: border-box; background: linear-gradient(180deg, #161616 0%, #050505 48%, #050505 52%, #161616 100%); border: 1px solid #2c2c2c; border-radius: 2px; color: var(--accent-green); font-size: 17px; font-weight: 700; line-height: 1; text-shadow: 0 0 6px rgba(0, 255, 0, 0.4); }
-.hit-digit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, 0.7); pointer-events: none; }
-.hit-digit.is-lead { color: #1f4a1f; text-shadow: none; }
+.hit-digits { display: inline-flex; gap: 2px; }
+.hit-digit { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 26px; box-sizing: border-box; background: #000; border: 1px solid #333; color: var(--accent-green); font-size: 16px; font-weight: 700; line-height: 1; }
+.hit-digit.is-lead { color: #2a5a2a; }
 .legal-info { max-width: 800px; color: #777; border-top: 1px dashed #333; padding-top: 15px; }
 .legal-info a { color: #888; text-decoration: underline; margin: 0 10px; cursor: pointer;}
 .legal-info a:hover { color: var(--text-main); }
