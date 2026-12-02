@@ -15,11 +15,21 @@ export const THEME_STORAGE_KEY = 'nisha_theme';
 /** @type {readonly ThemeName[]} */
 export const THEME_ORDER = Object.freeze(/** @type {ThemeName[]} */ (['classic', 'winter']));
 
-/** @type {Record<ThemeName, { glyph: string, i18nKey: string, fallback: string, themeColor: string, stylesheet: string | null }>} */
+// Пиксельные иконки на одной сетке 9×9: одинаковый размер и точный центр в любом браузере
+// (символ ❄ брался из шрифта эмодзи с другими метриками и «съезжал»). Цвет — currentColor кнопки.
+const GLYPH_SVG_OPEN = '<svg class="theme-glyph-svg" viewBox="0 0 9 9" width="1em" height="1em" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="';
+const GLYPH_SVG_CLOSE = '"/></svg>';
+export const THEME_GLYPH_SVG = Object.freeze({
+    // Курсор терминала ▮
+    classic: `${GLYPH_SVG_OPEN}M3 1h3v7H3z${GLYPH_SVG_CLOSE}`,
+    // Пиксельная снежинка
+    winter: `${GLYPH_SVG_OPEN}M4 0h1v9H4zM0 4h9v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM5 3h1v1H5zM6 2h1v1H6zM7 1h1v1H7zM1 7h1v1H1zM2 6h1v1H2zM3 5h1v1H3zM5 5h1v1H5zM6 6h1v1H6zM7 7h1v1H7z${GLYPH_SVG_CLOSE}`
+});
+
+/** @type {Record<ThemeName, { i18nKey: string, fallback: string, themeColor: string, stylesheet: string | null }>} */
 const THEME_META = {
-    classic: { glyph: '▮', i18nKey: 'profile.theme_classic', fallback: 'КЛАСИКА', themeColor: '#000a1a', stylesheet: null },
-    // U+FE0E — текстовое (не эмодзи) начертание снежинки, чтобы на iOS она была в стиле терминала
-    winter: { glyph: '❄︎', i18nKey: 'profile.theme_winter', fallback: 'ЗИМА', themeColor: '#0b1a2e', stylesheet: '/themes/winter.css' }
+    classic: { i18nKey: 'profile.theme_classic', fallback: 'КЛАСИКА', themeColor: '#000a1a', stylesheet: null },
+    winter: { i18nKey: 'profile.theme_winter', fallback: 'ЗИМА', themeColor: '#0b1a2e', stylesheet: '/themes/winter.css' }
 };
 
 const THEME_LINK_ID = 'nishaThemeStylesheet';
@@ -127,7 +137,11 @@ export function syncThemeToggleUI(animate = false) {
         btn.setAttribute('aria-label', aria);
         btn.setAttribute('title', aria);
         const glyph = btn.querySelector('.theme-glyph');
-        if (glyph) glyph.textContent = THEME_META[name].glyph;
+        if (glyph && glyph.getAttribute('data-glyph') !== name) {
+            // Статичная доверенная разметка из констант модуля (без пользовательских данных)
+            glyph.innerHTML = THEME_GLYPH_SVG[name];
+            glyph.setAttribute('data-glyph', name);
+        }
     });
 }
 
@@ -152,7 +166,7 @@ export async function setTheme(rawName, opts = {}) {
 }
 
 /**
- * Циклически переключает тему по клику: КЛАСИКА (▮) → ЗИМА (❄) → КЛАСИКА.
+ * Циклически переключает тему по клику: КЛАСИКА (курсор ▮) → ЗИМА (пиксельная снежинка) → КЛАСИКА.
  * @returns {Promise<ThemeName>}
  */
 export function cycleTheme() {

@@ -374,6 +374,12 @@ html.pwa-standalone body {
     font-size: 14px;
 }
 
+.theme-glyph-svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+}
+
 .profile-theme-toggle.is-switching .theme-glyph {
     animation: nisha-theme-glyph-spin 0.3s ease-out;
 }

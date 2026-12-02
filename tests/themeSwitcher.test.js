@@ -120,7 +120,10 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
             const btn = /** @type {HTMLElement} */ (document.getElementById(id));
             expect(btn.classList.contains('is-winter')).toBe(true);
             expect(btn.classList.contains('is-classic')).toBe(false);
-            expect(btn.querySelector('.theme-glyph')?.textContent).toBe('❄︎');
+            const glyphEl = /** @type {any} */ (btn.querySelector('.theme-glyph'));
+            expect(glyphEl.getAttribute('data-glyph')).toBe('winter');
+            expect(glyphEl.innerHTML).toBe(theme.THEME_GLYPH_SVG.winter);
+            expect(glyphEl.innerHTML).toContain('viewBox="0 0 9 9"');
             expect(btn.getAttribute('aria-label')).toMatch(/ЗИМА|WINTER|winter/i);
         }
 
@@ -128,7 +131,9 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
         expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
         expect(localStorage.getItem('nisha_theme')).toBeNull();
         expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#000a1a');
-        expect(document.getElementById('profileThemeToggleBtn')?.querySelector('.theme-glyph')?.textContent).toBe('▮');
+        const classicGlyph = /** @type {any} */ (document.getElementById('profileThemeToggleBtn')?.querySelector('.theme-glyph'));
+        expect(classicGlyph.getAttribute('data-glyph')).toBe('classic');
+        expect(classicGlyph.innerHTML).toBe(theme.THEME_GLYPH_SVG.classic);
         expect(dom.head.children.filter((/** @type {any} */ c) => c.id === 'nishaThemeStylesheet')).toHaveLength(1);
     });
 
@@ -180,6 +185,15 @@ describe('Theme wiring & isolation', () => {
                 }
             }
         }
+    });
+
+    it('зима меняет сами цвета элементов, без полупрозрачных подложек и свечений поверх', () => {
+        const coreNoComments = winterCore.replace(/\/\*[\s\S]*?\*\//g, '');
+        expect(coreNoComments).not.toMatch(/\.wrapper\s*\{[^}]*rgba\(/);
+        expect(coreNoComments).toMatch(/body\s*\{[^}]*background-image:\s*none/);
+        const cssNoComments = winterCss.replace(/\/\*[\s\S]*?\*\//g, '');
+        const glowShadows = cssNoComments.match(/box-shadow:\s*(?!none)[^;]*rgba\([^)]*\)[^;]*;/g) || [];
+        expect(glowShadows).toEqual([]);
     });
 
     it('снег не перехватывает клики и отключается при уменьшении движения', () => {

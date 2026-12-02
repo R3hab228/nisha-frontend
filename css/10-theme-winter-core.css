@@ -19,12 +19,12 @@ html[data-theme="winter"] {
     color-scheme: dark;
 }
 
+/* Сплошные цвета без полупрозрачных наложений и подсветок поверх */
 html[data-theme="winter"] body {
-    background-image:
-        radial-gradient(1200px 520px at 50% -8%, rgba(110, 170, 255, 0.14), transparent 62%),
-        linear-gradient(180deg, #0a1628 0%, #08111e 55%, #060d18 100%);
+    background-color: #08111e;
+    background-image: none;
 }
 
 html[data-theme="winter"] .wrapper {
-    background-color: rgba(10, 22, 40, 0.82);
+    background-color: #0b1626;
 }
