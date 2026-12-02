@@ -26,7 +26,7 @@ html[data-theme="winter"] .top-nav a:hover {
     border-color: #2fd59a;
     background: transparent;
 }
-html[data-theme="winter"] .top-nav a[data-action="open-orders"] { color: #5b8def !important; }
+html[data-theme="winter"] .top-nav a[data-action="open-orders"] { color: #4a80f5 !important; }
 html[data-theme="winter"] .top-nav a.mobile-profile-link { color: #d946a8 !important; }
 
 /* ---------- Кнопки «В КОШИК»: ягодный малиновый; «Оформить» — изумруд ---------- */
@@ -245,10 +245,9 @@ html[data-theme="winter"] .winter-trees .wt-shake {
     transform-box: fill-box;
     transform-origin: 50% 100%;
 }
-html[data-theme="winter"] .winter-trees .wt-idle-0 { --wt-amp: 1.8deg; animation: nisha-wt-sway 4.6s ease-in-out -1.2s infinite alternate; }
-html[data-theme="winter"] .winter-trees .wt-idle-1 { --wt-amp: 1.3deg; animation: nisha-wt-sway 5.4s ease-in-out -0.4s infinite alternate; }
-html[data-theme="winter"] .winter-trees .wt-idle-2 { --wt-amp: 1deg; animation: nisha-wt-sway 6.2s ease-in-out -2.1s infinite alternate; }
-html[data-theme="winter"] .winter-trees .wt-idle-3 { --wt-amp: 1.5deg; animation: nisha-wt-sway 4.9s ease-in-out -3s infinite alternate; }
+html[data-theme="winter"] .winter-trees .wt-idle-0 { --wt-amp: 1.5deg; animation: nisha-wt-sway 5s ease-in-out -1.2s infinite alternate; }
+html[data-theme="winter"] .winter-trees .wt-idle-1 { --wt-amp: 1.1deg; animation: nisha-wt-sway 6s ease-in-out -0.4s infinite alternate; }
+html[data-theme="winter"] .winter-trees .wt-idle-2 { --wt-amp: 1.6deg; animation: nisha-wt-sway 4.6s ease-in-out -2.6s infinite alternate; }
 @keyframes nisha-wt-sway {
     from { transform: rotate(calc(-1 * var(--wt-amp, 1.2deg))); }
     to { transform: rotate(var(--wt-amp, 1.2deg)); }
@@ -257,14 +256,15 @@ html[data-theme="winter"] .winter-trees .wt-idle-3 { --wt-amp: 1.5deg; animation
 html[data-theme="winter"] .winter-trees .wt-shake.is-shaking {
     animation: nisha-wt-shake 1.7s cubic-bezier(0.33, 0, 0.25, 1) both;
 }
+/* Сила (--wt-k) и направление (--wt-dir) у каждой ели свои — группа качается вразнобой */
 @keyframes nisha-wt-shake {
     0% { transform: rotate(0deg); }
-    10% { transform: rotate(7deg); }
-    24% { transform: rotate(-5.5deg); }
-    38% { transform: rotate(4deg); }
-    52% { transform: rotate(-2.6deg); }
-    66% { transform: rotate(1.6deg); }
-    80% { transform: rotate(-0.8deg); }
+    10% { transform: rotate(calc(7deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
+    24% { transform: rotate(calc(-5.5deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
+    38% { transform: rotate(calc(4deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
+    52% { transform: rotate(calc(-2.6deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
+    66% { transform: rotate(calc(1.6deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
+    80% { transform: rotate(calc(-0.8deg * var(--wt-k, 1) * var(--wt-dir, 1))); }
     100% { transform: rotate(0deg); }
 }
 /* Осыпающийся с веток снег */

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 describe('Adaptive Windows 98 Full Sound Pack & Mastering Engine', () => {
@@ -36,6 +36,22 @@ describe('Adaptive Windows 98 Full Sound Pack & Mastering Engine', () => {
             totalSize += size;
         }
         expect(totalSize).toBeLessThan(175000);
+    });
+
+    it('ships the winter ornaments chime as a small valid WAV registered as a quiet UI profile', async () => {
+        const assetPath = resolve(process.cwd(), 'public/sounds', 'ornaments.wav');
+        expect(existsSync(assetPath)).toBe(true);
+        const size = statSync(assetPath).size;
+        expect(size).toBeGreaterThan(1000);
+        expect(size).toBeLessThan(35000);
+        const header = readFileSync(assetPath).subarray(0, 12).toString('latin1');
+        expect(header.startsWith('RIFF')).toBe(true);
+        expect(header.endsWith('WAVE')).toBe(true);
+
+        const { SOUND_PROFILES } = await import('../js/core/sound-effects.js');
+        expect(SOUND_PROFILES.ornaments.url).toBe('/sounds/ornaments.wav');
+        expect(SOUND_PROFILES.ornaments.priority).toBe(1);
+        expect(SOUND_PROFILES.ornaments.lockLowerMs).toBe(0);
     });
 
     it('balances gain across sound profiles, buffer RMS levels, and mobile vs desktop speakers', async () => {

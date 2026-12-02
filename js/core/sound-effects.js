@@ -112,6 +112,16 @@ export const SOUND_PROFILES = Object.freeze({
         cooldownMs: 900,
         targetRms: 0.12,
         lockLowerMs: 900
+    },
+    // Звон стеклянных ёлочных игрушек (клик по елям в зимней теме). Тихий UI-уровень, без блокировки других звуков.
+    ornaments: {
+        url: '/sounds/ornaments.wav',
+        baseDesktop: 0.16,
+        baseMobile: 0.21,
+        priority: 1,
+        cooldownMs: 380,
+        targetRms: 0.085,
+        lockLowerMs: 0
     }
 });
 

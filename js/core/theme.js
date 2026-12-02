@@ -169,12 +169,20 @@ function loadWinterTreesSvg() {
     return _treesSvgPromise;
 }
 
-/** @param {Element} tree */
-function shakeWinterTree(tree) {
-    const shake = tree.querySelector('.wt-shake');
+/**
+ * Раскачивает одну ель: сила (k), направление (dir) и задержка задаются CSS-переменными,
+ * чтобы группа качалась вразнобой, как от порыва ветра.
+ * @param {Element} tree
+ * @param {{ k: number, dir: number, delayMs: number, flakes: number }} opts
+ */
+function shakeWinterTree(tree, { k, dir, delayMs, flakes }) {
+    const shake = /** @type {HTMLElement | null} */ (/** @type {unknown} */ (tree.querySelector('.wt-shake')));
     if (shake) {
         shake.classList.remove('is-shaking');
-        void (/** @type {HTMLElement} */ (/** @type {unknown} */ (shake))).getBoundingClientRect();
+        void shake.getBoundingClientRect();
+        shake.style.setProperty('--wt-k', k.toFixed(2));
+        shake.style.setProperty('--wt-dir', String(dir));
+        shake.style.animationDelay = `${delayMs}ms`;
         shake.classList.add('is-shaking');
         shake.addEventListener('animationend', () => shake.classList.remove('is-shaking'), { once: true });
     }
@@ -183,25 +191,41 @@ function shakeWinterTree(tree) {
     if (!host || typeof host.getBoundingClientRect !== 'function') return;
     const hostRect = host.getBoundingClientRect();
     const treeRect = tree.getBoundingClientRect();
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < flakes; i++) {
         const flake = document.createElement('span');
         flake.className = 'wt-flake';
         const x = treeRect.left - hostRect.left + treeRect.width * (0.2 + Math.random() * 0.6);
         const y = treeRect.top - hostRect.top + treeRect.height * (0.1 + Math.random() * 0.55);
         flake.style.left = `${x.toFixed(1)}px`;
         flake.style.top = `${y.toFixed(1)}px`;
-        flake.style.animationDelay = `${(Math.random() * 0.25).toFixed(2)}s`;
+        flake.style.animationDelay = `${((delayMs / 1000) + Math.random() * 0.25).toFixed(2)}s`;
         flake.style.setProperty('--wt-dx', `${((Math.random() - 0.5) * 18).toFixed(1)}px`);
         host.appendChild(flake);
         setTimeout(() => flake.remove(), 1800);
     }
 }
 
-/** @param {Event} ev */
+/**
+ * Клик по любой ели качает всю группу: кликнутая — сильнее и сразу, соседние — вразнобой
+ * (случайные сила, направление и задержка). Звенят стеклянные игрушки (звук по настройке «ЗВУК»).
+ * @param {Event} ev
+ */
 function onWinterTreesClick(ev) {
     const target = /** @type {Element | null} */ (ev.target);
-    const tree = target && typeof target.closest === 'function' ? target.closest('.wt-tree') : null;
-    if (tree) shakeWinterTree(tree);
+    const clicked = target && typeof target.closest === 'function' ? target.closest('.wt-tree') : null;
+    const host = clicked ? clicked.closest('.winter-trees') : null;
+    if (!clicked || !host) return;
+    const firstDir = Math.random() < 0.5 ? -1 : 1;
+    host.querySelectorAll('.wt-tree').forEach((tree) => {
+        const isClicked = tree === clicked;
+        shakeWinterTree(tree, {
+            k: isClicked ? 1.1 + Math.random() * 0.15 : 0.55 + Math.random() * 0.4,
+            dir: isClicked ? firstDir : (Math.random() < 0.65 ? firstDir : -firstDir),
+            delayMs: isClicked ? 0 : Math.round(60 + Math.random() * 220),
+            flakes: isClicked ? 8 : 4
+        });
+    });
+    invokeAction('playSound', 'ornaments', { kind: 'ui' });
 }
 
 async function mountWinterTrees() {

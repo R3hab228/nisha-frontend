@@ -241,12 +241,13 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toContain('prefers-reduced-motion: reduce');
     });
 
-    it('живые ели: безопасный инлайн-SVG из 4 елей, покачивание, тряска по клику, позади текста', () => {
+    it('живые ели: безопасный инлайн-SVG из 3 елей (без сугроба), покачивание, тряска по клику, позади текста', () => {
         const svg = fs.readFileSync(path.join(ROOT, 'public', 'themes', 'winter-trees.svg'), 'utf8');
         expect(svg.startsWith('<svg')).toBe(true);
         expect(svg).not.toMatch(/<script|<foreignObject|\son\w+\s*=|javascript:/i);
-        expect(svg.match(/class="wt-tree"/g)?.length).toBe(4);
-        expect(svg.match(/class="wt-shake"/g)?.length).toBe(4);
+        expect(svg.match(/class="wt-tree"/g)?.length).toBe(3);
+        expect(svg.match(/class="wt-shake"/g)?.length).toBe(3);
+        expect(svg).not.toContain('wt-drift');
 
         const rule = winterCss.match(/\]\s+\.winter-trees\s*\{([^}]*)\}/);
         expect(rule && rule[1]).toMatch(/z-index:\s*-2/);
