@@ -999,9 +999,7 @@ html[data-theme="winter"] .fav-star-modal::before {
 }
 html[data-theme="winter"] .fav-star.active::before,
 html[data-theme="winter"] .fav-star-modal.active::before { background-size: 150% 150%, auto; }
-/* Наведение мышью ничего не меняет: снежинка не заливается и не увеличивается — только клик */
-html[data-theme="winter"] .fav-star:hover,
-html[data-theme="winter"] .fav-star-modal:hover { transform: none; }
+/* Наведение мышью не заливает снежинку (только клик); увеличение — как у звёздочки классики (scale 1.2 / 1.1, только ПК) */
 @media (prefers-reduced-motion: reduce) {
     html[data-theme="winter"] .fav-star::before,
     html[data-theme="winter"] .fav-star-modal::before { transition: none; }

@@ -256,10 +256,11 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(winterCss).toMatch(/\.fav-star-modal \{[^}]*font-size: 0 !important/);
         expect(winterCss).toMatch(/\.fav-star-modal::before \{[^}]*radial-gradient\(circle, #ff4d6d[^}]*fav-snowflake\.svg/);
         expect(winterCss).toMatch(/\.fav-star-modal\.active::before \{ background-size: 150% 150%, auto; \}/);
-        // наведение мышью не заливает и не увеличивает снежинку; HOT — цвета «Мої замовлення»
+        // наведение мышью не заливает снежинку (увеличение — как у звёздочки); HOT — цвета «Мої замовлення»
         expect(winterCss).not.toMatch(/\.fav-star(-modal)?:hover::before/);
-        expect(winterCss).toMatch(/\.fav-star-modal:hover \{ transform: none; \}/);
         expect(winterCss).toContain('.system-status-bar .status-hot { color: #4a80f5; }');
+        expect(winterCss).not.toMatch(/\.fav-star(-modal)?:hover \{[^}]*transform/);
+        expect(read(path.join(ROOT, 'css', '01-base-and-catalog.css'))).toMatch(/\.fav-star:hover \{[^}]*transform: scale\(1\.2\)/);
     });
 
     it('админ-броадкаст: санитайзер сохраняет data-count — фото встают сеткой, а не столбиком', () => {
