@@ -13,7 +13,7 @@ function sanitizeTerminalHtml(rawHtml) {
     if (dp && typeof dp.sanitize === 'function') {
         return dp.sanitize(str, {
             ALLOW_DATA_ATTR: false,
-            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-fallback-src', 'loading', 'decoding']
+            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-pswp-index', 'data-count', 'data-fallback-src', 'loading', 'decoding']
         });
     }
     return escapeHtml(str);

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 70" width="320" height="140" shape-rendering="crispEdges">
+<!-- NISHA · зимняя тема: снежный салют в броадкасте «торг принят» — пиксельные вспышки-снежинки вокруг фото товара. -->
+<style>
+.f{opacity:0}
+.b0{animation:b0 2.4s step-end infinite}
+.b1{animation:b1 2.4s step-end infinite}
+.b2{animation:b2 2.4s step-end infinite}
+.b3{animation:b3 2.4s step-end infinite}
+.b4{animation:b4 2.4s step-end infinite}
+.d0{animation-delay:-0s}
+.d1{animation-delay:-1.5999999999999999s}
+.d2{animation-delay:-0.7999999999999998s}
+@keyframes b0{0%{opacity:1}6%{opacity:0}100%{opacity:0}}
+@keyframes b1{0%{opacity:0}6%{opacity:1}12%{opacity:0}100%{opacity:0}}
+@keyframes b2{0%{opacity:0}12%{opacity:1}20%{opacity:0}100%{opacity:0}}
+@keyframes b3{0%{opacity:0}20%{opacity:1}30%{opacity:0}100%{opacity:0}}
+@keyframes b4{0%{opacity:0}30%{opacity:1}40%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.f{animation:none}.b3{opacity:1}}
+</style>
+<path fill="#e4ecf3" class="f b0 d0" d="M22 13h1v1h-1zM22 14h1v1h-1zM22 15h1v1h-1z"/>
+<path fill="#c9c0ff" class="f b1 d0" d="M22 12h1v1h-1zM21 13h3v1h-3zM22 14h1v1h-1z"/>
+<path fill="#c9c0ff" class="f b2 d0" d="M22 9h1v1h-1zM19 10h1v1h-1zM25 10h1v1h-1zM18 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM19 16h1v1h-1zM25 16h1v1h-1zM22 17h1v1h-1z"/>
+<path fill="#c9c0ff" class="f b3 d0" d="M22 5h1v1h-1zM15 6h1v1h-1zM22 6h1v1h-1zM29 6h1v1h-1zM16 7h1v1h-1zM28 7h1v1h-1zM14 13h2v1h-2zM29 13h2v1h-2zM16 19h1v1h-1zM28 19h1v1h-1zM15 20h1v1h-1zM22 20h1v1h-1zM29 20h1v1h-1zM22 21h1v1h-1z"/>
+<path fill="#ffffff" class="f b4 d0" d="M22 7h1v1h-1zM15 8h1v1h-1zM30 8h1v1h-1zM14 15h1v1h-1zM31 15h1v1h-1zM15 22h1v1h-1zM30 22h1v1h-1zM23 23h1v1h-1z"/>
+<path fill="#ffffff" class="f b3 d0" d="M22 13h1v1h-1z"/>
+<path fill="#e4ecf3" class="f b0 d1" d="M136 16h1v1h-1zM136 17h1v1h-1zM136 18h1v1h-1z"/>
+<path fill="#2fd59a" class="f b1 d1" d="M136 15h1v1h-1zM135 16h3v1h-3zM136 17h1v1h-1z"/>
+<path fill="#2fd59a" class="f b2 d1" d="M136 12h1v1h-1zM133 13h1v1h-1zM139 13h1v1h-1zM132 16h1v1h-1zM136 16h1v1h-1zM140 16h1v1h-1zM133 19h1v1h-1zM139 19h1v1h-1zM136 20h1v1h-1z"/>
+<path fill="#2fd59a" class="f b3 d1" d="M136 8h1v1h-1zM129 9h1v1h-1zM136 9h1v1h-1zM143 9h1v1h-1zM130 10h1v1h-1zM142 10h1v1h-1zM128 16h2v1h-2zM143 16h2v1h-2zM130 22h1v1h-1zM142 22h1v1h-1zM129 23h1v1h-1zM136 23h1v1h-1zM143 23h1v1h-1zM136 24h1v1h-1z"/>
+<path fill="#e4ecf3" class="f b4 d1" d="M136 10h1v1h-1zM129 11h1v1h-1zM144 11h1v1h-1zM128 18h1v1h-1zM145 18h1v1h-1zM129 25h1v1h-1zM144 25h1v1h-1zM137 26h1v1h-1z"/>
+<path fill="#ffffff" class="f b3 d1" d="M136 16h1v1h-1z"/>
+<path fill="#e4ecf3" class="f b0 d2" d="M146 48h1v1h-1zM146 49h1v1h-1zM146 50h1v1h-1z"/>
+<path fill="#f0a8c4" class="f b1 d2" d="M146 47h1v1h-1zM145 48h3v1h-3zM146 49h1v1h-1z"/>
+<path fill="#f0a8c4" class="f b2 d2" d="M146 44h1v1h-1zM143 45h1v1h-1zM149 45h1v1h-1zM142 48h1v1h-1zM146 48h1v1h-1zM150 48h1v1h-1zM143 51h1v1h-1zM149 51h1v1h-1zM146 52h1v1h-1z"/>
+<path fill="#f0a8c4" class="f b3 d2" d="M146 40h1v1h-1zM139 41h1v1h-1zM146 41h1v1h-1zM153 41h1v1h-1zM140 42h1v1h-1zM152 42h1v1h-1zM138 48h2v1h-2zM153 48h2v1h-2zM140 54h1v1h-1zM152 54h1v1h-1zM139 55h1v1h-1zM146 55h1v1h-1zM153 55h1v1h-1zM146 56h1v1h-1z"/>
+<path fill="#f5ecdc" class="f b4 d2" d="M146 42h1v1h-1zM139 43h1v1h-1zM154 43h1v1h-1zM138 50h1v1h-1zM155 50h1v1h-1zM139 57h1v1h-1zM154 57h1v1h-1zM147 58h1v1h-1z"/>
+<path fill="#ffffff" class="f b3 d2" d="M146 48h1v1h-1z"/>
+</svg>

@@ -122,7 +122,6 @@ html[data-theme="winter"] .driver-popover { box-shadow: none !important; }
 html[data-theme="winter"] :is(
     .search-input:focus, .form-input:focus, .form-input.input-valid,
     .catalog-empty-reset-btn:hover, .catalog-empty-reset-btn:focus-visible,
-    .success-terminal-box, .bargain-broadcast-overlay .success-terminal-box,
     .toast.toast-new-item, .toast.toast-fav-item, .toast.toast-lang-item,
     .toast.toast-new-item:hover, .toast.toast-fav-item:hover, .toast.toast-lang-item:hover,
     .flying-item, .measurements-tooltip, .feed-scroll-restored-badge,
@@ -144,6 +143,8 @@ html[data-theme="winter"] :is(
 html[data-theme="winter"] .order-tab.tab-yellow.active::after { box-shadow: none !important; }
 html[data-theme="winter"] .img-8bit-loading::after { text-shadow: none !important; }
 html[data-theme="winter"] .toast { box-shadow: 0 4px 16px #000; }
+/* Окна-броадкасты и «заказ оформлен»: только тёмная тень, без зелёного свечения классики */
+html[data-theme="winter"] .success-terminal-box { box-shadow: 0 12px 32px #000 !important; }
 html[data-theme="winter"] #paymentDropdown,
 html[data-theme="winter"] #paymentDropdown[popover] { box-shadow: 0 10px 24px #000 !important; }
 
@@ -447,3 +448,325 @@ html[data-theme="winter"].low-power-mode body::after { animation: none; opacity:
 @media print {
     html[data-theme="winter"] body::after { display: none; }
 }
+
+/* ==========================================================================
+   ОКНА-БРОАДКАСТЫ, ПОДТВЕРЖДЕНИЯ, ВВОД, PWA, НОВЫЙ ПАРОЛЬ — окно Win95 «как на сайте»
+   (showTerminalModal / showConfirmTerminalModal / showPromptTerminalModal, торг принят,
+   установить приложение, NEW_PASSWORD.EXE). Сливовый заголовок окна со снегом на крыше,
+   пиксельная снежинка-значок, графитовая рамка, кнопки: изумруд — основное действие,
+   сливочная Win95 — «отмена / позже», ягодная — опасное «да». Inline-стили разметки
+   перекрываются !important только здесь, в зимней теме.
+   ========================================================================== */
+html[data-theme="winter"] .terminal-modal-overlay .success-terminal-box {
+    --win-pad: 22px;
+    background: #0b0b0d !important;
+    border: 2px solid #545a63 !important;
+    border-radius: 0;
+    padding: 0 var(--win-pad) var(--win-pad) !important;
+}
+html[data-theme="winter"] .terminal-modal-overlay .measure-terminal-box { --win-pad: 18px; }
+
+/* Заголовок окна: снег лежит по верхнему краю (не доходит до текста), слева — снежинка-значок */
+html[data-theme="winter"] .terminal-modal-overlay .success-terminal-box > .success-title,
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .close-bargain-x-btn) {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0 calc(-1 * var(--win-pad)) 18px !important;
+    padding: 10px 12px 6px !important;
+    background:
+        url('/themes/window-snow.svg') repeat-x 0 0 / 96px 8px,
+        linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%) !important;
+    border-bottom: 1px solid #545a63;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .terminal-modal-overlay .success-terminal-box > .success-title,
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box .success-title {
+    width: auto;
+    max-width: none;
+    color: #e4ecf3 !important;
+    font-size: 13px !important;
+    line-height: 22px;
+    letter-spacing: 1px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-right: none;
+    animation: none;
+}
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box .success-title {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+html[data-theme="winter"] .terminal-modal-overlay .success-terminal-box > .success-title::before,
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box .success-title::before {
+    content: '';
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    background: url('/themes/snowflake-loader-still.svg') no-repeat 0 0 / 22px 22px;
+    image-rendering: pixelated;
+}
+/* Пунктирный разделитель не нужен — его роль играет заголовок окна */
+html[data-theme="winter"] .terminal-modal-overlay .success-terminal-box > .success-divider { display: none !important; }
+html[data-theme="winter"] .terminal-modal-overlay .success-text { color: #dfe6ee !important; }
+
+/* Основная кнопка — изумруд с объёмной рамкой Win95 (без белой «outset»-обводки) */
+html[data-theme="winter"] .terminal-modal-overlay .cart-checkout-btn {
+    border: 2px solid;
+    border-color: #9af0cf #12805a #12805a #9af0cf;
+    font-family: var(--font-mono);
+}
+html[data-theme="winter"] .terminal-modal-overlay .cart-checkout-btn:active {
+    border-color: #12805a #9af0cf #9af0cf #12805a;
+}
+/* «Отмена / Позже / Нет» — сливочная кнопка Win95, как ШУКАТИ и УВІЙТИ */
+html[data-theme="winter"] .terminal-modal-overlay :is(.confirm-no, .prompt-cancel, .pwa-bc-later, .recovery-cancel) {
+    background: #f5ecdc !important;
+    color: #2b2118 !important;
+    border: 2px solid !important;
+    border-color: #fffaf0 #8b7d66 #8b7d66 #fffaf0 !important;
+}
+html[data-theme="winter"] .terminal-modal-overlay :is(.confirm-no, .prompt-cancel, .pwa-bc-later, .recovery-cancel):active {
+    background: #e6d6bc !important;
+    border-color: #8b7d66 #fffaf0 #fffaf0 #8b7d66 !important;
+}
+/* Опасное «Да» (удалить, выйти, отменить заказ) — ягодный малиновый, как «В КОШИК» */
+html[data-theme="winter"] .terminal-modal-overlay .confirm-yes {
+    background: #c2185b !important;
+    color: #ffffff !important;
+    border: 2px solid !important;
+    border-color: #f0a8c4 #7a0f3a #7a0f3a #f0a8c4 !important;
+}
+html[data-theme="winter"] .terminal-modal-overlay .confirm-yes:active {
+    border-color: #7a0f3a #f0a8c4 #f0a8c4 #7a0f3a !important;
+}
+@media (hover: hover) {
+    html[data-theme="winter"] .terminal-modal-overlay .cart-checkout-btn:hover { background: #45e0aa; color: #050506; }
+    html[data-theme="winter"] .terminal-modal-overlay :is(.confirm-no, .prompt-cancel, .pwa-bc-later, .recovery-cancel):hover { background: #fff6e6 !important; }
+    html[data-theme="winter"] .terminal-modal-overlay .confirm-yes:hover { background: #d42a6c !important; }
+}
+
+/* Поля ввода в окнах: тёмные, утопленная рамка Win95, фокус — лаванда */
+html[data-theme="winter"] .terminal-modal-overlay .form-input {
+    background: #050506;
+    border: 2px solid;
+    border-color: #2b2f36 #545a63 #545a63 #2b2f36;
+    color: #e4ecf3;
+}
+html[data-theme="winter"] .terminal-modal-overlay .form-input::placeholder { color: #6b7280; }
+html[data-theme="winter"] .terminal-modal-overlay .form-input:focus { border-color: #a99cf5; }
+/* Глазок пароля: лаванда — скрыт, изумруд — показан */
+html[data-theme="winter"] .eye-icon svg { stroke: #a99cf5; }
+html[data-theme="winter"] .eye-icon.visible svg { stroke: #2fd59a; }
+html[data-theme="winter"] #recoveryPassError { color: #ff4d6d !important; }
+
+/* Админ-броадкаст с фото: плитки в графитовой рамке, при наведении — лаванда */
+html[data-theme="winter"] .broadcast-media-item {
+    border-radius: 0;
+    border-color: #2b2f36;
+    background: #050506;
+}
+html[data-theme="winter"] .broadcast-media-item:hover { border-color: #a99cf5; }
+html[data-theme="winter"] .broadcast-media-zoom-hint {
+    border-radius: 0;
+    background: #0b0b0d;
+    border: 1px solid #545a63;
+    color: #c9c0ff;
+}
+
+/* ---------- PWA «Установить приложение»: снеговик с телефоном вместо разделителя ---------- */
+html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider {
+    display: block !important;
+    width: 80px;
+    height: 80px;
+    margin: -4px auto 10px;
+    background: url('/themes/snowman-phone.svg') no-repeat 0 0 / 80px 80px !important;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .pwa-bc-status { color: #2fd59a !important; }
+
+/* ---------- «Торг принят»: ✕ — пиксельная кнопка окна, снеговик «ура» и снежный салют у фото ---------- */
+html[data-theme="winter"] .bargain-broadcast-overlay .close-bargain-x-btn {
+    flex: 0 0 21px;
+    width: 21px;
+    height: 18px;
+    padding: 0 !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    background: url('/themes/window-buttons.svg') no-repeat -45px 0 / 66px 18px !important;
+    image-rendering: pixelated;
+    transition: none !important;
+}
+html[data-theme="winter"] .bargain-broadcast-overlay .close-bargain-x-btn:active { transform: translate(1px, 1px); }
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img) {
+    position: relative;
+    background: url('/themes/snow-salute.svg') no-repeat 50% 50% / 320px 140px;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img)::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 70px - 86px);
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+    background: url('/themes/snowman-happy.svg') no-repeat 0 0 / 80px 80px;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .bargain-broadcast-overlay .bargain-broadcast-img {
+    position: relative;
+    border: 2px solid #545a63 !important;
+}
+/* Без фото — снеговик с салютом встают на место разделителя */
+html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box:has(.close-bargain-x-btn):not(:has(.bargain-broadcast-img)) > .success-divider {
+    display: block !important;
+    height: 96px;
+    margin: 0 0 12px !important;
+    background:
+        url('/themes/snowman-happy.svg') no-repeat 50% 100% / 80px 80px,
+        url('/themes/snow-salute.svg') no-repeat 50% 0 / 320px 140px !important;
+    image-rendering: pixelated;
+}
+/* «В КОШИК» — ягодный малиновый, как на карточках */
+html[data-theme="winter"] .bargain-broadcast-overlay .bargain-add-cart-btn {
+    background: #c2185b;
+    color: #ffffff;
+    border: 2px solid;
+    border-color: #f0a8c4 #7a0f3a #7a0f3a #f0a8c4;
+    filter: none;
+}
+@media (hover: hover) {
+    html[data-theme="winter"] .bargain-broadcast-overlay .bargain-add-cart-btn:hover { background: #d42a6c; filter: none; }
+}
+html[data-theme="winter"] .bargain-broadcast-overlay .bargain-add-cart-btn:active { border-color: #7a0f3a #f0a8c4 #f0a8c4 #7a0f3a; }
+@media (max-width: 420px) {
+    html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img)::before {
+        left: calc(50% - 70px - 62px);
+        width: 56px;
+        height: 56px;
+        background-size: 56px 56px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider { background-image: url('/themes/snowman-phone-still.svg') !important; }
+    html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img) { background-image: url('/themes/snow-salute-still.svg'); }
+    html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img)::before { background-image: url('/themes/snowman-happy-still.svg'); }
+    html[data-theme="winter"] .bargain-broadcast-overlay .success-terminal-box:has(.close-bargain-x-btn):not(:has(.bargain-broadcast-img)) > .success-divider {
+        background-image: url('/themes/snowman-happy-still.svg'), url('/themes/snow-salute-still.svg') !important;
+    }
+}
+html[data-theme="winter"].low-power-mode .pwa-broadcast-overlay .success-terminal-box > .success-divider { background-image: url('/themes/snowman-phone-still.svg') !important; }
+html[data-theme="winter"].low-power-mode .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img) { background-image: url('/themes/snow-salute-still.svg'); }
+html[data-theme="winter"].low-power-mode .bargain-broadcast-overlay .success-terminal-box > div:has(> .bargain-broadcast-img)::before { background-image: url('/themes/snowman-happy-still.svg'); }
+html[data-theme="winter"].low-power-mode .bargain-broadcast-overlay .success-terminal-box:has(.close-bargain-x-btn):not(:has(.bargain-broadcast-img)) > .success-divider {
+    background-image: url('/themes/snowman-happy-still.svg'), url('/themes/snow-salute-still.svg') !important;
+}
+
+/* ==========================================================================
+   ОБУЧАЮЩИЙ ТУР (driver.js): то же окно Win95 — сливовый заголовок со снегом, графитовая рамка
+   без свечения, «Далее» — изумруд, «Назад» — сливочная, × — пиксельная кнопка окна.
+   Стили тура ленивые и с !important — здесь выше специфичность (html[data-theme]).
+   ========================================================================== */
+html[data-theme="winter"] .driver-popover {
+    background-color: #0b0b0d !important;
+    border: 2px solid #545a63 !important;
+    box-shadow: 0 12px 32px #000 !important;
+    color: #e4ecf3 !important;
+}
+html[data-theme="winter"] .driver-popover-title,
+html[data-theme="winter"] header.driver-popover-title {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: -15px -15px 12px !important;
+    padding: 10px 40px 6px 12px !important;
+    background:
+        url('/themes/window-snow.svg') repeat-x 0 0 / 96px 8px,
+        linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%) !important;
+    border-bottom: 1px solid #545a63 !important;
+    color: #e4ecf3 !important;
+    font-size: 13px !important;
+    line-height: 22px !important;
+    letter-spacing: 1px;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .driver-popover-title::before {
+    content: '';
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    background: url('/themes/snowflake-loader-still.svg') no-repeat 0 0 / 22px 22px;
+}
+html[data-theme="winter"] .driver-popover-description { color: #c3cbd5 !important; }
+html[data-theme="winter"] .driver-popover-progress-text { color: #8b919a !important; }
+html[data-theme="winter"] .driver-popover-close-btn {
+    top: 12px !important;
+    right: 10px !important;
+    width: 21px !important;
+    height: 18px !important;
+    font-size: 0 !important;
+    color: transparent !important;
+    background: url('/themes/window-buttons.svg') no-repeat -45px 0 / 66px 18px !important;
+    image-rendering: pixelated;
+}
+html[data-theme="winter"] .driver-popover-close-btn:hover { color: transparent !important; }
+html[data-theme="winter"] .driver-popover-close-btn:active { transform: translate(1px, 1px); }
+html[data-theme="winter"] .driver-popover-footer button {
+    border: 2px solid !important;
+    border-color: #9af0cf #12805a #12805a #9af0cf !important;
+    background-color: #2fd59a !important;
+    color: #050506 !important;
+}
+html[data-theme="winter"] .driver-popover-footer button.driver-popover-prev-btn {
+    background-color: #f5ecdc !important;
+    color: #2b2118 !important;
+    border-color: #fffaf0 #8b7d66 #8b7d66 #fffaf0 !important;
+}
+html[data-theme="winter"] .driver-popover-footer button:hover {
+    background-color: #45e0aa !important;
+    color: #050506 !important;
+}
+html[data-theme="winter"] .driver-popover-footer button.driver-popover-prev-btn:hover {
+    background-color: #fff6e6 !important;
+    color: #2b2118 !important;
+}
+html[data-theme="winter"] .driver-popover-footer button:active { border-color: #12805a #9af0cf #9af0cf #12805a !important; }
+html[data-theme="winter"] .driver-popover-footer button.driver-popover-prev-btn:active { border-color: #8b7d66 #fffaf0 #fffaf0 #8b7d66 !important; }
+html[data-theme="winter"] .driver-popover-arrow-side-left { border-left-color: #545a63 !important; }
+html[data-theme="winter"] .driver-popover-arrow-side-right { border-right-color: #545a63 !important; }
+html[data-theme="winter"] .driver-popover-arrow-side-top { border-top-color: #545a63 !important; }
+html[data-theme="winter"] .driver-popover-arrow-side-bottom { border-bottom-color: #545a63 !important; }
+html[data-theme="winter"] .driver-stage-no-animation { border-color: #a99cf5 !important; border-radius: 0 !important; }
+
+/* ==========================================================================
+   ТОСТЫ: вместо [OK] / [!] / [i] — пиксельная снежинка цвета типа
+   (успех — изумруд, ошибка — ягода, инфо / предупреждение — лаванда), сплошной тёмный фон.
+   Тематические тосты (новинка, избранное, корзина, торг…) не трогаются — у них свои значки.
+   ========================================================================== */
+html[data-theme="winter"] .toast { background: #0b0b0d; }
+html[data-theme="winter"] .toast.success::before,
+html[data-theme="winter"] .toast.error::before,
+html[data-theme="winter"] .toast.info::before,
+html[data-theme="winter"] .toast.warning::before {
+    content: '';
+    flex: 0 0 18px;
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    align-self: center;
+    background-color: #2fd59a;
+    -webkit-mask: url('/themes/toast-flake.svg') no-repeat 0 0 / 18px 18px;
+    mask: url('/themes/toast-flake.svg') no-repeat 0 0 / 18px 18px;
+}
+html[data-theme="winter"] .toast.error {
+    border-color: #c2185b;
+    border-left-color: #c2185b;
+}
+html[data-theme="winter"] .toast.error::before { background-color: #c2185b; }
+html[data-theme="winter"] .toast.error::after { background: #c2185b; }
+html[data-theme="winter"] .toast.info::before,
+html[data-theme="winter"] .toast.warning::before { background-color: #a99cf5; }

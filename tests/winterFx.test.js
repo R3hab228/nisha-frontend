@@ -124,7 +124,7 @@ describe('зимние эффекты (winter-fx)', () => {
 
 describe('зимние пиксельные ассеты и стили', () => {
     const winterCss = read(themes('winter.css'));
-    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars'];
+    const pairs = ['snowman-happy', 'snowman-lost', 'snowflake-loader', 'night-stars', 'snowman-phone', 'snow-salute'];
 
     it('у каждой анимации есть статичная версия; SVG безопасны и лёгкие', () => {
         for (const name of pairs) {
@@ -180,6 +180,42 @@ describe('зимние пиксельные ассеты и стили', () => {
         // Все зимние правила страницы ограничены html[data-theme="winter"]; снег не мешает кликам
         expect(html).toMatch(/html\[data-theme="winter"\] body::after\s*\{[^}]*pointer-events:\s*none/);
         expect(html).toMatch(/html\[data-theme="winter"\] \.reboot-btn\s*\{[^}]*#f5ecdc/);
+    });
+
+    it('окна-броадкасты, подтверждения, ввод, PWA, пароль и тур — окно Win95 со снегом на заголовке', () => {
+        for (const f of ['window-snow.svg', 'toast-flake.svg']) {
+            const svg = read(themes(f));
+            expect(svg, f).not.toMatch(/<script|\son\w+=|href=|animation/i);
+            expect(svg, f).toContain('shape-rendering="crispEdges"');
+            expect(Buffer.byteLength(svg)).toBeLessThan(4 * 1024);
+        }
+        // Снег на «крыше» заголовка не опускается до текста (заголовок начинается с 10 px)
+        expect(read(themes('window-snow.svg'))).toMatch(/viewBox="0 0 96 8"/);
+        const bar = winterCss.match(/\.terminal-modal-overlay \.success-terminal-box > \.success-title,[^{]*\{([^}]*)\}/);
+        expect(bar).toBeTruthy();
+        expect(bar[1]).toContain('window-snow.svg');
+        expect(bar[1]).toMatch(/padding: 10px/);
+        expect(winterCss).toMatch(/header\.driver-popover-title \{[^}]*window-snow\.svg/);
+        // Кнопки: «отмена / позже / нет» — сливочные, опасное «да» — ягодное
+        expect(winterCss).toMatch(/:is\(\.confirm-no, \.prompt-cancel, \.pwa-bc-later, \.recovery-cancel\) \{[^}]*#f5ecdc/);
+        expect(winterCss).toMatch(/\.confirm-yes \{[^}]*#c2185b/);
+        // Снеговик с салютом — только в окне «торг принят» (у ввода и пароля тот же класс оверлея)
+        const salute = winterCss.match(/[^\n]*:not\(:has\(\.bargain-broadcast-img\)\) > \.success-divider/g) || [];
+        expect(salute.length).toBeGreaterThan(0);
+        for (const line of salute) expect(line).toContain(':has(.close-bargain-x-btn)');
+    });
+
+    it('тосты: пиксельная снежинка цвета типа вместо [OK] / [!] / [i]; тематические тосты не тронуты', () => {
+        expect(winterCss).toMatch(/\.toast\.warning::before \{[^}]*mask: url\('\/themes\/toast-flake\.svg'\)/);
+        expect(winterCss).toMatch(/\.toast\.error::before \{ background-color: #c2185b; \}/);
+        expect(winterCss).toMatch(/\.toast\.info::before,\s*html\[data-theme="winter"\] \.toast\.warning::before \{ background-color: #a99cf5; \}/);
+        expect(winterCss).not.toMatch(/toast-new-item::before\s*\{[^}]*mask/);
+    });
+
+    it('админ-броадкаст: санитайзер сохраняет data-count — фото встают сеткой, а не столбиком', () => {
+        const src = read(path.join(ROOT, 'js', 'core', 'helpers-terminal-modals.js'));
+        expect(src).toMatch(/ALLOW_DATA_ATTR: false/);
+        expect(src).toMatch(/ADD_ATTR: \[[^\]]*'data-count'/);
     });
 
     it('значок классической темы — симметричный пиксельный монитор на сетке 9×9, одинаковый в разметке и JS', () => {
