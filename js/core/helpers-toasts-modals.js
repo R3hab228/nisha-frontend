@@ -449,6 +449,49 @@ export function showCurrencyToast(currencyCode, symbol, rate = 1) {
 if (typeof window !== 'undefined') window.showCurrencyToast = showCurrencyToast;
 
 /**
+ * Shows compact theme switch notification toast matching currency/sound/language toast sizing
+ * with full UA / RU / EN localization.
+ * @param {string} themeName
+ * @param {string} [themeLabel]
+ */
+export function showThemeToast(themeName, themeLabel = '') {
+    const name = String(themeName || 'classic').toLowerCase();
+    const hasI18n = typeof i18next !== 'undefined' && typeof i18next.t === 'function';
+    const rawLang = (hasI18n && (i18next.resolvedLanguage || i18next.language))
+        || (typeof localStorage !== 'undefined' ? (localStorage.getItem('nisha_lang') || '') : '')
+        || 'ua';
+    const lang = String(rawLang).toLowerCase().slice(0, 2);
+
+    const fallbackTitle = lang === 'ru'
+        ? 'Тема изменена'
+        : (lang === 'en' ? 'Theme changed' : 'Тему змінено');
+    /** @type {Record<string, string>} */
+    const themeFallbacks = {
+        classic: lang === 'ru' ? 'Классика' : (lang === 'en' ? 'Classic' : 'Класика'),
+        winter: lang === 'ru' ? 'Зима' : (lang === 'en' ? 'Winter' : 'Зима')
+    };
+    const fallbackName = Object.hasOwn(themeFallbacks, name) ? themeFallbacks[name] : name;
+    const rawLabel = String(themeLabel || '').trim();
+    // Лейбл переключателя приходит капсом (КЛАСИКА) — в тосте показываем как в тосте валюты: «Зима»
+    const displayName = rawLabel
+        ? rawLabel.charAt(0).toLocaleUpperCase() + rawLabel.slice(1).toLocaleLowerCase()
+        : fallbackName;
+
+    const baseTitle = hasI18n
+        ? i18next.t('messages.theme_changed', { defaultValue: fallbackTitle })
+        : fallbackTitle;
+
+    showCompactToast({
+        slot: 'theme',
+        className: 'toast-lang-item',
+        tagText: `THEME [${name.toUpperCase()}]`,
+        titleText: `${baseTitle} · ${displayName}`,
+        sound: 'silent'
+    });
+}
+if (typeof window !== 'undefined') window.showThemeToast = showThemeToast;
+
+/**
  * Shows compact cart add/remove notification toast.
  * @param {Object|string} itemOrTitle
  * @param {boolean} [isAdded=true]
@@ -722,6 +765,7 @@ registerActions({
     showLanguageToast,
     showSoundToast,
     showCurrencyToast,
+    showThemeToast,
     showCartToast,
     showSaleToast,
     showReviewToast,

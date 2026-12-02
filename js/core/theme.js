@@ -6,7 +6,7 @@
 // Зимняя тема подключается отдельным файлом /themes/winter.css только у тех, кто её выбрал
 // (0 байт для остальных), а public/early-init.js применяет выбор ещё до первой отрисовки (без мигания).
 
-import { invokeAction, registerActions } from './action-registry.js';
+import { hasAction, invokeAction, registerActions } from './action-registry.js';
 import { tSafe } from './runtime-env.js';
 
 /** @typedef {'classic' | 'winter'} ThemeName */
@@ -176,7 +176,12 @@ export function cycleTheme() {
     invokeAction('playSound', 'menu', { kind: 'ui' });
     const result = setTheme(next, { animate: true });
     result.then((applied) => {
-        invokeAction('showToast', `${String(tSafe('profile.theme_label', 'ТЕМА:')).replace(/:\s*$/, '')}: ${getThemeLabel(applied)}`, 'info');
+        // Компактный тост того же размера, что и при смене валюты/языка/звука
+        if (hasAction('showThemeToast')) {
+            invokeAction('showThemeToast', applied, getThemeLabel(applied));
+        } else {
+            invokeAction('showToast', `${String(tSafe('profile.theme_label', 'ТЕМА:')).replace(/:\s*$/, '')}: ${getThemeLabel(applied)}`, 'info');
+        }
     }).catch(() => {});
     return result;
 }

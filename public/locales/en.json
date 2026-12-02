@@ -221,6 +221,7 @@
       "fav_remove": "Removed from favorites",
       "lang_changed": "Language changed",
       "currency_changed": "Currency changed",
+      "theme_changed": "Theme changed",
       "currency_uah": "Hryvnia",
       "currency_usd": "US Dollar",
       "currency_eur": "Euro",

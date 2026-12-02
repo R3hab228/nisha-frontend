@@ -137,6 +137,18 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
         expect(dom.head.children.filter((/** @type {any} */ c) => c.id === 'nishaThemeStylesheet')).toHaveLength(1);
     });
 
+    it('показывает компактный тост темы (как у валюты), а не обычный тост', async () => {
+        const registry = await import('../js/core/action-registry.js');
+        const themeToast = vi.fn();
+        const plainToast = vi.fn();
+        registry.registerActions({ showThemeToast: themeToast, showToast: plainToast });
+
+        await theme.cycleTheme();
+        await Promise.resolve();
+        expect(themeToast).toHaveBeenCalledWith('winter', expect.stringMatching(/ЗИМА|WINTER/i));
+        expect(plainToast).not.toHaveBeenCalled();
+    });
+
     it('игнорирует неизвестные значения темы', async () => {
         expect(theme.parseThemeName('WINTER')).toBe('winter');
         expect(theme.parseThemeName('summer<script>')).toBeNull();
