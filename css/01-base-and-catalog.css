@@ -892,13 +892,15 @@ footer:not(.driver-popover-footer) { text-align: center; padding: 30px 20px calc
 .legal-links-col a:hover, .legal-links-col a:focus-visible { color: var(--accent-green); text-decoration-color: var(--accent-green); }
 /* Поддержка: почта (окно поддержки) и Telegram */
 .footer-contacts { margin-top: 15px; border-top: 1px dashed #333; padding-top: 15px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 4px 8px; }
-.footer-contacts-tag { color: var(--accent-red); font-weight: 700; }
+/* ПК: одна строка «[ SUPPORT ] текст почта [ TELEGRAM ]»; на телефоне — две кнопки в ряд (06-mobile.css) */
+.footer-contacts-btns { display: contents; }
+.legal-info .footer-contacts-tg { order: 3; }
 .footer-contacts-text { color: #8a8a8a; }
-.footer-contacts-links { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
-.legal-info .footer-contacts-links a { margin: 0; font-weight: 700; text-decoration: none; }
-.legal-info .footer-contacts-mail { color: var(--accent-green); }
+.legal-info .footer-contacts a { margin: 0; font-weight: 700; text-decoration: none; }
+.legal-info .footer-contacts-tag { color: var(--accent-red); }
 .legal-info .footer-contacts-tg { color: #2aabee; }
-.legal-info .footer-contacts-links a:hover, .legal-info .footer-contacts-links a:focus-visible { color: var(--text-main); text-decoration: underline; text-underline-offset: 3px; }
+.legal-info .footer-contacts-mail { color: var(--accent-green); }
+.legal-info .footer-contacts a:hover, .legal-info .footer-contacts a:focus-visible { color: var(--text-main); text-decoration: underline; text-underline-offset: 3px; }
 .footer-copyright { margin-top: 15px; color: #777; }
 
 

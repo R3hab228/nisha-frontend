@@ -44,6 +44,8 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(tg[0]).toContain('data-i18n-title=footer.telegram_title');
         expect(html).toMatch(/"contactPoint"[\s\S]{0,200}"url": "https:\/\/t\.me\/NISHA_ADMIN01"/);
         expect(footer).toMatch(/class=footer-contacts-mail data-action="open-support-modal">nisha\.store\.ua@gmail\.com<\/a>/);
+        // SUPPORT и TELEGRAM — соседние кнопки в одном ряду; SUPPORT открывает окно поддержки
+        expect(footer).toMatch(/<div class=footer-contacts-btns>\n<a href="#" class=footer-contacts-tag data-action="open-support-modal">\[ SUPPORT \]<\/a>\n<a href="https:\/\/t\.me\/NISHA_ADMIN01" class=footer-contacts-tg/);
     });
 
     it('без инлайн-стилей в блоке поддержки; копирайт читаемый (#777 вместо #444)', () => {
@@ -54,16 +56,17 @@ describe('Подвал: счётчик «за сегодня», Telegram, чит
         expect(css).toMatch(/\.footer-copyright \{ margin-top: 15px; color: #777; \}/);
     });
 
-    it('ПК: ссылки в строку через «·»; телефон: столбиком и с крупными зонами нажатия', () => {
+    it('ПК: ссылки в строку через «·»; телефон: плитки 2×2, SUPPORT и TELEGRAM — одинаковые кнопки в ряд', () => {
         const css = read('css/01-base-and-catalog.css');
         expect(css).toMatch(/\.legal-links-col \{ display: flex; flex-flow: row wrap;/);
         expect(css).toMatch(/\.legal-links-col a \+ a::before \{ content: "·";[^}]*pointer-events: none;/);
         const mobileCss = read('css/06-mobile.css');
         const start = mobileCss.indexOf('@media (max-width: 900px)');
         const block = mobileCss.slice(start);
-        expect(block).toMatch(/\.legal-links-col \{ flex-direction: column;/);
-        expect(block).toMatch(/\.legal-links-col a \{ padding: 7px 14px; font-size: 13px; \}/);
+        expect(block).toMatch(/\.legal-links-col \{ display: grid; grid-template-columns: 1fr 1fr;/);
+        expect(block).toMatch(/\.legal-links-col a \{ display: flex;[^}]*min-height: 42px;/);
         expect(block).toMatch(/\.legal-links-col a \+ a::before \{ content: none; \}/);
-        expect(block).toMatch(/\.legal-info \.footer-contacts-links a \{ padding: 8px 10px; font-size: 12px; \}/);
+        expect(block).toMatch(/\.footer-contacts-btns \{ display: grid; grid-template-columns: 1fr 1fr;/);
+        expect(block).toMatch(/\.legal-info \.footer-contacts-btns a \{ display: flex;[^}]*min-height: 44px;[^}]*font-size: 12px;/);
     });
 });

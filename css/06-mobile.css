@@ -126,12 +126,18 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
     .sorting { font-size: 11px; padding: 10px 8px; letter-spacing: -0.2px; }
 
     /* ---------- Подвал на телефоне: столбиком, крупные зоны нажатия ---------- */
-    .legal-links-col { flex-direction: column; gap: 0; margin: 8px auto 4px; }
-    .legal-links-col a { padding: 7px 14px; font-size: 13px; }
+    /* Ссылки — плитки 2×2 в стиле терминала: компактно и удобно нажимать */
+    .legal-links-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 340px; margin: 12px auto 4px; }
+    .legal-links-col a { display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 8px; box-sizing: border-box; border: 1px dashed #333; background: #050505; font-size: 12px; line-height: 1.25; text-align: center; text-decoration: none; }
     .legal-links-col a + a::before { content: none; }
-    .footer-contacts { flex-direction: column; gap: 6px; }
-    .footer-contacts-links { gap: 2px 6px; }
-    .legal-info .footer-contacts-links a { padding: 8px 10px; font-size: 12px; }
+    .legal-links-col a:active { border-color: var(--accent-green); color: var(--accent-green); }
+    /* SUPPORT и TELEGRAM — две одинаковые кнопки в ряд, под ними почта */
+    .footer-contacts { flex-direction: column; gap: 10px; }
+    .footer-contacts-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 340px; }
+    .legal-info .footer-contacts-btns a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; box-sizing: border-box; border: 1px solid currentColor; background: #050505; font-size: 12px; letter-spacing: 1px; }
+    .legal-info .footer-contacts-btns a:hover, .legal-info .footer-contacts-btns a:focus-visible { text-decoration: none; }
+    .legal-info .footer-contacts-btns a:active { background: #151515; }
+    .legal-info .footer-contacts-mail { padding: 6px 10px; font-size: 12px; }
     .active-filters-bar {
         flex-wrap: nowrap;
         overflow-x: auto;
