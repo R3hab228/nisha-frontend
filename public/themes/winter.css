@@ -1,192 +1,141 @@
 /* ==========================================================================
-   NISHA STORE — ТЕМА «ЗИМА» (детальная отделка)
+   NISHA STORE — ТЕМА «ЗИМА» («Лёд и ягоды»), детальная отделка
    Грузится только при выбранной зимней теме (public/early-init.js / js/core/theme.js).
    Базовые переменные палитры — css/10-theme-winter-core.css (в основном бандле).
-   Все правила ограничены html[data-theme="winter"], классическая тема не меняется.
+   Принцип: фон и поверхности остаются нейтрально-тёмными, как в классике; перекрашиваются
+   сами элементы (кнопки, акценты, подсказки, заголовки окон). Без полупрозрачных подложек и свечений.
+   Палитра: морозно-белый #e4ecf3, ледяной голубой #8ccbeb, морозно-розовый #db8aae,
+   зимний красный #e3172a, синий #2a8fd6, фуксия #c2307e, тёмная слива #2a1b33, графит #545a63.
+   Все правила ограничены html[data-theme="winter"] — классическая тема не меняется.
    ========================================================================== */
 
-/* ---------- Каркас: шапка, бегущая строка, поиск, фильтры ---------- */
+/* ---------- Заголовки окон: тёмная слива вместо синих полос ---------- */
 html[data-theme="winter"] header:not(.driver-popover-title) {
-    background: linear-gradient(180deg, #17406b 0%, #0d2440 58%, #0a1a2f 100%);
-    border-bottom-color: #4b7fb3;
+    background: linear-gradient(180deg, #2a1b33 0%, #1a1121 60%, #0d0910 100%);
+    border-bottom-color: #545a63;
+}
+html[data-theme="winter"] .modal-header,
+html[data-theme="winter"] .cart-dropdown-header {
+    background: linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%) !important;
 }
 
-html[data-theme="winter"] h1 {
-    text-shadow: 2px 2px 0 #04101f;
+/* ---------- Навигация ---------- */
+html[data-theme="winter"] .top-nav a:hover {
+    color: #8ccbeb;
+    border-color: #8ccbeb;
+    background: transparent;
 }
+html[data-theme="winter"] .top-nav a[data-action="open-orders"] { color: #2a8fd6 !important; }
+html[data-theme="winter"] .top-nav a.mobile-profile-link { color: #d23f93 !important; }
 
-html[data-theme="winter"] .marquee-container { background-color: #061020; }
-html[data-theme="winter"] .search-input { background-color: #061224; }
-html[data-theme="winter"] .search-input:focus { box-shadow: none; }
-html[data-theme="winter"] .sorting { background-color: #0f2036; }
-html[data-theme="winter"] .search-section { background-color: #0f2036; }
-html[data-theme="winter"] .filter-box { background-color: #0f2036; }
-html[data-theme="winter"] .filter-title { color: #eef6ff; }
-html[data-theme="winter"] .filter-list a,
-html[data-theme="winter"] .win95-custom-checkbox,
-html[data-theme="winter"] .sorting a:not(.active-sort) { color: #a9c0d9; }
-html[data-theme="winter"] .filter-list a:hover,
-html[data-theme="winter"] .checkbox-list li:hover,
-html[data-theme="winter"] .win95-custom-checkbox:hover,
-html[data-theme="winter"] .sorting a:not(.active-sort):hover { color: #ffffff; }
-
-/* ---------- Поля ввода ---------- */
-html[data-theme="winter"] .auth-input,
-html[data-theme="winter"] .form-input,
-html[data-theme="winter"] .prop-select,
-html[data-theme="winter"] .prop-custom-trigger,
-html[data-theme="winter"] .prop-payout-hint,
-html[data-theme="winter"] .prop-draft-banner {
-    background: #061224;
-    border-color: var(--border-light);
+/* ---------- Кнопки «В КОШИК» и оформление: ледяной голубой ---------- */
+html[data-theme="winter"] .grid-cart-btn {
+    background: #8ccbeb;
+    color: #050506;
+    border-color: #e4ecf3;
 }
-html[data-theme="winter"] .profile-delivery-input { background: #061224 !important; }
-html[data-theme="winter"] .profile-delivery-input.is-locked { background: #0a1729 !important; }
-html[data-theme="winter"] .form-input::placeholder,
-html[data-theme="winter"] .auth-input::placeholder { color: #5f7d9e; }
-html[data-theme="winter"] .forgot-password-link { color: #8fb0d2; }
-
-/* ---------- Живой поиск ---------- */
-html[data-theme="winter"] .live-search-dropdown { background: #0a1729; }
-html[data-theme="winter"] .live-search-item:hover { background: #12294a; }
-html[data-theme="winter"] .live-search-img { background-color: #061224; border-color: #2c4f78; }
-html[data-theme="winter"] .live-search-title { color: #f3f8ff; }
-
-/* ---------- Чипы фильтров ---------- */
-html[data-theme="winter"] .filter-chip { background: #102540; border-color: #2b5079; color: #e3eefa; }
-html[data-theme="winter"] .filter-chip:hover { background: #173257; color: #ffffff; }
-html[data-theme="winter"] .filter-chip-close { color: #8fb0d2; }
-html[data-theme="winter"] .filter-chip.is-share-link { color: #9fe6ff; }
-
-/* ---------- Карточки товара ---------- */
 @media (hover: hover) {
-    html[data-theme="winter"] .item-card:hover {
-        border-color: #5aa6e6;
-        box-shadow: none;
-    }
+    html[data-theme="winter"] .grid-cart-btn:hover { background: #a9dbf3; }
 }
-/* «Новая непросмотренная вещь»: вместо красной пульсации — морозное сияние.
-   Статичная ледяная рамка там, где анимация отключена (мобильные, экономия энергии, меньше движения). */
-html[data-theme="winter"] .item-card.unseen-pulse { border-color: #5fb8e6; }
+html[data-theme="winter"] .cart-checkout-btn { color: #050506; }
+
+/* ---------- Цены, избранное, звёзды — без свечений ---------- */
+html[data-theme="winter"] .fav-star.active,
+html[data-theme="winter"] .fav-star-modal.active { text-shadow: 1px 1px 0 #000; }
+
+/* ---------- Ползунок цены ---------- */
+html[data-theme="winter"] .range-slider input[type="range"]::-webkit-slider-thumb { box-shadow: none; }
+html[data-theme="winter"] .range-slider input[type="range"]::-moz-range-thumb { box-shadow: none; }
+
+/* ---------- Новая непросмотренная вещь: ровная ледяная рамка вместо красной пульсации ---------- */
+html[data-theme="winter"] .item-card.unseen-pulse { border-color: #8ccbeb; }
 @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
     html[data-theme="winter"]:not(.low-power-mode) .item-card.unseen-pulse { animation-name: nisha-winter-unseen-pulse; }
 }
 @keyframes nisha-winter-unseen-pulse {
     0% { border-color: var(--border-color); }
-    100% { border-color: #7fd6ff; }
+    100% { border-color: #8ccbeb; }
 }
-html[data-theme="winter"] .item-size { background-color: #16304f; }
-html[data-theme="winter"] .item-price .card-old-price,
-html[data-theme="winter"] .item-price .old-price,
-html[data-theme="winter"] .item-price .card-old-price--sale { color: #6f8fb0; }
-html[data-theme="winter"] .item-price .card-old-price--bargain,
-html[data-theme="winter"] .history-old-price--bargain { color: #7d93ab; }
-html[data-theme="winter"] .sold-out .item-title { color: #7d93ab; }
-html[data-theme="winter"] .card-slide--video { background: #07101d; }
-
-/* ---------- Скелетоны и загрузка фото ---------- */
-html[data-theme="winter"] .item-card.skeleton-card { border-color: #18304d; }
-html[data-theme="winter"] .skeleton-image { background-color: #102038; }
-html[data-theme="winter"] .skeleton-line { background-color: #142a46; }
-html[data-theme="winter"] .skeleton-price { background-color: #12303a; }
-html[data-theme="winter"] .skeleton-badge { background-color: #142a46; border-color: #1f3a5c; }
-html[data-theme="winter"] .skeleton { background: linear-gradient(90deg, #0f1f35 25%, #18304f 50%, #0f1f35 75%); background-size: 200% 100%; }
-html[data-theme="winter"] .img-8bit-loading { background-color: #0a1729 !important; }
-html[data-theme="winter"] .img-8bit-loading::before { background: linear-gradient(110deg, #0a1729 30%, #15304f 48%, #0a1729 66%); }
-
-/* ---------- Пустые состояния, пагинация ---------- */
-html[data-theme="winter"] .catalog-empty-state { background: #0b1729; border-color: #2c4a6e; color: #a9c0d9; }
-html[data-theme="winter"] .catalog-empty-title { color: #dfeaf6; }
-html[data-theme="winter"] .catalog-empty-hint { color: #7d93ab; }
-html[data-theme="winter"] .catalog-empty-reset-btn { background: #0f2036; }
-html[data-theme="winter"] .page-arrow { border-color: #2b4e75; }
-html[data-theme="winter"] .page-arrow:disabled { color: #3d5876; border-color: #18304d; }
-html[data-theme="winter"] .page-numbers { color: #8ba3bf; }
-
-/* ---------- Модальные окна ---------- */
-html[data-theme="winter"] .modal-overlay { background-color: rgba(0, 0, 0, 0.85); }
-html[data-theme="winter"] .modal-window { background-color: #0e1c30; border-color: #2c5480 !important; }
-html[data-theme="winter"] .modal-header,
-html[data-theme="winter"] .cart-dropdown-header {
-    background: linear-gradient(90deg, #1c4d7d 0%, #12345c 55%, #0e2948 100%) !important;
+@media (hover: hover) {
+    html[data-theme="winter"] .item-card:hover { box-shadow: none; }
 }
-html[data-theme="winter"] .slider-container { background: #050d18; }
-html[data-theme="winter"] .custom-details { background: #10223a; }
-html[data-theme="winter"] .share-btn { background: #0b1729; }
-html[data-theme="winter"] .similar-item-card { background: #08131f; }
-html[data-theme="winter"] .similar-card-img-wrap { background: #10223a; }
-html[data-theme="winter"] .custom-dropdown { background: #0e1d31; }
-html[data-theme="winter"] #paymentDropdown,
-html[data-theme="winter"] #paymentDropdown[popover],
-html[data-theme="winter"] #paymentDropdown:popover-open { background: #08131f !important; background-color: #08131f !important; }
-html[data-theme="winter"] .rules-content strong { color: #ffffff; }
-html[data-theme="winter"] .accept-btn { background: #0f2036; }
 
-/* ---------- Корзина и успешный заказ ---------- */
+/* ---------- Подсказки и тосты: морозно-розовый вместо жёлтого, без цветного свечения ---------- */
+html[data-theme="winter"] .toast.info,
+html[data-theme="winter"] .toast.warning { box-shadow: 0 4px 16px #000; }
+
+/* ---------- Корзина: нейтральная панель вместо тёмно-синей ---------- */
 html[data-theme="winter"] .cart-panel,
-html[data-theme="winter"] .cart-panel.show .cart-dropdown { background: rgba(8, 19, 34, 0.97) !important; }
-html[data-theme="winter"] .success-terminal-box { background: #0c192b; }
-html[data-theme="winter"] .success-text { color: #dfeaf6; }
-html[data-theme="winter"] .offline-sticky-banner { background: #0a1729; }
+html[data-theme="winter"] .cart-panel.show .cart-dropdown { background: #0b0b0d !important; }
 
-/* ---------- Мои заказы и трекер Новой Почты ---------- */
-html[data-theme="winter"] .order-card { background: #0c192b; }
-html[data-theme="winter"] .order-card.is-selected { background: #0e2a33; }
-html[data-theme="winter"] .order-ttn { background: #10223a; }
-html[data-theme="winter"] .np-tracker { background: #0a1626; }
-html[data-theme="winter"] .np-track-route,
-html[data-theme="winter"] .np-track-refresh-btn { background: #0c1b2e; }
-html[data-theme="winter"] .np-track-rail { background: #12263f; }
-html[data-theme="winter"] .np-track-dot { background: #0a1626; }
-html[data-theme="winter"] .np-track-dot.is-current { background: #061224; }
-html[data-theme="winter"] .order-review-cta { background: #10223a; }
+/* ---------- Чипы фильтров ---------- */
+html[data-theme="winter"] .filter-chip.is-share-link { color: #8ccbeb; }
+html[data-theme="winter"] .filter-chip.is-share-link:hover { border-color: #8ccbeb; }
 
-/* ---------- Профиль и переключатели ---------- */
-html[data-theme="winter"] .profile-sfx-label { color: #8ba3bf; }
-html[data-theme="winter"] .profile-sfx-toggle,
-html[data-theme="winter"] .profile-delivery-btn { background: #0b1a2e; border-color: #2f5580; box-shadow: 1px 1px 0 #030a14; }
-html[data-theme="winter"] .profile-sfx-toggle:hover,
-html[data-theme="winter"] .profile-delivery-btn:hover { background: #10243d; border-color: #4b7fb3; }
-html[data-theme="winter"] .profile-delivery-save-btn { background: #10223a; }
-html[data-theme="winter"] .profile-np-dropdown { background: #0c1b2e !important; }
-html[data-theme="winter"] .pwa-pull-capsule,
-html[data-theme="winter"] .pwa-pull-terminal-box { background: #08131f; border-color: #1f3a5c; }
+/* ---------- Кнопка «+» (предложить вещь): без зелёного свечения ---------- */
+html[data-theme="winter"] .fab-propose { box-shadow: none; border-color: #e4ecf3; }
 
-/* ---------- Предложка, отзывы, рассылки ---------- */
-html[data-theme="winter"] .upload-dropzone { background: #0c192b; }
-html[data-theme="winter"] .prop-custom-dropdown { background: #08131f; }
-html[data-theme="winter"] .prop-select option { background: #0c192b; }
-html[data-theme="winter"] .review-card-ui,
-html[data-theme="winter"] .reviews-empty-box { background: #0c192b; }
-html[data-theme="winter"] .broadcast-media-item { background: #08131f; }
-
-/* ---------- Футер и язык ---------- */
-html[data-theme="winter"] #currentLangLabelFooter,
-html[data-theme="winter"] .legal-info a { color: #8fb0d2; }
-html[data-theme="winter"] .footer-lang-menu a:hover { background: #1c3556 !important; }
-html[data-theme="winter"] .footer-lang-menu a.active { background: #142a45 !important; }
-html[data-theme="winter"] .hit-counter span { background-color: #061224; }
-html[data-theme="winter"] .search-history-item:hover,
-html[data-theme="winter"] .fab-propose:hover { background: #0f2036; }
-html[data-theme="winter"] .fab-propose { background: #0b1a2e; box-shadow: none; }
+/* ---------- Профиль: переключатели ---------- */
+html[data-theme="winter"] .profile-theme-toggle.is-winter { color: #8ccbeb; }
 
 /* ---------- Онбординг-тур ---------- */
-html[data-theme="winter"] .driver-popover {
-    background-color: #0b1729 !important;
+html[data-theme="winter"] .driver-popover { box-shadow: none !important; }
+
+/* ---------- Без неоновых свечений классики (зелёных/жёлтых) — только собственные цвета элементов ----------
+   Фокус полей остаётся заметным: рамка всё так же меняет цвет на ледяной голубой. */
+html[data-theme="winter"] :is(
+    .search-input:focus, .form-input:focus, .form-input.input-valid,
+    .catalog-empty-reset-btn:hover, .catalog-empty-reset-btn:focus-visible,
+    .success-terminal-box, .bargain-broadcast-overlay .success-terminal-box,
+    .toast.toast-new-item, .toast.toast-fav-item, .toast.toast-lang-item,
+    .toast.toast-new-item:hover, .toast.toast-fav-item:hover, .toast.toast-lang-item:hover,
+    .flying-item, .measurements-tooltip, .feed-scroll-restored-badge,
+    .profile-delivery-btn:hover, .profile-delivery-input:focus,
+    .profile-delivery-save-btn:hover, .profile-delivery-save-btn.is-saved, .profile-delivery-save-btn.is-edit-mode:hover,
+    .pwa-pull-capsule, .pwa-pull-terminal-box,
+    .condition-bar-fill, .offer-input-box .offer-input:focus, #paymentDisplay.is-open,
+    .order-card.is-selected,
+    .np-track-fill, .np-track-dot.is-current,
+    .prop-select-wrap.is-open .prop-custom-trigger, .prop-custom-dropdown,
+    .prop-bargain-toggle-btn:hover, .prop-bargain-toggle-btn.active, .prop-bargain-confirm-btn:hover,
+    .toast.toast-bargain-saved, .toast.toast-bargain-saved:hover,
+    .nisha-drop-lock-window, .nisha-free-ship-fill,
+    .review-item-thumb, .support-topic-chip.active
+) {
     box-shadow: none !important;
 }
+/* Псевдоэлементы нельзя помещать внутрь :is() — отдельные правила */
+html[data-theme="winter"] .order-tab.tab-yellow.active::after { box-shadow: none !important; }
+html[data-theme="winter"] .img-8bit-loading::after { text-shadow: none !important; }
+html[data-theme="winter"] .toast { box-shadow: 0 4px 16px #000; }
+html[data-theme="winter"] #paymentDropdown,
+html[data-theme="winter"] #paymentDropdown[popover] { box-shadow: 0 10px 24px #000 !important; }
 
-/* ---------- Мелочи: выделение, фокус, скроллбар ---------- */
-html[data-theme="winter"] ::selection { background: #2f6fb0; color: #ffffff; }
-html[data-theme="winter"] :focus-visible { outline-color: #9fe6ff; }
-html[data-theme="winter"] { scrollbar-color: #3d6590 #08111e; }
-@media (min-width: 901px) {
-    html[data-theme="winter"] ::-webkit-scrollbar-thumb { border-color: #0c192b; }
+html[data-theme="winter"] :is(
+    .live-search-bargain-badge, .live-search-item:hover .live-search-bargain-badge,
+    .pwa-pull-capsule, .pwa-pull-terminal-box,
+    .ask-question-btn:hover, .ask-question-btn:active, .reviews-loading-box, .nisha-ff-promo-banner,
+    .status-в-обработке, .status-в-обробці, .status-processing, .status-in-processing, .status-pending,
+    .status-принят, .status-Принят, .status-прийнято, .status-accepted,
+    .status-оплачен, .status-Оплачен, .status-оплачено, .status-завершен, .status-Завершен, .status-завершено,
+    .status-paid, .status-completed
+) {
+    text-shadow: none !important;
 }
 
+/* Чекбоксы: без зелёного drop-shadow при наведении */
+html[data-theme="winter"] .checkbox-list label:hover input[type="checkbox"]:checked,
+html[data-theme="winter"] .checkbox-list label:hover input#onlySaleCb:checked,
+html[data-theme="winter"] .win95-custom-checkbox:hover .win95-cb:checked,
+html[data-theme="winter"] label:hover .win95-cb:checked { filter: none; }
+
+/* ---------- Мелочи ---------- */
+html[data-theme="winter"] ::selection { background: #2a8fd6; color: #ffffff; }
+html[data-theme="winter"] :focus-visible { outline-color: #8ccbeb; }
+
 /* ---------- Снегопад ----------
-   Над каталогом (слой 2, над .wrapper), но под корзиной, кнопкой «+», модалками и тостами.
-   Никогда не перехватывает клики. Выключен при «уменьшении движения» и в режиме экономии данных. */
+   Только белые снежинки, без фона. Слой 2: над каталогом, но под корзиной, кнопкой «+», модалками и тостами.
+   Никогда не перехватывает клики. Выключен при «уменьшении движения», экономии данных и энергии. */
 html[data-theme="winter"] body::after {
     content: '';
     position: fixed;
@@ -196,16 +145,16 @@ html[data-theme="winter"] body::after {
     height: 200vh;
     z-index: 2;
     pointer-events: none;
-    opacity: 0.55;
+    opacity: 0.5;
     background-image:
-        radial-gradient(1.6px 1.6px at 12% 8%, rgba(255, 255, 255, 0.9) 50%, transparent 52%),
-        radial-gradient(1.2px 1.2px at 28% 22%, rgba(220, 240, 255, 0.8) 50%, transparent 52%),
-        radial-gradient(2px 2px at 47% 14%, rgba(255, 255, 255, 0.85) 50%, transparent 52%),
-        radial-gradient(1.3px 1.3px at 63% 31%, rgba(210, 235, 255, 0.75) 50%, transparent 52%),
-        radial-gradient(1.8px 1.8px at 81% 9%, rgba(255, 255, 255, 0.85) 50%, transparent 52%),
-        radial-gradient(1.1px 1.1px at 92% 38%, rgba(220, 240, 255, 0.7) 50%, transparent 52%),
-        radial-gradient(1.5px 1.5px at 6% 44%, rgba(255, 255, 255, 0.75) 50%, transparent 52%),
-        radial-gradient(1.2px 1.2px at 38% 47%, rgba(220, 240, 255, 0.7) 50%, transparent 52%);
+        radial-gradient(1.6px 1.6px at 12% 8%, #ffffff 50%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 28% 22%, #e4ecf3 50%, transparent 52%),
+        radial-gradient(2px 2px at 47% 14%, #ffffff 50%, transparent 52%),
+        radial-gradient(1.3px 1.3px at 63% 31%, #e4ecf3 50%, transparent 52%),
+        radial-gradient(1.8px 1.8px at 81% 9%, #ffffff 50%, transparent 52%),
+        radial-gradient(1.1px 1.1px at 92% 38%, #e4ecf3 50%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 6% 44%, #ffffff 50%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 38% 47%, #e4ecf3 50%, transparent 52%);
     background-size: 100% 50%;
     background-repeat: repeat;
     will-change: transform;
@@ -218,14 +167,14 @@ html[data-theme="winter"] body::after {
 }
 
 @media (max-width: 900px) {
-    html[data-theme="winter"] body::after { opacity: 0.4; animation-duration: 34s; }
+    html[data-theme="winter"] body::after { opacity: 0.38; animation-duration: 34s; }
 }
 
 @media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
-    html[data-theme="winter"] body::after { animation: none; opacity: 0.25; }
+    html[data-theme="winter"] body::after { animation: none; opacity: 0.22; }
 }
 
-html[data-theme="winter"].low-power-mode body::after { animation: none; opacity: 0.25; }
+html[data-theme="winter"].low-power-mode body::after { animation: none; opacity: 0.22; }
 
 @media print {
     html[data-theme="winter"] body::after { display: none; }

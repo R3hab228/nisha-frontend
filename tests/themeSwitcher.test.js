@@ -115,7 +115,7 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
         expect(document.documentElement.getAttribute('data-theme')).toBe('winter');
         expect(localStorage.getItem('nisha_theme')).toBe('winter');
         expect(document.getElementById('nishaThemeStylesheet')?.getAttribute('href')).toBe('/themes/winter.css');
-        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#0b1a2e');
+        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#2a1b33');
         for (const id of ['profileThemeToggleBtn', 'modalProfileThemeToggleBtn']) {
             const btn = /** @type {HTMLElement} */ (document.getElementById(id));
             expect(btn.classList.contains('is-winter')).toBe(true);
@@ -173,27 +173,55 @@ describe('Theme wiring & isolation', () => {
     });
 
     it('каждое правило зимней темы ограничено html[data-theme="winter"] (классика не затрагивается)', () => {
-        for (const [css, minRules] of [[winterCss, 40], [winterCore, 3]]) {
+        for (const [css, minRules] of [[winterCss, 20], [winterCore, 1]]) {
             const withoutComments = String(css).replace(/\/\*[\s\S]*?\*\//g, '');
             const selectorGroups = [...withoutComments.matchAll(/([^{}@]+)\{[^{}]*\}/g)]
                 .map((m) => m[1].trim())
                 .filter((sel) => sel && !/^(from|to|\d+%)$/.test(sel));
             expect(selectorGroups.length).toBeGreaterThanOrEqual(Number(minRules));
+            /** Делит список селекторов только по запятым верхнего уровня (не внутри :is(...)) */
+            const splitTopLevel = (/** @type {string} */ group) => {
+                const parts = [];
+                let depth = 0;
+                let cur = '';
+                for (const ch of group) {
+                    if (ch === '(') depth += 1;
+                    if (ch === ')') depth -= 1;
+                    if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; } else { cur += ch; }
+                }
+                parts.push(cur);
+                return parts.map((s) => s.trim()).filter(Boolean);
+            };
             for (const group of selectorGroups) {
-                for (const sel of group.split(',').map((s) => s.trim()).filter(Boolean)) {
+                // Псевдоэлементы внутри :is() делают невалидным всё правило — запрещаем
+                const isArgs = [...group.matchAll(/:is\(([^)]*(?:\([^)]*\)[^)]*)*)\)/g)].map((m) => m[1]).join(' ');
+                expect(isArgs, `pseudo-element inside :is(): ${group.slice(0, 80)}`).not.toMatch(/::/);
+                for (const sel of splitTopLevel(group)) {
                     expect(sel.startsWith('html[data-theme="winter"]'), `unscoped selector: ${sel}`).toBe(true);
                 }
             }
         }
     });
 
-    it('зима меняет сами цвета элементов, без полупрозрачных подложек и свечений поверх', () => {
+    it('зима меняет сами цвета элементов: фон нейтральный, без голубых/полупрозрачных подложек и свечений', () => {
         const coreNoComments = winterCore.replace(/\/\*[\s\S]*?\*\//g, '');
-        expect(coreNoComments).not.toMatch(/\.wrapper\s*\{[^}]*rgba\(/);
-        expect(coreNoComments).toMatch(/body\s*\{[^}]*background-image:\s*none/);
         const cssNoComments = winterCss.replace(/\/\*[\s\S]*?\*\//g, '');
-        const glowShadows = cssNoComments.match(/box-shadow:\s*(?!none)[^;]*rgba\([^)]*\)[^;]*;/g) || [];
-        expect(glowShadows).toEqual([]);
+        for (const css of [coreNoComments, cssNoComments]) {
+            // Никаких полупрозрачных подложек и цветных свечений
+            expect(css.match(/background(?:-color)?:\s*rgba\(/g) || []).toEqual([]);
+            expect(css.match(/box-shadow:\s*(?!none)[^;]*rgba\([^)]*\)[^;]*;/g) || []).toEqual([]);
+            // Страница и обёртка каталога не перекрашиваются (фон как в классике)
+            expect(css).not.toMatch(/(^|[\s,])\.wrapper\s*\{/);
+            expect(css).not.toMatch(/\]\s+body\s*\{/);
+        }
+        // Нейтральные (не синие) фоны: синий канал не доминирует над красным больше чем на 8 единиц
+        for (const name of ['--bg-main', '--bg-panel', '--bg-card']) {
+            const hex = (coreNoComments.match(new RegExp(`${name}:\\s*#([0-9a-f]{6})`, 'i')) || [])[1];
+            expect(hex, name).toBeTruthy();
+            const r = parseInt(hex.slice(0, 2), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            expect(b - r, name).toBeLessThanOrEqual(8);
+        }
     });
 
     it('снег не перехватывает клики и отключается при уменьшении движения', () => {

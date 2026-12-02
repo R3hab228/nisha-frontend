@@ -43,7 +43,7 @@
             themeLink.href = '/themes/winter.css';
             document.head.appendChild(themeLink);
             const themeMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeMeta) themeMeta.setAttribute('content', '#0b1a2e');
+            if (themeMeta) themeMeta.setAttribute('content', '#2a1b33');
         }
     } catch (e) {}
     try {
