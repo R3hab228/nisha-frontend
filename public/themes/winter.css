@@ -40,6 +40,28 @@ html[data-theme="winter"] .grid-cart-btn {
 }
 html[data-theme="winter"] .cart-checkout-btn { color: #050506; }
 
+/* ---------- Светлые кнопки Win95: тёплый сливочный «свет в домике» ----------
+   ШУКАТИ, УВІЙТИ (сайдбар и окно профиля), × закрытия окон. Тёплый тёмно-коричневый текст
+   мягче чёрного (контраст > 12:1). Кнопка Google остаётся фирменно-белой (inline-стиль). */
+html[data-theme="winter"] .search-btn,
+html[data-theme="winter"] .auth-btn,
+html[data-theme="winter"] .close-btn,
+html[data-theme="winter"] #modalBtnLogin {
+    background-color: #f5ecdc;
+    color: #2b2118;
+    border-color: #fffaf0;
+}
+@media (hover: hover) {
+    html[data-theme="winter"] .search-btn:hover,
+    html[data-theme="winter"] .auth-btn:hover,
+    html[data-theme="winter"] .close-btn:hover,
+    html[data-theme="winter"] #modalBtnLogin:hover { background-color: #fff6e6; }
+}
+html[data-theme="winter"] .search-btn:active,
+html[data-theme="winter"] .auth-btn:active,
+html[data-theme="winter"] .close-btn:active,
+html[data-theme="winter"] #modalBtnLogin:active { background-color: #e6d6bc; }
+
 /* ---------- Цены, избранное, звёзды — без свечений ---------- */
 html[data-theme="winter"] .fav-star.active,
 html[data-theme="winter"] .fav-star-modal.active { text-shadow: 1px 1px 0 #000; }
