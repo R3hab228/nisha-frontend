@@ -1,0 +1,4 @@
+# Line endings: the repo stores LF; generated JSON stays LF in the working tree too,
+# so locales.json / public/locales.json do not show up as modified after npm run sync:locales.
+* text=auto
+*.json text eol=lf
