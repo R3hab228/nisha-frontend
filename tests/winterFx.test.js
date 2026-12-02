@@ -220,6 +220,17 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(winterCss).not.toMatch(/toast-new-item::before\s*\{[^}]*mask/);
     });
 
+    it('чекбоксы: вместо зелёного квадратика — пиксельная снежинка цвета темы, по центру скобок', () => {
+        const checked = winterCss.match(/\.win95-cb:checked \{ background-image: url\("([^"]+)"\)/);
+        expect(checked).toBeTruthy();
+        const svg = decodeURIComponent(checked[1].replace('data:image/svg+xml,', ''));
+        expect(svg).toContain("shape-rendering='crispEdges'");
+        expect(svg).toContain("fill='#2fd59a'");
+        expect(svg).not.toContain('#00ff00');
+        expect(svg).toContain('M10 8h1v1h-1z'); // центр снежинки — середина зазора между скобками
+        expect(winterCss).toMatch(/input#onlySaleCb:checked \{ background-image: url\("[^"]*%23ff4d6d/);
+    });
+
     it('админ-броадкаст: санитайзер сохраняет data-count — фото встают сеткой, а не столбиком', () => {
         const src = read(path.join(ROOT, 'js', 'core', 'helpers-terminal-modals.js'));
         expect(src).toMatch(/ALLOW_DATA_ATTR: false/);
