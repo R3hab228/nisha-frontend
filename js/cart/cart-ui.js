@@ -249,13 +249,6 @@ export function renderCartItems() {
         `;
         list.appendChild(row);
     });
-    if (!hasLearnedCartSwipe()) {
-        const hint = document.createElement('div');
-        hint.className = 'cart-swipe-hint';
-        hint.setAttribute('data-i18n', 'cart.swipe_hint');
-        hint.textContent = tSafe('cart.swipe_hint', '← Свайпните товар влево, чтобы убрать его из корзины');
-        list.appendChild(hint);
-    }
     if (!list._swipeDelegatedBound) {
         list._swipeDelegatedBound = true;
         list.addEventListener('touchstart', (/** @type {any} */ e) => invokeAction('handleSwipeStart', e), { passive: true });
@@ -486,9 +479,6 @@ export function hasLearnedCartSwipe() {
 export function markCartSwipeLearned() {
     writeCartHintStore(CART_SWIPE_LEARNED_KEY, '1');
     cancelCartSwipePeek();
-    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
-        document.querySelectorAll('.cart-swipe-hint').forEach((el) => el.remove());
-    }
 }
 
 export function cancelCartSwipePeek() {

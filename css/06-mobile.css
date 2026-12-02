@@ -274,7 +274,6 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
     }
 
     .hide-on-mobile { display: none !important; }
-    .cart-swipe-hint { display: block; }
     .similar-desktop { display: none !important; }
     .similar-mobile { 
         display: block !important; 

@@ -82,8 +82,7 @@
         "empty_desc": "Ви ще нічого не додали.",
         "add_more": "Додай ще на",
         "free_unlocked": "[ ДОСТАВКА БЕЗКОШТОВНА ]",
-        "warning": "Поки замовлення не оформлене, річ може купити хтось інший. Після оформлення тримаємо її за вами 2 години.",
-        "swipe_hint": "← Свайпніть товар вліво, щоб прибрати його з кошика"
+        "warning": "Поки замовлення не оформлене, річ може купити хтось інший. Після оформлення тримаємо її за вами 2 години."
       },
       "footer": {
         "visitors": "VISITORS:",
@@ -783,8 +782,7 @@
         "empty_desc": "Вы еще ничего не добавили.",
         "add_more": "Добавь еще на",
         "free_unlocked": "[ ДОСТАВКА БЕСПЛАТНА ]",
-        "warning": "Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа.",
-        "swipe_hint": "← Свайпните товар влево, чтобы убрать его из корзины"
+        "warning": "Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа."
       },
       "footer": {
         "visitors": "VISITORS:",
@@ -1484,8 +1482,7 @@
         "empty_desc": "You haven't added anything yet.",
         "add_more": "Add items for",
         "free_unlocked": "[ FREE SHIPPING UNLOCKED ]",
-        "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours.",
-        "swipe_hint": "← Swipe an item left to remove it from the cart"
+        "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours."
       },
       "footer": {
         "visitors": "VISITORS:",

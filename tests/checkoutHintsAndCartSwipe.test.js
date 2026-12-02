@@ -206,11 +206,12 @@ describe('Корзина на телефоне: подсказка «свайп 
         expect(animate).not.toHaveBeenCalled();
     });
 
-    it('текст подсказки виден только в мобильной вёрстке и переведён', () => {
-        expect(read('css/05-cart-footer-reviews-ui.css')).toMatch(/\.cart-swipe-hint \{ display: none;/);
-        expect(read('css/06-mobile.css')).toMatch(/\.hide-on-mobile \{ display: none !important; \}\s*\.cart-swipe-hint \{ display: block; \}/);
-        for (const lang of ['ua', 'ru', 'en']) expect(locales[lang].cart.swipe_hint, lang).toMatch(/^←/);
+    it('без текстовой подписи в списке — только анимация подглядывания строки', () => {
         const src = read('js/cart/cart-ui.js');
+        expect(src).not.toMatch(/cart-swipe-hint|cart\.swipe_hint/);
+        expect(read('css/05-cart-footer-reviews-ui.css')).not.toMatch(/cart-swipe-hint/);
+        expect(read('css/06-mobile.css')).not.toMatch(/cart-swipe-hint/);
+        for (const lang of ['ua', 'ru', 'en']) expect(locales[lang].cart.swipe_hint, lang).toBeUndefined();
         expect(src).toMatch(/renderCartItems\(\);\s*maybePeekCartSwipe\(\);/);
         expect(src).toMatch(/cancelCartSwipePeek\(\);\s*rowSurface\.style\.transition = 'none';/);
         expect(src).toMatch(/triggerHaptic\('heavy'\);\s*markCartSwipeLearned\(\);/);

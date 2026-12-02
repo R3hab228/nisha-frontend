@@ -271,7 +271,7 @@ export function initGridEventDelegation() {
             hasAction('isItemMeasurementsTooltipVisible') && invokeAction('isItemMeasurementsTooltipVisible')
         );
 
-        const isCartBtn = !!(e.target && typeof e.target.closest === 'function' && e.target.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
+        const isCartBtn = !!(e.target && typeof e.target.closest === 'function' && e.target.closest('.grid-cart-btn, [data-action="add-to-cart"], .card-slider-wrapper'));
         if (isCartBtn) {
             invokeAction('hideItemMeasurementsTooltip');
             return;
@@ -295,7 +295,7 @@ export function initGridEventDelegation() {
             hasAction('isItemMeasurementsTooltipVisible') && invokeAction('isItemMeasurementsTooltipVisible')
         );
         const targetEl = /** @type {Element | null} */ (e.target);
-        const isCartBtn = !!(targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
+        const isCartBtn = !!(targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"], .card-slider-wrapper'));
         if (isCartBtn) {
             if (isTooltipOpen()) {
                 invokeAction('hideItemMeasurementsTooltip');

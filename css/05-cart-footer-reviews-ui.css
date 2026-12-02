@@ -53,8 +53,6 @@
 .cart-close-mobile:active { border-style: inset; }
 .cart-dropdown-list { max-height: 460px; overflow-y: auto; padding: 0 12px 12px 12px; background: #000; overscroll-behavior: contain; overscroll-behavior-y: contain; }
 .cart-warning-bar [data-i18n="cart.warning"] { color: var(--accent-yellow) !important; }
-/* Подсказка «свайп влево — удалить»: только на телефоне (там крестика удаления нет) */
-.cart-swipe-hint { display: none; padding: 10px 6px 2px; text-align: center; color: #8a8f98; font-family: var(--font-mono); font-size: 11px; line-height: 1.4; letter-spacing: 0.3px; }
 
 .cart-item-row { position: relative; padding: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); overflow: hidden; transition: opacity 0.22s ease, max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.26s ease; max-height: 100px; opacity: 1; background: #000a1a; }
 .cart-item-row:last-child { border-bottom: none; }

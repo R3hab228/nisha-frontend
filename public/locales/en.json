@@ -81,8 +81,7 @@
       "empty_desc": "You haven't added anything yet.",
       "add_more": "Add items for",
       "free_unlocked": "[ FREE SHIPPING UNLOCKED ]",
-      "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours.",
-      "swipe_hint": "← Swipe an item left to remove it from the cart"
+      "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours."
     },
     "footer": {
       "visitors": "VISITORS:",

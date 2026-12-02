@@ -2748,7 +2748,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cssCode).toContain('pointer-events: none !important');
 
             // 2. Verify JS delegation logic in catalog.js
-            expect(catalogCode).toContain("e.target.closest('.grid-cart-btn, [data-action=\"add-to-cart\"]')");
+            expect(catalogCode).toContain("e.target.closest('.grid-cart-btn, [data-action=\"add-to-cart\"], .card-slider-wrapper')");
             expect(catalogCode).toContain('window.isItemMeasurementsTooltipVisible');
             expect(catalogCode).toContain('window.hideItemMeasurementsTooltip');
 

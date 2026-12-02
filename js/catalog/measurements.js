@@ -191,9 +191,9 @@ export const showItemMeasurementsTooltip = function(itemOrId, e) {
     // Не показываем на сенсорных мобильных устройствах
     if (('ontouchstart' in window || navigator.maxTouchPoints > 0) && window.innerWidth <= 768) return;
 
-    // Не показываем плашку замеров при наведении на кнопку "В корзину"
+    // Не показываем плашку замеров при наведении на кнопку "В корзину" и на фото карточки (оно и так крупное, плашка его закрывает)
     const targetEl = /** @type {Element | null} */ (e && e.target);
-    if (targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"]')) {
+    if (targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"], .card-slider-wrapper')) {
         return;
     }
 
@@ -274,9 +274,9 @@ let _pendingTooltipPos = null;
  */
 export const moveItemMeasurementsTooltip = function(e) {
     if (!e || !_isTooltipVisible) return;
-    // Если курсор оказался над кнопкой корзины - прячем плашку замеров
+    // Если курсор оказался над кнопкой корзины или над фото — прячем плашку замеров
     const targetEl = /** @type {Element | null} */ (e.target);
-    if (targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"]')) {
+    if (targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.grid-cart-btn, [data-action="add-to-cart"], .card-slider-wrapper')) {
         invokeAction('hideItemMeasurementsTooltip');
         return;
     }
