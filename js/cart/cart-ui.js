@@ -267,6 +267,22 @@ export function updateCartUI() {
 
     const currentCart = getActiveCart();
     const dropdown = document.getElementById('cartDropdown');
+    if (currentCart.length === 0 && dropdown && dropdown.classList.contains('active')) {
+        // Окно корзины открыто, а вещей не осталось — окно остаётся, внутри пустое состояние
+        // (в зимней теме — снеговик). Счётчики обнуляем; панель спрячется в closeCartDropdown.
+        p.classList.add('is-empty');
+        const countEl = document.getElementById('cartCount');
+        if (countEl) countEl.textContent = '0';
+        if (hasAction('updateAppBadge')) invokeAction('updateAppBadge', 0);
+        const totalEl = document.getElementById('cartTotal');
+        if (totalEl) totalEl.textContent = (typeof formatPrice === 'function') ? formatPrice(0) : ('0 ' + getCurrency());
+        if (window.currentPromoDiscount || window.appliedPromoCode) resetPromoState();
+        if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.syncFreeShippingUI === 'function') {
+            window.analytics.syncFreeShippingUI(0);
+        }
+        renderCartItems();
+        return;
+    }
     if (currentCart.length === 0) {
         p.classList.remove('show', 'dropdown-open');
         if (dropdown) {
@@ -290,6 +306,7 @@ export function updateCartUI() {
     }
 
     p.classList.add('show');
+    p.classList.remove('is-empty');
     if (dropdown) {
         clearDropdownInlineStyles(dropdown);
     }
@@ -402,7 +419,11 @@ export function closeCartDropdown(e, options = {}) {
         dropdown.classList.remove('active');
         clearDropdownInlineStyles(dropdown);
     }
-    if (panel) panel.classList.remove('dropdown-open');
+    if (panel) {
+        panel.classList.remove('dropdown-open');
+        // Окно закрыли, а корзина пуста — панель уезжает вниз, как обычно для пустой корзины
+        if (getActiveCart().length === 0) panel.classList.remove('show', 'is-empty');
+    }
     if (fab) {
         fab.style.removeProperty('display');
         fab.style.removeProperty('opacity');
@@ -526,7 +547,9 @@ if (typeof window !== 'undefined') {
         if (dropdown) {
             clearDropdownInlineStyles(dropdown);
             dropdown.classList.add('active');
-            if (panel) panel.classList.add('dropdown-open');
+            // .show нужен и для пустой корзины: без него окно скрыто правилом .cart-panel:not(.show) .cart-dropdown
+            if (panel) panel.classList.add('show', 'dropdown-open');
+            if (panel && getActiveCart().length === 0) panel.classList.add('is-empty');
             if (fab) {
                 fab.style.setProperty('display', 'none', 'important');
                 fab.style.setProperty('opacity', '0', 'important');

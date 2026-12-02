@@ -12,7 +12,7 @@ import {
     getSupabaseClient,
     withCartLock
 } from './cart-state.js';
-import { updateCartUI, closeCartDropdown } from './cart-ui.js';
+import { updateCartUI, closeCartDropdown, renderCartItems } from './cart-ui.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeCatalog, getRuntimeOpenedItem, getRuntimeFingerprint, isSiteHackedMode, tSafe } from '../core/runtime-env.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
@@ -312,8 +312,13 @@ export async function removeFromCart(index, event, rowElement) {
 
             liveCart.splice(liveIndex, 1);
             setActiveCart(liveCart);
-            if (liveCart.length === 0) {
-                const dropdown = document.getElementById('cartDropdown');
+            const openDropdown = document.getElementById('cartDropdown');
+            if (liveCart.length === 0 && openDropdown && openDropdown.classList.contains('active')) {
+                // Окно корзины открыто — не захлопываем его: покажем пустое состояние
+                // (в зимней теме — снеговик с санками). Панель спрячется при закрытии окна.
+                renderCartItems();
+            } else if (liveCart.length === 0) {
+                const dropdown = openDropdown;
                 const panel = document.getElementById('cartPanel');
                 if (dropdown) {
                     dropdown.classList.remove('active');

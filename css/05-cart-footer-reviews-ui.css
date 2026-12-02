@@ -393,5 +393,5 @@ footer {
     content-visibility: auto;
     contain-intrinsic-size: auto 320px;
 }
-
-
+/* Окно корзины открыто, а вещей нет: оформлять нечего — кнопка скрыта (место сохраняется, панель не прыгает) */
+.cart-panel.is-empty .cart-checkout-btn { visibility: hidden; pointer-events: none; }

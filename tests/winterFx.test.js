@@ -321,6 +321,14 @@ describe('зимние пиксельные ассеты и стили', () => {
         // корзина: снеговик с санками, ×2 ровно по пикселям; в экономии — статичный (не общий снеговик)
         expect(winterCss).toMatch(/\.cart-empty-state::before \{\s*width: 104px;\s*height: 80px;[^}]*snowman-cart\.svg/);
         expect(winterCss).toContain(".low-power-mode .cart-empty-state::before { background-image: url('/themes/snowman-cart-still.svg'); }");
+        // окно корзины не захлопывается после удаления последней вещи — снеговик виден; кнопка оформления скрыта
+        const cartUi = read(path.join(ROOT, 'js', 'cart', 'cart-ui.js'));
+        const cartOps = read(path.join(ROOT, 'js', 'cart', 'cart-operations.js'));
+        expect(cartUi).toMatch(/currentCart\.length === 0 && dropdown && dropdown\.classList\.contains\('active'\)[\s\S]*?p\.classList\.add\('is-empty'\)[\s\S]*?renderCartItems\(\);\s*return;/);
+        expect(cartUi).toContain("if (getActiveCart().length === 0) panel.classList.remove('show', 'is-empty');");
+        expect(cartUi).toContain("if (panel) panel.classList.add('show', 'dropdown-open');");
+        expect(cartOps).toMatch(/liveCart\.length === 0 && openDropdown && openDropdown\.classList\.contains\('active'\)\) \{[\s\S]*?renderCartItems\(\);/);
+        expect(read(path.join(ROOT, 'css', '05-cart-footer-reviews-ui.css'))).toContain('.cart-panel.is-empty .cart-checkout-btn { visibility: hidden; pointer-events: none; }');
         // избранное: отдельное состояние в разметке и свой снеговик
         expect(winterCss).toMatch(/\.catalog-empty-state\.is-favorites::before \{\s*width: 92px;\s*height: 80px;[^}]*snowman-fav\.svg/);
         expect(winterCss).toContain(".low-power-mode .catalog-empty-state.is-favorites::before { background-image: url('/themes/snowman-fav-still.svg'); }");
