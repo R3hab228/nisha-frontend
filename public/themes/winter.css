@@ -222,7 +222,7 @@ html[data-theme="winter"].low-power-mode .cart-dropdown-header::before { animati
    провисающих лап с бахромой хвои. Каждая слегка качается от ветра в своём ритме; на ПК по клику
    ель раскачивается как от толчка (затухающие колебания) и с неё осыпается снег.
    Позади снега и текста (z-index -2 в изолированном слое шапки). Меню всегда кликабельно поверх.
-   На широких экранах меню сдвинуто левее, чтобы ели не заходили под пункты. */
+   Меню стоит на своём обычном месте; на ПК ели полупрозрачно выглядывают из-за «МОИ ЗАКАЗЫ». */
 html[data-theme="winter"] .winter-trees {
     position: absolute;
     right: 14px;
@@ -285,11 +285,9 @@ html[data-theme="winter"] .winter-trees .wt-flake {
 @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
     html[data-theme="winter"] .winter-trees .wt-tree { pointer-events: auto; cursor: pointer; }
 }
-@media (min-width: 1200px) {
-    html[data-theme="winter"] .header-top { padding-right: 226px; }
-}
-@media (min-width: 901px) and (max-width: 1199px) {
-    html[data-theme="winter"] .winter-trees { width: 166px; opacity: 0.5; }
+/* ПК: меню на своём месте, ели — полупрозрачно позади «МОИ ЗАКАЗЫ» */
+@media (min-width: 901px) {
+    html[data-theme="winter"] .winter-trees { width: 180px; opacity: 0.5; }
 }
 @media (max-width: 900px) {
     html[data-theme="winter"] .winter-trees { right: 4px; width: 124px; height: 80%; opacity: 0.62; }
