@@ -68,6 +68,9 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
 /* Принудительный перенос строки после 3-й кнопки (работает на любом языке: ru/ua/en) */
 .top-nav a:nth-child(-n+3) {
     order: 1;
+    /* Отступ 14px между строками меню — снизу у 1-го ряда (а не сверху у 2-го): так он есть и тогда,
+       когда на узком экране (320px) 1-й ряд сам переносится. Зоны нажатия ниже не наезжают друг на друга. */
+    margin-bottom: 14px !important;
 }
 .top-nav::after {
     content: "";
@@ -80,8 +83,44 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
 }
 .top-nav a:nth-child(n+4) {
     order: 3;
-    margin-top: 14px !important;
 }
+
+    /* ---------- Зоны нажатия (палец ≈ 40–48px) без изменения вида ----------
+       Невидимый ::after расширяет кнопку ровно на половину зазора до соседей: зоны соседних кнопок
+       стыкуются, но не перекрываются — нажатие рядом с кнопкой попадает в неё, ложных нажатий нет. */
+    .top-nav a { position: relative; }
+    .top-nav a::after {
+        content: "";
+        position: absolute;
+        top: -7px; bottom: -7px;      /* половина 14px между рядами */
+        left: -11px; right: -11px;    /* половина column-gap 22px */
+    }
+    .sorting a { position: relative; }
+    .sorting a::after {
+        content: "";
+        position: absolute;
+        top: -10px; bottom: -10px;    /* до краёв плашки сортировки (padding 10px) */
+        left: -5px; right: -5px;      /* половина зазора « | » между «Новые» и «Дешевые» */
+    }
+    .close-btn { position: relative; }
+    .close-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;                  /* 34×29 → 50×45, в пределах шапки окна */
+    }
+    .item-card .fav-star::after {
+        content: "";
+        position: absolute;
+        top: -7px; bottom: -7px;
+        left: -9px; right: -9px;      /* 22×35 → 40×49 (зима 26×26 → 44×40) */
+    }
+    .fav-star-modal { position: relative; }
+    .fav-star-modal::after {
+        content: "";
+        position: absolute;
+        top: -6px; bottom: -6px;
+        left: -8px; right: -8px;
+    }
 
     
     .sorting { font-size: 11px; padding: 10px 8px; letter-spacing: -0.2px; }

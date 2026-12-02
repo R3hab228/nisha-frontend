@@ -53,6 +53,47 @@ export {
     applyPromoCode
 };
 
+/** Сколько ждём быструю проверку наличия перед открытием формы. Дальше открываем форму без неё:
+ * сервер всё равно повторно проверяет и бронирует вещи при оформлении заказа. */
+export const CHECKOUT_STOCK_CHECK_TIMEOUT_MS = 2500;
+
+/**
+ * Проверка наличия товаров корзины с ограничением по времени: на зависшей мобильной сети
+ * кнопка не остаётся навсегда в «[ ПРОВЕРКА НАЛИЧИЯ... ]». Ошибка сети тоже не блокирует открытие формы.
+ * @param {any} sb — клиент Supabase
+ * @param {Array<string | number>} itemIds
+ * @param {number} [timeoutMs]
+ * @returns {Promise<{ data: any[] | null, error: any, timedOut?: boolean }>}
+ */
+export async function fetchCartStockWithTimeout(sb, itemIds, timeoutMs = CHECKOUT_STOCK_CHECK_TIMEOUT_MS) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timer;
+    try {
+        let query = sb.from('items').select('id, name, status').in('id', itemIds);
+        if (controller && query && typeof query.abortSignal === 'function') {
+            query = query.abortSignal(controller.signal);
+        }
+        const request = Promise.resolve(query).then(
+            (/** @type {any} */ res) => ({ data: res ? res.data : null, error: res ? res.error : null }),
+            (/** @type {any} */ err) => ({ data: null, error: err || new Error('stock_check_failed') })
+        );
+        const timeout = new Promise((resolve) => {
+            timer = setTimeout(() => {
+                if (controller) {
+                    try { controller.abort(); } catch { /* уже отменён */ }
+                }
+                resolve({ data: null, error: null, timedOut: true });
+            }, timeoutMs);
+        });
+        return /** @type {{ data: any[] | null, error: any, timedOut?: boolean }} */ (await Promise.race([request, timeout]));
+    } catch (err) {
+        return { data: null, error: err };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 /**
  * Открывает модальное окно оформления заказа с проверкой наличия и автоподстановкой профиля.
  * @returns {Promise<void>}
@@ -74,7 +115,10 @@ export async function openCheckoutModal() {
 
         let hasSoldItems = false;
         if (sb && itemIds.length > 0) {
-            const { data: dbItems, error } = await sb.from('items').select('id, name, status').in('id', itemIds);
+            const { data: dbItems, error, timedOut } = await fetchCartStockWithTimeout(sb, itemIds);
+            if (timedOut || error) {
+                console.warn('[checkout] stock pre-check skipped:', timedOut ? 'timeout' : 'network error');
+            }
 
             if (dbItems && !error) {
                 currentCart = currentCart.filter(cartItem => {

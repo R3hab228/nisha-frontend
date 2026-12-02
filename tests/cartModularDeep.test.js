@@ -626,6 +626,54 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Vintage Tee'), 'error');
     });
 
+    it('7b. openCheckoutModal: зависшая проверка наличия не держит кнопку — через 2.5 с форма открывается', async () => {
+        vi.useFakeTimers();
+        const checkoutBtn = createFakeEl('button');
+        checkoutBtn.textContent = 'ОФОРМИТЬ';
+        allQuerySelectors.set('.cart-panel .cart-checkout-btn', [checkoutBtn]);
+        elementsById.set('cartPanel', createFakeEl('div'));
+        cartMod.setActiveCart([{ id: 'i1', name: 'Vintage Tee', price: 1000 }]);
+        let abortedSignal = null;
+        window._supabase = {
+            from: () => ({
+                select: () => ({
+                    in: () => ({
+                        abortSignal: (signal) => { abortedSignal = signal; return new Promise(() => {}); }
+                    })
+                })
+            })
+        };
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const opening = cartMod.openCheckoutModal();
+        await vi.advanceTimersByTimeAsync(100);
+        expect(checkoutBtn.textContent).not.toBe('ОФОРМИТЬ');
+        expect(openModal).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(2500);
+        await opening;
+        expect(abortedSignal && abortedSignal.aborted).toBe(true);
+        expect(openModal).toHaveBeenCalledWith('checkoutModal');
+        expect(cartMod.getActiveCart()).toHaveLength(1);
+        expect(checkoutBtn.textContent).toBe('ОФОРМИТЬ');
+        expect(checkoutBtn.style.pointerEvents).toBe('auto');
+        expect(warn).toHaveBeenCalledWith('[checkout] stock pre-check skipped:', 'timeout');
+        warn.mockRestore();
+    });
+
+    it('7c. openCheckoutModal: ошибка сети при проверке наличия не мешает открыть форму', async () => {
+        const checkoutBtn = createFakeEl('button');
+        checkoutBtn.textContent = 'ОФОРМИТЬ';
+        allQuerySelectors.set('.cart-panel .cart-checkout-btn', [checkoutBtn]);
+        elementsById.set('cartPanel', createFakeEl('div'));
+        cartMod.setActiveCart([{ id: 'i1', name: 'Vintage Tee', price: 1000 }]);
+        window._supabase = { from: () => ({ select: () => ({ in: () => Promise.reject(new TypeError('Failed to fetch')) }) }) };
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        await cartMod.openCheckoutModal();
+        expect(openModal).toHaveBeenCalledWith('checkoutModal');
+        expect(checkoutBtn.textContent).toBe('ОФОРМИТЬ');
+        expect(warn).toHaveBeenCalledWith('[checkout] stock pre-check skipped:', 'network error');
+        warn.mockRestore();
+    });
+
     it('8. checkout-submit.js normalizes phones, completes atomic server order & falls back to RPC when server fails', async () => {
         vi.useFakeTimers();
         expect(cartMod.normalizeOrderPhone('0991234567')).toBe('+380991234567');
