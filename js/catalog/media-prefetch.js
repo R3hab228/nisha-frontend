@@ -11,7 +11,7 @@ const _prefetchedItems = new Set();
 if (typeof window !== 'undefined') {
     window.toCDN = window.toCDN || function(url, options = {}) {
         if (!url || typeof url !== 'string') return '';
-        let result = url.replace('https://nmpuefxqtkhvtltdvllz.supabase.co', 'https://cdn.nisha-store.shop');
+        let result = url.replace('https://nmpuefxqtkhvtltdvllz.supabase.co', 'https://cdn.nisha-store.shop').replace(/^https:\/\/nisha-cdn\.mtyagniryadno\.workers\.dev(?=\/storage\/v1\/object\/public\/)/, 'https://cdn.nisha-store.shop');
         if (!options || typeof options !== 'object' || Object.keys(options).length === 0) return result;
         if (result.endsWith('.mp4') || result.endsWith('.webm') || result.endsWith('.svg')) return result;
         const isThumb = options.isThumb === true || (typeof options.width === 'number' && options.width <= 480);

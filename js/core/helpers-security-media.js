@@ -7,6 +7,9 @@ import { hasAction, invokeAction, registerActions } from './action-registry.js';
 import { canParseURL, safeEncodeURIComponent } from './helpers-core-utils.js';
 import { getRuntimeCatalog, getRuntimeSupabase } from './runtime-env.js';
 
+// Старый адрес CDN (workers.dev) остался в части отзывов в БД — переводим его на cdn.nisha-store.shop (тот же Storage)
+export const LEGACY_STORAGE_HOST_RE = /^https:\/\/nisha-cdn\.mtyagniryadno\.workers\.dev(?=\/storage\/v1\/object\/public\/)/;
+
 /**
  * Rewrites Supabase Storage URLs to CDN and appends responsive image optimization query params.
  * @param {string} url
@@ -15,7 +18,7 @@ import { getRuntimeCatalog, getRuntimeSupabase } from './runtime-env.js';
  */
 export function toCDN(url, options = {}) {
     if (!url || typeof url !== 'string') return '';
-    let result = url.replace('https://nmpuefxqtkhvtltdvllz.supabase.co', 'https://cdn.nisha-store.shop');
+    let result = url.replace('https://nmpuefxqtkhvtltdvllz.supabase.co', 'https://cdn.nisha-store.shop').replace(LEGACY_STORAGE_HOST_RE, 'https://cdn.nisha-store.shop');
 
     // Return plain CDN URL without extra query parameters when no options are provided
     if (!options || typeof options !== 'object' || Object.keys(options).length === 0) {
