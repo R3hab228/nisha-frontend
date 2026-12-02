@@ -241,6 +241,18 @@ describe('Theme wiring & isolation', () => {
         expect(winterCss).toContain('prefers-reduced-motion: reduce');
     });
 
+    it('снег в шапке и заголовках окон идёт позади текста и не мешает кликам', () => {
+        const rule = winterCss.match(/\.cart-dropdown-header::before\s*\{([^}]*)\}/);
+        expect(rule, 'title bar snow rule').toBeTruthy();
+        const body = rule ? rule[1] : '';
+        expect(body).toMatch(/z-index:\s*-1/);
+        expect(body).toMatch(/pointer-events:\s*none/);
+        expect(body).toMatch(/border-radius:\s*inherit/);
+        // Позади текста: у контейнеров заголовков свой изолированный слой
+        expect(winterCss).toMatch(/\.modal-header\s*\{\s*isolation:\s*isolate/);
+        expect(winterCss).toMatch(/\.header-top,\s*html\[data-theme="winter"\] \.cart-dropdown-header\s*\{[^}]*isolation:\s*isolate/);
+    });
+
     it('ранний скрипт применяет только разрешённую тему до отрисовки', () => {
         expect(earlyInit).toContain("localStorage.getItem('nisha_theme') === 'winter'");
         expect(earlyInit).toContain("setAttribute('blocking', 'render')");

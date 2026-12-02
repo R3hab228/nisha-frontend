@@ -169,6 +169,50 @@ html[data-theme="winter"] label:hover .win95-cb:checked { filter: none; }
 html[data-theme="winter"] ::selection { background: #7b4fc9; color: #ffffff; }
 html[data-theme="winter"] :focus-visible { outline-color: #2fd59a; }
 
+/* ---------- Снег в шапке и заголовках окон (ITEM_INFO.EXE, REVIEWS.TXT, MY_ORDERS.DB, корзина) ----------
+   Мелкие полупрозрачные снежинки медленно падают ПОЗАДИ текста и кнопок (z-index: -1 внутри
+   изолированного слоя заголовка), не перехватывают клики, повторяют скругление углов.
+   4 слоя с разной скоростью (≈5–18 px/с) — лёгкий объём без мельтешения.
+   Только вертикальное движение на целый шаг плитки — бесшовный цикл без «прыжков». */
+html[data-theme="winter"] .header-top,
+html[data-theme="winter"] .cart-dropdown-header {
+    position: relative;
+    isolation: isolate;
+}
+html[data-theme="winter"] .modal-header {
+    isolation: isolate;
+}
+html[data-theme="winter"] .header-top::before,
+html[data-theme="winter"] .modal-header::before,
+html[data-theme="winter"] .cart-dropdown-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.75;
+    background-image:
+        radial-gradient(1.9px 1.9px at 20% 30%, #ffffff 50%, transparent 58%),
+        radial-gradient(2.5px 2.5px at 70% 60%, #f5ecdc 50%, transparent 58%),
+        radial-gradient(1.5px 1.5px at 45% 10%, #e4ecf3 50%, transparent 58%),
+        radial-gradient(2.1px 2.1px at 85% 40%, #ffffff 50%, transparent 58%);
+    background-size: 110px 70px, 160px 90px, 90px 55px, 200px 110px;
+    animation: nisha-winter-titlebar-snow 12s linear infinite;
+}
+@keyframes nisha-winter-titlebar-snow {
+    from { background-position: 0 0, 0 0, 0 0, 0 0; }
+    to { background-position: 0 70px, 0 180px, 0 55px, 0 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] .header-top::before,
+    html[data-theme="winter"] .modal-header::before,
+    html[data-theme="winter"] .cart-dropdown-header::before { animation: none; }
+}
+html[data-theme="winter"].low-power-mode .header-top::before,
+html[data-theme="winter"].low-power-mode .modal-header::before,
+html[data-theme="winter"].low-power-mode .cart-dropdown-header::before { animation: none; }
+
 /* ---------- Снегопад ----------
    Только белые снежинки, без фона. Слой 2: над каталогом, но под корзиной, кнопкой «+», модалками и тостами.
    Никогда не перехватывает клики. Выключен при «уменьшении движения», экономии данных и энергии. */
