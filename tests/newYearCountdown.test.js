@@ -44,3 +44,15 @@ describe('подгонка отсчёта под ширину «[ NISHA ]»', ()
         expect(fitFontPx(0, 100, 13)).toBe(13);
     });
 });
+
+import { tokenizeCountdown } from '../js/ui/newyear-countdown.js';
+
+describe('табло отсчёта', () => {
+    it('делит строку на числа, единицу дней и двоеточия', () => {
+        expect(tokenizeCountdown('28д 12:05:09').map((t) => `${t.kind}:${t.text}`)).toEqual([
+            'num:28', 'unit:д', 'space: ', 'num:12', 'colon::', 'num:05', 'colon::', 'num:09'
+        ]);
+        expect(tokenizeCountdown('00:00:01').filter((t) => t.kind === 'num')).toHaveLength(3);
+        expect(tokenizeCountdown('')).toEqual([]);
+    });
+});

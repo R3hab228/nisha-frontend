@@ -57,6 +57,46 @@ export function formatCountdown(ms, dayUnit = 'д') {
     return d > 0 ? `${d}${dayUnit} ${clock}` : clock;
 }
 
+/**
+ * Разбивает «28д 12:34:56» на куски для табло: числа, единица дней, двоеточия, пробелы.
+ * @param {string} text
+ * @returns {Array<{ kind: 'num'|'unit'|'colon'|'space', text: string }>}
+ */
+export function tokenizeCountdown(text) {
+    /** @type {Array<{ kind: 'num'|'unit'|'colon'|'space', text: string }>} */
+    const out = [];
+    const re = /(\d+)|(:)|(\s+)|([^\d:\s]+)/g;
+    let m;
+    while ((m = re.exec(String(text || ''))) !== null) {
+        if (m[1]) out.push({ kind: 'num', text: m[1] });
+        else if (m[2]) out.push({ kind: 'colon', text: ':' });
+        else if (m[3]) out.push({ kind: 'space', text: ' ' });
+        else out.push({ kind: 'unit', text: m[4] });
+    }
+    return out;
+}
+
+/**
+ * Рисует цифры табло (только textContent / span, без HTML-строк).
+ * @param {HTMLElement} time
+ * @param {string} text
+ */
+function paintTime(time, text) {
+    if (time.dataset.text === text) return;
+    time.dataset.text = text;
+    time.setAttribute('aria-label', text);
+    const frag = document.createDocumentFragment();
+    for (const t of tokenizeCountdown(text)) {
+        if (t.kind === 'space') { frag.appendChild(document.createTextNode(' ')); continue; }
+        const span = document.createElement('span');
+        span.className = `ny-${t.kind}`;
+        span.textContent = t.text;
+        if (t.kind !== 'num') span.setAttribute('aria-hidden', 'true');
+        frag.appendChild(span);
+    }
+    time.replaceChildren(frag);
+}
+
 /** Размер шрифта, при котором строка ровно во всю ширину «[ NISHA ]» (между этими границами). */
 export const NY_FONT_MIN_PX = 9;
 export const NY_FONT_MAX_PX = 18;
@@ -131,13 +171,16 @@ function render(el) {
         const year = st.mode === 'greeting' ? st.year : st.year;
         el.classList.add('is-greeting');
         label.textContent = tSafe('newyear.happy', { year, defaultValue: `С НОВЫМ ${year} ГОДОМ!` });
-        time.textContent = '';
+        time.replaceChildren();
+        time.dataset.text = '';
         el.setAttribute('aria-label', label.textContent);
         return st;
     }
     el.classList.remove('is-greeting');
     label.textContent = tSafe('newyear.until', { year: st.year, defaultValue: `ДО НОВОГО ${st.year}` });
-    time.textContent = formatCountdown(st.ms, tSafe('newyear.days_short', 'д'));
+    paintTime(time, formatCountdown(st.ms, tSafe('newyear.days_short', 'д')));
+    // Двоеточия мигают как на электронных часах: тусклые на нечётных секундах
+    el.classList.toggle('is-odd', splitCountdown(st.ms).s % 2 === 1);
     fitToTitle(el, label, time);
     return st;
 }
@@ -161,10 +204,14 @@ function fitToTitle(el, label, time) {
     const key = `${Math.round(box)}|${label.textContent}|${(time.textContent || '').length}`;
     if (key === fitKey) return;
     fitKey = key;
-    const font = Number.parseFloat(getComputedStyle(el).fontSize) || 13;
-    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const cs = getComputedStyle(el);
+    const font = Number.parseFloat(cs.fontSize) || 13;
+    const gap = Number.parseFloat(cs.columnGap) || 0;
+    // Плашка табло: рамка и поля внутри той же ширины, текст подгоняем под то, что осталось
+    const frame = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+        .reduce((sum, k) => sum + (Number.parseFloat(/** @type {any} */ (cs)[k]) || 0), 0);
     const need = label.getBoundingClientRect().width + time.getBoundingClientRect().width + gap;
-    el.style.setProperty('--ny-font', `${fitFontPx(avail, need, font)}px`);
+    el.style.setProperty('--ny-font', `${fitFontPx(avail - frame, need, font)}px`);
     el.style.setProperty('--ny-width', `${Math.round(avail)}px`);
     el.style.setProperty('--ny-offset', `${Math.round(ink.left)}px`);
     el.classList.add('is-fitted');

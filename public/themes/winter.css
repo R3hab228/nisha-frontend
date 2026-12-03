@@ -1391,4 +1391,9 @@ html[data-theme="winter"] header .garland-flake {
 }
 
 /* Отсчёт до Нового года под логотипом — в цветах зимней темы */
-html[data-theme="winter"] .ny-countdown { color: #ff4d6d; }
+html[data-theme="winter"] .ny-countdown {
+    --ny-red: #ff4d6d;
+    --ny-glow: rgba(255, 77, 109, 0.55);
+    background: linear-gradient(180deg, rgba(13, 9, 16, 0.85), rgba(42, 12, 28, 0.7));
+    border-color: rgba(255, 77, 109, 0.45);
+}

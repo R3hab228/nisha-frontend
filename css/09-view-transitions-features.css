@@ -406,35 +406,50 @@ html.low-power-mode header:not(.driver-popover-title) {
    ========================================================================== */
 .header-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .ny-countdown {
-    /* Ширина = ширина «[ NISHA ]», размер шрифта подгоняет JS (--ny-font), края совпадают */
+    /* Маленькое табло: ширина = видимые «[ NISHA ]», шрифт подгоняет JS (--ny-font) */
+    --ny-red: #ff3b3b;
+    --ny-glow: rgba(255, 40, 40, 0.6);
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    column-gap: 0.6em;
+    align-items: center;
+    column-gap: 6px;
     box-sizing: border-box;
     width: var(--ny-width, auto);
     margin-left: var(--ny-offset, 0px);
+    padding: 3px 6px;
     font-family: var(--font-mono);
     font-size: var(--ny-font, 13px);
-    line-height: 1.2;
-    letter-spacing: 0.5px;
-    color: #ff3b3b;
-    text-shadow: 1px 1px 0 #000;
+    line-height: 1.25;
     white-space: nowrap;
     user-select: none;
+    color: var(--ny-red);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(20, 0, 0, 0.6));
+    border: 1px solid rgba(255, 59, 59, 0.45);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(255, 30, 30, 0.12);
 }
 .ny-countdown[hidden] { display: none; }
 /* Пока логотип «печатается», строка ещё не подогнана — не показываем, чтобы не прыгала */
 .ny-countdown:not(.is-fitted):not(.is-greeting) { visibility: hidden; }
-.ny-countdown .ny-label { text-transform: uppercase; }
-.ny-countdown .ny-label::after { content: ' ·'; }
+.ny-countdown .ny-label {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: bold;
+    opacity: 0.72;
+}
 .ny-countdown .ny-time {
     font-weight: bold;
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 5px var(--ny-glow), 1px 1px 0 #000;
+}
+.ny-countdown .ny-unit { font-size: 0.8em; opacity: 0.75; margin-left: 1px; }
+.ny-countdown .ny-colon { transition: opacity 0.15s linear; }
+.ny-countdown.is-odd .ny-colon { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) {
+    .ny-countdown.is-odd .ny-colon { opacity: 1; }
 }
 .ny-countdown.is-greeting { justify-content: center; }
-.ny-countdown.is-greeting .ny-label { font-weight: bold; }
-.ny-countdown.is-greeting .ny-label::after { content: ''; }
+.ny-countdown.is-greeting .ny-label { opacity: 1; text-shadow: 0 0 5px var(--ny-glow), 1px 1px 0 #000; }
 @media not all and (hover: hover) and (pointer: fine) and (min-width: 900px) {
     .ny-countdown { display: none !important; }
 }
