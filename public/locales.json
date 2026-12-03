@@ -221,7 +221,10 @@
         "col_name": "Назва",
         "col_size": "Розмір",
         "col_condition": "Стан",
-        "col_price": "Ціна"
+        "col_price": "Ціна",
+        "col_cart": "Кошик",
+        "col_fav": "Обр.",
+        "col_fav_full": "Обране"
       },
       "messages": {
         "auth_network_error": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову",
@@ -949,7 +952,10 @@
         "col_name": "Название",
         "col_size": "Размер",
         "col_condition": "Состояние",
-        "col_price": "Цена"
+        "col_price": "Цена",
+        "col_cart": "Корзина",
+        "col_fav": "Изб.",
+        "col_fav_full": "Избранное"
       },
       "messages": {
         "auth_network_error": "Нет связи с сервером. Проверьте интернет и попробуйте снова",
@@ -1677,7 +1683,10 @@
         "col_name": "Name",
         "col_size": "Size",
         "col_condition": "Condition",
-        "col_price": "Price"
+        "col_price": "Price",
+        "col_cart": "Cart",
+        "col_fav": "Fav",
+        "col_fav_full": "Favorites"
       },
       "messages": {
         "auth_network_error": "No connection to the server. Check your internet and try again",

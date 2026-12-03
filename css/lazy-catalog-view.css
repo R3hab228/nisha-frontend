@@ -81,6 +81,8 @@
 .lv-sort-price:hover { color: #000080; }
 .lv-sort-price:active { border-color: #808080 #fff #fff #808080; padding: 2px 7px 0 9px; }
 .lv-sort-arrow { width: 0; height: 0; }
+/* Узкая колонка «Изб.» над звёздой — по центру, без лишних полей */
+.list-view-head > .lv-col-fav { justify-content: center; padding: 0 2px; cursor: help; }
 .list-view-head.is-sorted-cheap .lv-sort-arrow {
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;

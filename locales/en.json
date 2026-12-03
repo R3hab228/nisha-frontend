@@ -220,7 +220,10 @@
       "col_name": "Name",
       "col_size": "Size",
       "col_condition": "Condition",
-      "col_price": "Price"
+      "col_price": "Price",
+      "col_cart": "Cart",
+      "col_fav": "Fav",
+      "col_fav_full": "Favorites"
     },
     "messages": {
       "auth_network_error": "No connection to the server. Check your internet and try again",

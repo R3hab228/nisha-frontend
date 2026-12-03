@@ -108,6 +108,8 @@ function translateTitles() {
     switchEl.setAttribute('aria-label', tSafe('sort.view', 'Вид:').replace(/:\s*$/, ''));
     const priceBtn = headEl && headEl.querySelector('.lv-sort-price');
     if (priceBtn) priceBtn.setAttribute('title', tSafe('sort.cheap', 'Дешевые'));
+    const favCol = headEl && headEl.querySelector('.lv-col-fav');
+    if (favCol) favCol.setAttribute('title', tSafe('grid.col_fav_full', 'Избранное'));
 }
 
 function buildSwitch() {
@@ -156,7 +158,9 @@ function buildHead() {
         if (target) target.click(); // та же сортировка, что и ссылками «Новые | Дешевые»
     });
     head.appendChild(price);
-    head.appendChild(document.createElement('span'));
+    head.appendChild(textEl('grid.col_cart', 'Корзина'));
+    // Узкая колонка со звездой — сокращение, полное слово в подсказке
+    head.appendChild(textEl('grid.col_fav', 'Изб.', 'lv-col-fav'));
     return head;
 }
 

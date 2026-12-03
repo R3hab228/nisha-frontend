@@ -220,7 +220,10 @@
       "col_name": "Назва",
       "col_size": "Розмір",
       "col_condition": "Стан",
-      "col_price": "Ціна"
+      "col_price": "Ціна",
+      "col_cart": "Кошик",
+      "col_fav": "Обр.",
+      "col_fav_full": "Обране"
     },
     "messages": {
       "auth_network_error": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову",
