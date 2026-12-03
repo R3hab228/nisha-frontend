@@ -217,6 +217,7 @@
       },
       "grid": {
         "size_prefix": "Розмір: ",
+        "col_photo": "Фото",
         "col_name": "Назва",
         "col_size": "Розмір",
         "col_condition": "Стан",
@@ -944,6 +945,7 @@
       },
       "grid": {
         "size_prefix": "Размер: ",
+        "col_photo": "Фото",
         "col_name": "Название",
         "col_size": "Размер",
         "col_condition": "Состояние",
@@ -1671,6 +1673,7 @@
       },
       "grid": {
         "size_prefix": "Size: ",
+        "col_photo": "Photo",
         "col_name": "Name",
         "col_size": "Size",
         "col_condition": "Condition",

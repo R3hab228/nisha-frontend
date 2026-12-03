@@ -216,6 +216,7 @@
     },
     "grid": {
       "size_prefix": "Розмір: ",
+      "col_photo": "Фото",
       "col_name": "Назва",
       "col_size": "Розмір",
       "col_condition": "Стан",

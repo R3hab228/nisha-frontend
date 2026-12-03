@@ -442,10 +442,40 @@ export const MEASUREMENT_LABEL_TRANSLATIONS = [
         en: 'Waist'
     },
     {
+        pattern: /(?:полупояс|напівпояс|півпояс)/i,
+        ru: 'Полупояс',
+        ua: 'Півпояс',
+        en: 'Half waist'
+    },
+    {
         pattern: /(?:(?:по\s*)?пояс[ау]?)/i,
         ru: 'Пояс',
         ua: 'Пояс',
         en: 'Waistband'
+    },
+    {
+        pattern: /(?:зап['’]?[яє]ст[ья][яь]?|wrist)/i,
+        ru: 'Обхват запястья',
+        ua: 'Обхват зап’ястя',
+        en: 'Wrist'
+    },
+    {
+        pattern: /(?:полуобхват|напівобхват)/i,
+        ru: 'Полуобхват',
+        ua: 'Напівобхват',
+        en: 'Half circumference'
+    },
+    {
+        pattern: /(?:ляха|ляжк[аи]|ляшк[аи])/i,
+        ru: 'Ляжка',
+        ua: 'Стегно',
+        en: 'Thigh'
+    },
+    {
+        pattern: /(?:колен[оа]|колін[оа])/i,
+        ru: 'Колено',
+        ua: 'Коліно',
+        en: 'Knee'
     },
     {
         pattern: /(?:стегн[ао]|бедр[ао])/i,
@@ -595,6 +625,15 @@ export function normalizeMeasurementUnits(str) {
 }
 
 /**
+ * В английском дробная часть через точку: «19,5» → «19.5».
+ * @param {string} num
+ * @param {'ua'|'ru'|'en'} lang
+ */
+function localizeDecimal(num, lang) {
+    return lang === 'en' ? num.replace(/(\d),(\d)/g, '$1.$2') : num;
+}
+
+/**
  * Форматирует и переводит отдельную строку замера.
  * @param {string} str
  * @param {'ua'|'ru'|'en'} lang
@@ -611,17 +650,21 @@ export function formatMeasurementLine(str, lang) {
         noteText = noteMatch[1].trim();
         s = s.slice(0, noteMatch.index).trim();
     }
+    // Без числа это не замер, а фраза из описания («але в житті це майже непомітно»)
+    if (!/\d/.test(s)) return '';
 
     const formattedNote = formatMeasurementNote(noteText, lang);
     const unit = lang === 'en' ? 'cm' : 'см';
 
-    const match = s.match(/^(.*?)(?:[\s\-–—:]+)(\d+(?:[\.,]\d+)?\s*(?:см|cm|с|c|мм|mm)?)\s*$/i);
+    // «Талия38» — число может идти вплотную к названию
+    // Значение может быть диапазоном: «длинна 55-56»
+    const match = s.match(/^(.*?[^\d\s\-–—:.,])(?:[\s\-–—:]*)(\d+(?:[\.,]\d+)?(?:\s*[-–—]\s*\d+(?:[\.,]\d+)?)?\s*(?:см|cm|с|c|мм|mm)?)\s*$/i);
     if (match) {
         const rawLabel = match[1].trim().replace(/^[\-\–—\•\*\s]+/, '').trim();
-        const numMatch = match[2].match(/(\d+(?:[\.,]\d+)?)/);
-        const num = numMatch ? numMatch[1] : match[2].trim();
+        const numMatch = match[2].match(/(\d+(?:[\.,]\d+)?)(?:\s*[-–—]\s*(\d+(?:[\.,]\d+)?))?/);
+        const num = numMatch ? (numMatch[2] ? `${numMatch[1]}–${numMatch[2]}` : numMatch[1]) : match[2].trim();
         const translatedLabel = translateMeasurementLabel(rawLabel, lang);
-        return `${translatedLabel} ${num} ${unit}${formattedNote}`;
+        return `${translatedLabel} ${localizeDecimal(num, lang)} ${unit}${formattedNote}`;
     }
 
     const matchReverse = s.match(/^(\d+(?:[\.,]\d+)?\s*(?:см|cm|с|c|мм|mm)?)\s+(.*?)$/i);
@@ -630,12 +673,13 @@ export function formatMeasurementLine(str, lang) {
         const num = numMatch ? numMatch[1] : matchReverse[1].trim();
         const rawLabel = matchReverse[2].trim();
         const translatedLabel = translateMeasurementLabel(rawLabel, lang);
-        return `${translatedLabel} ${num} ${unit}${formattedNote}`;
+        return `${translatedLabel} ${localizeDecimal(num, lang)} ${unit}${formattedNote}`;
     }
 
     let normalized = normalizeMeasurementUnits(s);
     if (lang === 'en') {
-        normalized = normalized.replace(/(?:см|с)\.?/gi, 'cm');
+        // Только единицы после числа: иначе «с» внутри слов превращалось в «cm»
+        normalized = normalized.replace(/(\d)\s*(?:см|с)\.?(?![а-яёa-zієїґ])/gi, '$1 cm');
     }
     return `${normalized}${formattedNote}`;
 }

@@ -216,6 +216,7 @@
     },
     "grid": {
       "size_prefix": "Size: ",
+      "col_photo": "Photo",
       "col_name": "Name",
       "col_size": "Size",
       "col_condition": "Condition",

@@ -137,7 +137,7 @@ function buildHead() {
     const head = document.createElement('div');
     head.className = 'list-view-head';
     head.setAttribute('aria-hidden', 'true');
-    head.appendChild(document.createElement('span'));
+    head.appendChild(textEl('grid.col_photo', 'Фото'));
     head.appendChild(textEl('grid.col_name', 'Название'));
     head.appendChild(textEl('grid.col_size', 'Размер'));
     head.appendChild(textEl('grid.col_condition', 'Состояние'));
