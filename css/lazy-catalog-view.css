@@ -54,7 +54,7 @@
     border: 1px solid var(--border-color);
     border-bottom: 0;
     font-family: Tahoma, 'MS Sans Serif', sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     color: #000;
     user-select: none;
 }
@@ -64,9 +64,9 @@
     align-items: center;
     gap: 5px;
     min-width: 0;
-    height: 22px;
+    height: 28px;
     box-sizing: border-box;
-    padding: 0 6px;
+    padding: 0 8px;
     border: 1px solid;
     border-color: #fff #808080 #808080 #fff;
     border-radius: 0;
@@ -79,7 +79,7 @@
 }
 .lv-sort-price { cursor: pointer; }
 .lv-sort-price:hover { color: #000080; }
-.lv-sort-price:active { border-color: #808080 #fff #fff #808080; padding: 5px 6px 3px 8px; }
+.lv-sort-price:active { border-color: #808080 #fff #fff #808080; padding: 2px 7px 0 9px; }
 .lv-sort-arrow { width: 0; height: 0; }
 .list-view-head.is-sorted-cheap .lv-sort-arrow {
     border-left: 4px solid transparent;
