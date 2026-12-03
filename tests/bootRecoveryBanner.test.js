@@ -39,7 +39,7 @@ describe('Окно «Сайт обновился» после деплоя', () 
         expect(banner).toContain("wrap.setAttribute('role', 'alertdialog')");
         expect(banner).toContain("wrap.setAttribute('aria-labelledby', 'nishaBootRecoveryTitle')");
         expect(banner).toContain("id = 'nishaBootRecoveryBanner'");
-        expect(banner).toMatch(/Promise\.all\(\[clearHtmlCaches\(\), flushStaleServiceWorkers\(true\)\]\)\.then\(navigateFreshUrl\)/);
+        expect(banner).toMatch(/Promise\.all\(\[clearHtmlCaches\(\), flushStaleServiceWorkers\(true\), refreshAssetHttpCache\(\)\]\)\.then\(navigateFreshUrl\)/);
         expect(banner).not.toMatch(/innerHTML/);
     });
 });

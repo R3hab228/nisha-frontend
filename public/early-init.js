@@ -120,6 +120,44 @@
             }
         };
 
+        // Файлы /assets/ отдаются с «immutable на год» — и 404 тоже. Если браузер однажды поймал 404
+        // (например, в момент выкладки), он держит эту ошибку в кэше и больше не спрашивает сервер.
+        // Перед восстановлением перезапрашиваем файлы страницы мимо кэша: свежий ответ 200 заменяет
+        // запомненную ошибку, и после перезагрузки всё грузится.
+        const refreshAssetHttpCache = function () {
+            try {
+                if (typeof fetch !== 'function' || typeof document === 'undefined') return Promise.resolve();
+                const urls = {};
+                const add = function (raw) {
+                    try {
+                        if (!raw) return;
+                        const u = new URL(raw, window.location.href);
+                        if (u.origin === window.location.origin && /^\/assets\/[^?#]+\.(?:js|css)$/i.test(u.pathname)) urls[u.pathname] = true;
+                    } catch (e) {}
+                };
+                const nodes = document.querySelectorAll('script[src], link[rel="modulepreload"][href], link[rel="stylesheet"][href]');
+                for (let i = 0; i < nodes.length; i++) add(nodes[i].getAttribute('src') || nodes[i].getAttribute('href'));
+                if (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
+                    performance.getEntriesByType('resource').forEach(function (e) {
+                        if (e && typeof e.responseStatus === 'number' && e.responseStatus >= 400) add(e.name);
+                    });
+                }
+                const list = Object.keys(urls).slice(0, 40);
+                if (!list.length) return Promise.resolve();
+                return Promise.race([
+                    Promise.all(list.map(function (path) {
+                        return fetch(path, { cache: 'reload', credentials: 'same-origin' }).then(function (r) {
+                            // тело читаем, чтобы ответ целиком лёг в кэш вместо старой ошибки
+                            return r && r.ok ? r.arrayBuffer().catch(function () {}) : null;
+                        }).catch(function () {});
+                    })),
+                    new Promise(function (resolve) { setTimeout(resolve, 2500); })
+                ]).catch(function () {});
+            } catch (e) {
+                return Promise.resolve();
+            }
+        };
+
         const navigateFreshUrl = function () {
             try {
                 const freshUrl = new URL(window.location.href);
@@ -250,7 +288,7 @@
                         sessionStorage.removeItem(CHUNK_COUNT_KEY);
                         sessionStorage.removeItem(CHUNK_RELOAD_KEY);
                     } catch (e) {}
-                    Promise.all([clearHtmlCaches(), flushStaleServiceWorkers(true)]).then(navigateFreshUrl);
+                    Promise.all([clearHtmlCaches(), flushStaleServiceWorkers(true), refreshAssetHttpCache()]).then(navigateFreshUrl);
                 });
 
                 body.appendChild(icon);
@@ -289,7 +327,8 @@
                 // On 2nd recovery attempt, force-unregister stale SW so fresh deploy HTML loads cleanly
                 Promise.all([
                     clearHtmlCaches(),
-                    flushStaleServiceWorkers(nextCount >= 2)
+                    flushStaleServiceWorkers(nextCount >= 2),
+                    refreshAssetHttpCache()
                 ]).then(navigateFreshUrl);
             } catch (e) {}
         };
