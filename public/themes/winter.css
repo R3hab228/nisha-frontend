@@ -1394,6 +1394,7 @@ html[data-theme="winter"] header .garland-flake {
 html[data-theme="winter"] .ny-countdown {
     --ny-red: #ff4d6d;
     --ny-glow: rgba(255, 77, 109, 0.55);
-    background: linear-gradient(180deg, rgba(13, 9, 16, 0.85), rgba(42, 12, 28, 0.7));
-    border-color: rgba(255, 77, 109, 0.45);
+    --ny-tile-top: #2b0d1c;
+    --ny-tile-bottom: #1b0711;
+    --ny-tile-edge: #6e2440;
 }

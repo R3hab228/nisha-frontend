@@ -83,8 +83,22 @@ export function tokenizeCountdown(text) {
  */
 function paintTime(time, text) {
     if (time.dataset.text === text) return;
+    const prev = time.dataset.text || '';
     time.dataset.text = text;
     time.setAttribute('aria-label', text);
+    const tokens = tokenizeCountdown(text);
+    // Та же раскладка (обычная секунда) — меняем только изменившиеся плитки и «перекидываем» их
+    const sameShape = prev && tokenizeCountdown(prev).map((t) => t.kind + t.text.length).join() === tokens.map((t) => t.kind + t.text.length).join();
+    if (sameShape) {
+        const nums = time.querySelectorAll('.ny-num');
+        let i = 0;
+        for (const t of tokens) {
+            if (t.kind !== 'num') continue;
+            const span = /** @type {HTMLElement | undefined} */ (nums[i++]);
+            if (span && span.textContent !== t.text) { span.textContent = t.text; flip(span); }
+        }
+        return;
+    }
     const frag = document.createDocumentFragment();
     for (const t of tokenizeCountdown(text)) {
         if (t.kind === 'space') { frag.appendChild(document.createTextNode(' ')); continue; }
@@ -97,9 +111,22 @@ function paintTime(time, text) {
     time.replaceChildren(frag);
 }
 
+/** Короткий «переброс» плитки при смене цифры (без анимации, если человек её отключил). */
+function flip(/** @type {HTMLElement} */ span) {
+    try {
+        if (typeof span.animate !== 'function') return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (document.documentElement.classList.contains('low-power-mode')) return;
+        span.animate(
+            [{ transform: 'scaleY(0.15)', filter: 'brightness(1.8)' }, { transform: 'scaleY(1)', filter: 'brightness(1)' }],
+            { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
+        );
+    } catch {}
+}
+
 /** Размер шрифта, при котором строка ровно во всю ширину «[ NISHA ]» (между этими границами). */
 export const NY_FONT_MIN_PX = 9;
-export const NY_FONT_MAX_PX = 18;
+export const NY_FONT_MAX_PX = 20;
 
 /**
  * Подбирает размер шрифта, чтобы строка шириной needPx при fontPx заняла availPx.
@@ -208,12 +235,10 @@ function fitToTitle(el, label, time) {
     fitKey = key;
     const cs = getComputedStyle(el);
     const font = Number.parseFloat(cs.fontSize) || 13;
-    const gap = Number.parseFloat(cs.columnGap) || 0;
-    // Плашка табло: рамка и поля внутри той же ширины, текст подгоняем под то, что осталось
-    const frame = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
-        .reduce((sum, k) => sum + (Number.parseFloat(/** @type {any} */ (cs)[k]) || 0), 0);
-    const need = label.getBoundingClientRect().width + time.getBoundingClientRect().width + gap;
-    el.style.setProperty('--ny-font', `${fitFontPx(avail - frame, need, font)}px`);
+    // Подпись — отдельной строкой сверху, во всю ширину подгоняем строку плиток
+    const tiles = [...time.children].reduce((w, c) => w + c.getBoundingClientRect().width
+        + (Number.parseFloat(getComputedStyle(c).marginLeft) || 0) + (Number.parseFloat(getComputedStyle(c).marginRight) || 0), 0);
+    el.style.setProperty('--ny-font', `${fitFontPx(avail, tiles, font)}px`);
     el.style.setProperty('--ny-width', `${Math.round(avail)}px`);
     el.style.setProperty('--ny-offset', `${Math.round(ink.left)}px`);
     el.classList.add('is-fitted');
