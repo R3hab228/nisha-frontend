@@ -2,7 +2,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { normalizeCatalogView, readCatalogView, saveCatalogView, CATALOG_VIEW_KEY } from '../js/catalog/catalog-view.js';
+import { normalizeCatalogView, readCatalogView, saveCatalogView, CATALOG_VIEW_KEY, handleListKeydown } from '../js/catalog/catalog-view.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -45,5 +45,25 @@ describe('вид каталога: плитка / таблица', () => {
                 for (const key of ['col_name', 'col_size', 'col_condition', 'col_price']) expect(t.grid[key], `${file} grid.${key}`).toBeTruthy();
             }
         }
+    });
+});
+
+describe('таблица: управление с клавиатуры', () => {
+    it('в виде «плитка» стрелки и Enter не перехватываются', () => {
+        for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'a']) {
+            let prevented = false;
+            handleListKeydown({ key, preventDefault: () => { prevented = true; } });
+            expect(prevented).toBe(false);
+        }
+    });
+
+    it('не мешает вводу текста, окнам и сочетаниям клавиш; Enter — только после выбора строки', () => {
+        const src = read('js/catalog/catalog-view.js');
+        expect(src).toMatch(/INPUT\|TEXTAREA\|SELECT/);
+        expect(src).toContain('.modal-overlay.is-open');
+        expect(src).toMatch(/e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey/);
+        expect(src).toContain("if (idx === -1) return;");
+        expect(src).toContain("document.addEventListener('keydown', handleListKeydown)");
+        expect(read('css/lazy-catalog-view.css')).toContain('.is-kbd-active');
     });
 });

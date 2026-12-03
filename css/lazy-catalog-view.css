@@ -114,9 +114,14 @@
 .items-grid.is-list-view .item-card:last-child { border-bottom: 0; }
 /* Наведение — зелёная рамка, как у карточек в плитке (внутренняя: строка не сдвигается) */
 .items-grid.is-list-view .item-card:hover,
+.items-grid.is-list-view .item-card.is-kbd-active,
 .items-grid.is-list-view .item-card.is-pressed { box-shadow: inset 0 0 0 1px var(--accent-green), inset 0 0 12px color-mix(in srgb, var(--accent-green) 14%, transparent); }
 .items-grid.is-list-view .item-card:hover .item-title { color: #fff; }
 .items-grid.is-list-view .item-card.is-pressed { scale: none; }
+.items-grid.is-list-view .item-card.is-kbd-active .item-title { color: #fff; }
+/* Ходим стрелками — рамку даёт только выбранная строка, не та, что под неподвижной мышью */
+.items-grid.is-list-view.is-kbd-nav .item-card:hover:not(.is-kbd-active) { box-shadow: none; }
+.items-grid.is-list-view.is-kbd-nav .item-card:hover:not(.is-kbd-active) .item-title { color: inherit; }
 
 .items-grid.is-list-view .item-info,
 .items-grid.is-list-view .item-footer { display: contents; }

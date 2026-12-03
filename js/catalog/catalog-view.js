@@ -176,6 +176,7 @@ function applyView() {
     const desktop = isDesktop();
     const list = desktop && currentView === 'list';
     if (grid) grid.classList.toggle(LIST_VIEW_CLASS, list);
+    if (!list && kbdRow) setKbdRow(null);
     if (headEl) headEl.hidden = !list;
     if (switchEl) {
         switchEl.hidden = !desktop;
@@ -205,6 +206,82 @@ export function setCatalogView(view, opts = {}) {
     applyView();
 }
 
+// ---------- Клавиатура в таблице: ↑/↓ — выбор строки, Enter — открыть товар ----------
+export const KBD_ACTIVE_CLASS = 'is-kbd-active';
+/** @type {HTMLElement | null} */ let kbdRow = null;
+
+/** Строки таблицы, которые можно выбрать (без скелетонов). */
+function listRows() {
+    const grid = document.getElementById('itemsGrid');
+    if (!grid || !grid.classList.contains(LIST_VIEW_CLASS)) return [];
+    return /** @type {HTMLElement[]} */ ([...grid.querySelectorAll(':scope > .item-card[data-id]:not(.skeleton-card)')]);
+}
+
+/** @param {HTMLElement | null} row @param {boolean} [scroll] */
+function setKbdRow(row, scroll = false) {
+    if (kbdRow && kbdRow !== row) kbdRow.classList.remove(KBD_ACTIVE_CLASS);
+    kbdRow = row;
+    if (!row) return;
+    row.classList.add(KBD_ACTIVE_CLASS);
+    if (scroll) {
+        // Шапка таблицы липкая — оставляем под ней место, чтобы строка не пряталась
+        row.style.scrollMarginTop = '110px';
+        row.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+}
+
+/** Клавиши не перехватываем, если человек печатает или открыто окно/панель. */
+function isKeyboardBusy(/** @type {KeyboardEvent} */ e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return true;
+    const el = /** @type {HTMLElement | null} */ (document.activeElement);
+    if (el && (el.isContentEditable || /^(?:INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return true;
+    if (document.body && document.body.style.overflow === 'hidden') return true;
+    return Boolean(document.querySelector('.modal-overlay.is-open, .modal-overlay.closing, dialog[open]'));
+}
+
+/** @param {KeyboardEvent} e */
+export function handleListKeydown(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+    if (currentView !== 'list' || !isDesktop() || isKeyboardBusy(e)) return;
+    const rows = listRows();
+    if (!rows.length) return;
+    const idx = kbdRow && kbdRow.isConnected ? rows.indexOf(kbdRow) : -1;
+    if (e.key === 'Enter') {
+        // Enter работает только когда строка уже выбрана стрелками (иначе не мешаем кнопкам и ссылкам)
+        if (idx === -1) return;
+        const focused = document.activeElement;
+        if (focused && focused !== document.body && focused.closest && focused.closest('button, a, [role="button"]')) return;
+        e.preventDefault();
+        const title = /** @type {HTMLElement | null} */ (rows[idx].querySelector('.item-title'));
+        (title || rows[idx]).click(); // тот же путь, что и клик мышью: откроется окно товара
+        return;
+    }
+    e.preventDefault();
+    // Пока ходим стрелками, рамка «наведения» под неподвижной мышью не мешает (снимается при движении мыши)
+    const grid = document.getElementById('itemsGrid');
+    if (grid) grid.classList.add('is-kbd-nav');
+    let next;
+    if (idx === -1) {
+        // Первое нажатие — первая строка, видимая на экране
+        next = rows.find((r) => r.getBoundingClientRect().bottom > 120) || rows[0];
+    } else {
+        next = rows[Math.min(rows.length - 1, Math.max(0, idx + (e.key === 'ArrowDown' ? 1 : -1)))];
+    }
+    setKbdRow(next, true);
+}
+
+/** Мышь над строкой — стрелки продолжают с неё; клик по товару в другом месте — сброс. */
+function bindListKeyboard(/** @type {HTMLElement} */ grid) {
+    document.addEventListener('keydown', handleListKeydown);
+    grid.addEventListener('mousemove', (e) => {
+        if (currentView !== 'list') return;
+        grid.classList.remove('is-kbd-nav');
+        const row = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.item-card[data-id]'));
+        if (row && row !== kbdRow && !row.classList.contains('skeleton-card')) setKbdRow(row);
+    });
+    grid.addEventListener('mouseleave', () => setKbdRow(null));
+}
+
 /** Ставит переключатель «Вид» перед сортировкой (вызывается из app.js). */
 export function initCatalogView() {
     if (started || typeof document === 'undefined') return;
@@ -230,5 +307,6 @@ export function initCatalogView() {
             if (typeof mq.addEventListener === 'function') mq.addEventListener('change', applyView);
         } catch {}
         onAppEvent('nisha:language-changed', translateTitles);
+        bindListKeyboard(grid);
     });
 }
