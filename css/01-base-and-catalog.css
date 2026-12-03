@@ -513,7 +513,7 @@ label:hover .win95-cb:checked {
     border: 1px solid var(--border-color); 
     display: flex; flex-direction: column; 
     cursor: pointer; position: relative; 
-    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s; 
+    transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s, scale 0.14s cubic-bezier(0.2, 0.8, 0.2, 1); 
     animation: itemCardFadeIn 0.25s ease-out;
     content-visibility: auto;
     contain-intrinsic-size: auto 380px;
@@ -542,6 +542,12 @@ label:hover .win95-cb:checked {
     }
 }
 .item-card:hover { border-color: var(--accent-green); box-shadow: 0 0 15px rgba(0, 255, 0, 0.2); }
+/* Нажатие на карточку (класс ставит catalog-grid.js): карточка «вдавливается», как кнопка Win95.
+   Свойство scale, а не transform — мобильное правило transform: none !important его не блокирует. */
+.items-grid .item-card.is-pressed { scale: 0.985; border-color: var(--accent-green); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+    .items-grid .item-card.is-pressed { scale: none; }
+}
 
 /* RETRO WIN95 SKELETON LOADERS (0 CLS) */
 .item-card.skeleton-card {
@@ -703,19 +709,47 @@ label:hover .win95-cb:checked {
 .grid-cart-btn--hidden {
     display: none !important;
 }
+/* «Ничего не найдено» / пустое избранное — окно Win95: полоса заголовка, выпуклая рамка, светлая кнопка.
+   Иконка (::before: лупа / снеговик зимой) идёт после полосы заголовка (order). */
 .catalog-empty-state {
     color: #888;
     font-family: var(--font-mono);
-    background: #080808;
-    border: 1px dashed #2e2e2e;
-    padding: 36px 20px;
+    background: #0b0b0b;
+    border: 2px solid;
+    border-color: #6b6b6b #1f1f1f #1f1f1f #6b6b6b;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+    padding: 0 0 24px;
     grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 460px);
+    box-sizing: border-box;
+    margin-top: 6px;
     text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
 }
+.catalog-empty-state > :not(.catalog-empty-bar) { margin-inline: 20px; }
+.catalog-empty-bar {
+    order: -1;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    background: #002244;
+    border-bottom: 2px solid #1f1f1f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: left;
+}
+.catalog-empty-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-empty-dots { flex: none; color: rgba(255, 255, 255, 0.45); letter-spacing: 2px; }
 .catalog-empty-title {
     color: #bbb;
     font-size: 13px;
@@ -728,11 +762,15 @@ label:hover .win95-cb:checked {
     max-width: 340px;
     line-height: 1.5;
 }
+/* Кнопка — светлая Win95 (как «ПОИСК»): выпуклая рамка, при нажатии вдавливается и текст сдвигается на 1px */
 .catalog-empty-reset-btn {
     margin-top: 4px;
-    background: #111;
-    color: var(--accent-green);
-    border: 1px solid var(--accent-green);
+    min-height: 40px;
+    background: var(--text-main, #c0c0c0);
+    color: #000;
+    border: 2px solid;
+    border-color: #ffffff #555555 #555555 #ffffff;
+    border-radius: 0;
     padding: 9px 18px;
     font-family: var(--font-mono);
     font-size: 12px;
@@ -740,15 +778,14 @@ label:hover .win95-cb:checked {
     letter-spacing: 0.6px;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
-.catalog-empty-reset-btn:hover,
-.catalog-empty-reset-btn:focus-visible {
-    background: rgba(0, 255, 102, 0.12);
-    box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
-}
+.catalog-empty-reset-btn:hover { filter: brightness(1.06); }
+.catalog-empty-reset-btn:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
 .catalog-empty-reset-btn:active {
-    transform: scale(0.98);
+    border-color: #555555 #ffffff #ffffff #555555;
+    padding: 10px 17px 8px 19px;
 }
 .catalog-error-state {
     color: red;

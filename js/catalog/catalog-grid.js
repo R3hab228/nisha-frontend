@@ -421,6 +421,66 @@ export function initGridEventDelegation() {
         }
     }, { passive: true });
 
+    // 3. «Нажим» карточки (Win95: карточка вдавливается) — класс .is-pressed, а не голый :active:
+    // на тач-экране показываем через 60 мс и снимаем при сдвиге пальца/прокрутке — при листании ленты не мигает;
+    // быстрый тап (< 60 мс) всё равно коротко подсвечивается. Кнопки внутри карточки нажим не вызывают.
+    const PRESS_DELAY_TOUCH_MS = 60;
+    const PRESS_MOVE_TOLERANCE_PX = 8;
+    const PRESS_MIN_VISIBLE_MS = 110;
+    const PRESS_EXCLUDE = '.fav-star, .grid-cart-btn, .grid-slider-btn, .card-dots-container, [data-action], button, a, input';
+    /** @type {HTMLElement | null} */
+    let pressCard = null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let pressTimer = null;
+    let pressX = 0;
+    let pressY = 0;
+    let pressShownAt = 0;
+    const nowMs = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+    /** @param {boolean} [flashIfQuick=false] */
+    const releaseCardPress = (flashIfQuick = false) => {
+        if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        const card = pressCard;
+        pressCard = null;
+        if (!card) return;
+        if (!card.classList.contains('is-pressed')) {
+            if (!flashIfQuick) return;
+            card.classList.add('is-pressed');
+            pressShownAt = nowMs();
+        }
+        const wait = Math.max(0, PRESS_MIN_VISIBLE_MS - (nowMs() - pressShownAt));
+        setTimeout(() => card.classList.remove('is-pressed'), wait);
+    };
+    grid.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        releaseCardPress();
+        const targetEl = /** @type {Element | null} */ (e.target);
+        if (!targetEl || typeof targetEl.closest !== 'function') return;
+        const card = /** @type {HTMLElement | null} */ (targetEl.closest('.item-card'));
+        if (!card || card.classList.contains('skeleton-card') || targetEl.closest(PRESS_EXCLUDE)) return;
+        pressCard = card;
+        pressX = e.clientX;
+        pressY = e.clientY;
+        const show = () => {
+            pressTimer = null;
+            if (pressCard !== card) return;
+            card.classList.add('is-pressed');
+            pressShownAt = nowMs();
+        };
+        if (e.pointerType === 'mouse') show();
+        else pressTimer = setTimeout(show, PRESS_DELAY_TOUCH_MS);
+    }, { passive: true });
+    grid.addEventListener('pointermove', (e) => {
+        if (!pressCard) return;
+        if (Math.abs(e.clientX - pressX) > PRESS_MOVE_TOLERANCE_PX || Math.abs(e.clientY - pressY) > PRESS_MOVE_TOLERANCE_PX) {
+            releaseCardPress();
+        }
+    }, { passive: true });
+    grid.addEventListener('pointerup', () => releaseCardPress(true), { passive: true });
+    grid.addEventListener('pointercancel', () => releaseCardPress(), { passive: true });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('scroll', () => { if (pressCard) releaseCardPress(); }, { passive: true });
+    }
+
     grid.addEventListener('click', (/** @type {any} */ e) => {
         if (e.target.closest('#toastContainer, .toast') || (hasAction('isToastClickShielded') && invokeAction('isToastClickShielded'))) {
             e.preventDefault();

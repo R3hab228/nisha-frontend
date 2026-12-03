@@ -205,6 +205,8 @@ button.is-loading, .is-loading[disabled] { opacity: 0.7; cursor: wait !important
     /* Mobile catalog GPU/paint isolation */
     .items-grid { contain: layout style; }
     .item-card { contain: layout style paint; transition: none; will-change: auto; touch-action: manipulation; }
+    /* Переходы на телефоне выключены ради плавной ленты; оставляем только быстрый «нажим» карточки */
+    .items-grid .item-card { transition: scale 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.12s ease; }
     .item-card.unseen-pulse { animation: none; border-color: rgba(220, 20, 60, 0.72); }
     .item-card.skeleton-card { contain: layout style paint; }
     .item-card.skeleton-card:nth-child(n+7) { display: none; }

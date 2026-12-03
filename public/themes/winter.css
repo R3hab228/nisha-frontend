@@ -95,6 +95,32 @@ html[data-theme="winter"] .item-card.unseen-pulse { border-color: #a99cf5; }
 @media (hover: hover) {
     html[data-theme="winter"] .item-card:hover { box-shadow: none; }
 }
+/* Нажатие на карточку: изумрудная рамка (акцент зимы, как у цен) — заметна и на лавандовых «новинках» */
+html[data-theme="winter"] .items-grid .item-card.is-pressed { border-color: #2fd59a; }
+
+/* ---------- Окно «ничего не найдено» / пустого избранного: сливовая полоса заголовка, сливочная кнопка ---------- */
+html[data-theme="winter"] .catalog-empty-state {
+    background: #0d0b12;
+    border-color: #6b6f78 #1b1d22 #1b1d22 #6b6f78;
+}
+html[data-theme="winter"] .catalog-empty-bar {
+    background: linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%);
+    border-bottom-color: #1b1d22;
+}
+html[data-theme="winter"] .catalog-empty-hint { color: #8b919a; }
+html[data-theme="winter"] .catalog-empty-reset-btn {
+    background: #f5ecdc;
+    color: #2b2118;
+    border-color: #fffaf0 #8b7d66 #8b7d66 #fffaf0;
+}
+@media (hover: hover) {
+    html[data-theme="winter"] .catalog-empty-reset-btn:hover { background: #fff6e6; filter: none; }
+}
+html[data-theme="winter"] .catalog-empty-reset-btn:active {
+    background: #e6d6bc;
+    border-color: #8b7d66 #fffaf0 #fffaf0 #8b7d66;
+}
+html[data-theme="winter"] .catalog-empty-reset-btn:focus-visible { outline-color: #2b2118; }
 
 /* ---------- Подсказки и тосты: лаванда вместо жёлтого, без цветного свечения ---------- */
 html[data-theme="winter"] .toast.info,
