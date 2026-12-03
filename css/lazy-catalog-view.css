@@ -34,19 +34,19 @@
 .view-btn:focus-visible { outline: 1px dotted var(--accent-green); outline-offset: 2px; }
 
 /* ---------- Колонки ----------
-   Строка: [10 поле][фото 60][14][название 1fr][14][размер 130][14][состояние 120][14][цена 140][14][корзина 132][14][★ 30][10 поле].
+   Строка: [10 поле][фото 72][14][название 1fr][14][размер 130][14][состояние 120][14][цена 140][14][корзина 132][14][★ 30][10 поле].
    В шапке ячейки идут вплотную (как кнопки заголовков в Проводнике), поэтому каждая ячейка
    шапки = колонка + зазор после неё — тогда надписи стоят ровно над своими колонками. */
 .items-grid.is-list-view .item-card {
     display: grid;
-    grid-template-columns: 60px minmax(0, 1fr) 130px 120px 140px 132px 30px;
+    grid-template-columns: 72px minmax(0, 1fr) 130px 120px 140px 132px 30px;
     column-gap: 14px;
 }
 
 /* ---------- Шапка таблицы ---------- */
 .list-view-head {
     display: grid;
-    grid-template-columns: 84px minmax(0, 1fr) 144px 134px 154px 146px 40px;
+    grid-template-columns: 96px minmax(0, 1fr) 144px 134px 154px 146px 40px;
     position: sticky;
     top: 0;
     z-index: 30;
@@ -104,7 +104,7 @@
     padding: 6px 10px;
     border: 0;
     border-bottom: 1px solid #222;
-    contain-intrinsic-size: auto 70px;
+    contain-intrinsic-size: auto 82px;
     animation: none;
     transition: background-color 0.12s;
 }
@@ -121,8 +121,8 @@
 /* Фото */
 .items-grid.is-list-view .card-slider-wrapper {
     grid-area: img;
-    width: 60px;
-    height: 60px;
+    width: 72px;
+    height: 72px;
     border: 1px solid;
     border-color: #1f1f1f #6b6b6b #6b6b6b #1f1f1f;
 }
@@ -184,7 +184,7 @@
 .items-grid.is-list-view .sold-badge,
 .items-grid.is-list-view .reserved-badge {
     top: 50%;
-    left: 40px;
+    left: 46px;
     padding: 1px 3px;
     font-size: 10px;
     letter-spacing: 1px;
@@ -197,8 +197,8 @@
 .items-grid.is-list-view .sold-out .item-price { opacity: 0.55; }
 
 /* Скелетоны при загрузке — тоже строками */
-.items-grid.is-list-view .item-card.skeleton-card { grid-template-columns: 60px minmax(0, 1fr); grid-template-areas: none; }
-.items-grid.is-list-view .skeleton-image { width: 60px; height: 60px; border: 0; }
+.items-grid.is-list-view .item-card.skeleton-card { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: none; }
+.items-grid.is-list-view .skeleton-image { width: 72px; height: 72px; border: 0; }
 .items-grid.is-list-view .skeleton-info { padding: 4px 0; }
 
 @media (prefers-reduced-motion: reduce) {
