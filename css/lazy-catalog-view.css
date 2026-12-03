@@ -10,7 +10,7 @@
 .view-switch-label { margin-right: 5px; }
 .view-switch-sep { margin: 0 10px 0 9px; color: #555; }
 /* Цвета — как у ссылок сортировки рядом: серые, при наведении белые, выбранная — зелёная.
-   Форма — тёмная кнопка Win95: выпуклая, выбранная вдавлена. */
+   Форма — тёмная выпуклая кнопка Win95. */
 .view-btn {
     display: inline-grid;
     place-items: center;
@@ -28,14 +28,8 @@
 }
 .view-btn svg { display: block; }
 .view-btn:hover { color: #fff; }
-.view-btn:active,
-.view-btn[aria-pressed="true"] {
-    border-color: #0b0b0b #3a3a3a #3a3a3a #0b0b0b;
-    background-color: #111;
-}
+/* Выбранная кнопка не вдавливается — меняется только цвет */
 .view-btn[aria-pressed="true"] { color: var(--accent-green); cursor: default; }
-.view-btn[aria-pressed="true"] svg,
-.view-btn:active svg { transform: translate(1px, 1px); }
 .view-btn:focus { outline: none; }
 .view-btn:focus-visible { outline: 1px dotted var(--accent-green); outline-offset: 2px; }
 
