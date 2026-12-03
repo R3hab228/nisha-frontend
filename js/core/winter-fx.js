@@ -9,7 +9,10 @@
 //    остаются 1–2 пиксельные снежинки, которые падают и тают. Пул из 14 элементов,
 //    Web Animations API (только transform/opacity — без перерисовок), никаких кликов не перехватывает.
 //    Выключено при «уменьшении движения», в режиме экономии энергии, на сенсорных экранах.
+// 3) Гирлянда в шапке звенит от касания (js/core/garland-bells.js).
 // Всё работает только в зимней теме и полностью снимается при переключении на классику.
+
+import { startGarlandBells, stopGarlandBells } from './garland-bells.js';
 
 export const WINTER_NIGHT_CLASS = 'winter-night';
 export const NIGHT_FROM_HOUR = 18;
@@ -157,10 +160,12 @@ export function syncWinterFx(themeName) {
         applyNightClass();
         if (!nightTimer && typeof setInterval === 'function') nightTimer = setInterval(applyNightClass, NIGHT_CHECK_MS);
         startCursorTrail();
+        startGarlandBells();
     } else {
         if (root && root.classList) root.classList.remove(WINTER_NIGHT_CLASS);
         if (nightTimer) { clearInterval(nightTimer); nightTimer = null; }
         stopCursorTrail();
+        stopGarlandBells();
     }
 }
 

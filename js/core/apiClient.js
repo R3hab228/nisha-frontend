@@ -9,6 +9,7 @@
 // - Ключи идемпотентности (Idempotency Key) для критических транзакций (заказы, предложки)
 // - Безопасный парсинг JSON без падений при HTML-страницах ошибок прокси/Cloudflare
 
+import { trackBusy } from './busy-cursor.js';
 import { invokeAction, registerActions } from './action-registry.js';
 import { getRuntimeSiteLang, tSafe } from './runtime-env.js';
 
@@ -519,7 +520,8 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
             }).catch(() => {});
         }
 
-        return executePromise;
+        // Песочные часы Win95, только если человек ждёт ответа на своё действие (фоновые запросы — без часов)
+        return options.keepalive || options.background ? executePromise : trackBusy(executePromise);
     }
 
     /** @param {string} endpoint @param {Record<string, any>} [options] */

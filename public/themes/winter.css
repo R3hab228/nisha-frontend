@@ -1338,3 +1338,54 @@ html[data-theme="winter"] .orders-tab-empty::before {
 html[data-theme="winter"].low-power-mode .catalog-empty-state:not(.is-favorites)::before,
 html[data-theme="winter"].low-power-mode .live-search-empty::before { background-image: url('/themes/snowman-lost-still.svg'); }
 html[data-theme="winter"].low-power-mode .orders-empty-state::before { background-image: url('/themes/snowman-orders-still.svg'); }
+
+/* ==========================================================================
+   ЗВЕНЯЩАЯ ГИРЛЯНДА (js/core/garland-bells.js): сама гирлянда не меняется.
+   При касании лампочки над ней на миг теплеет мягкий огонёк; пасхалка — снежок с гирлянды.
+   Только transform/opacity, клики не перехватывают.
+   ========================================================================== */
+html[data-theme="winter"] header .garland-spark {
+    position: absolute;
+    top: 3px;
+    left: var(--spark-x, 0);
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--spark-color, #ff4d6d) 0, transparent 68%);
+    opacity: 0;
+    animation: nisha-garland-spark 0.55s ease-out forwards;
+}
+@keyframes nisha-garland-spark {
+    0% { opacity: 0; transform: scale(0.5); }
+    25% { opacity: 0.55; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.15); }
+}
+html[data-theme="winter"] header .garland-flake {
+    position: absolute;
+    top: 10px;
+    left: var(--flake-x, 0);
+    width: 7px;
+    height: 7px;
+    z-index: 4;
+    pointer-events: none;
+    background-color: #e6f2ff;
+    -webkit-mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 7px 7px;
+    mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 7px 7px;
+    opacity: 0;
+    animation: nisha-garland-flake 1.5s ease-in var(--flake-delay, 0ms) forwards;
+}
+@keyframes nisha-garland-flake {
+    0% { opacity: 0; transform: translate3d(0, 0, 0); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(var(--flake-drift, 0), 64px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme="winter"] header .garland-spark { animation-name: nisha-garland-spark-still; }
+}
+@keyframes nisha-garland-spark-still {
+    0% { opacity: 0.45; }
+    100% { opacity: 0; }
+}

@@ -5,6 +5,7 @@
 // Registers lazy chunk loaders directly into ActionRegistry (+ compat global bridge)
 // ==========================================
 
+import { trackBusy } from './busy-cursor.js';
 import { invokeAction, registerAction, resolveAction } from './action-registry.js';
 import { tSafe } from './runtime-env.js';
 
@@ -124,7 +125,7 @@ function registerLazyModuleBridge(loaderFn, methodEntries) {
          * @param {...any} args
          */
         const proxyStub = async function (...args) {
-            const loadedMod = await ensureLoaded();
+            const loadedMod = await trackBusy(ensureLoaded());
             if (loadedMod && typeof loadedMod[fnName] === 'function') {
                 return Reflect.apply(loadedMod[fnName], this, args);
             }

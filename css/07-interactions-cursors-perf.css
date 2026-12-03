@@ -353,3 +353,10 @@ html.low-power-mode .img-8bit-loading::after {
 /* Checkout validation highlight moved to css/lazy-product-checkout-modal.css */
 
 
+
+/* Песочные часы Win95, пока грузится то, что человек сам запустил (js/core/busy-cursor.js).
+   «progress» в запасе: кликать во время загрузки можно, ничего не блокируется. */
+html.is-busy-cursor body,
+html.is-busy-cursor body * {
+    cursor: url('/win95_hourglass_bordered.png') 7 12, progress !important;
+}
