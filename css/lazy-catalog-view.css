@@ -9,37 +9,35 @@
 .view-switch[hidden] { display: none; }
 .view-switch-label { margin-right: 5px; }
 .view-switch-sep { margin: 0 10px 0 9px; color: #555; }
+/* Цвета — как у ссылок сортировки рядом: серые, при наведении белые, выбранная — зелёная.
+   Форма — тёмная кнопка Win95: выпуклая, выбранная вдавлена. */
 .view-btn {
     display: inline-grid;
     place-items: center;
     width: 24px;
     height: 22px;
     padding: 0;
-    background: #c0c0c0;
-    color: #000;
+    background: transparent;
+    color: #aaa;
     border: 1px solid;
-    border-color: #fff #404040 #404040 #fff;
-    box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+    border-color: #3a3a3a #0b0b0b #0b0b0b #3a3a3a;
     border-radius: 0;
     cursor: pointer;
     vertical-align: middle;
+    transition: color 0.2s, background-color 0.2s;
 }
 .view-btn svg { display: block; }
-.view-btn:hover { color: #000080; }
+.view-btn:hover { color: #fff; }
 .view-btn:active,
 .view-btn[aria-pressed="true"] {
-    border-color: #404040 #fff #fff #404040;
-    box-shadow: inset 1px 1px 0 #808080;
+    border-color: #0b0b0b #3a3a3a #3a3a3a #0b0b0b;
+    background-color: #111;
 }
-/* Нажатая кнопка-переключатель Win95: «шахматный» фон, значок сдвинут на 1px */
-.view-btn[aria-pressed="true"] {
-    background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px;
-    cursor: default;
-}
+.view-btn[aria-pressed="true"] { color: var(--accent-green); cursor: default; }
 .view-btn[aria-pressed="true"] svg,
 .view-btn:active svg { transform: translate(1px, 1px); }
 .view-btn:focus { outline: none; }
-.view-btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.view-btn:focus-visible { outline: 1px dotted var(--accent-green); outline-offset: 2px; }
 
 /* ---------- Колонки ----------
    Строка: [10 поле][фото 60][14][название 1fr][14][размер 130][14][состояние 120][14][цена 140][14][корзина 132][14][★ 30][10 поле].
