@@ -33,6 +33,27 @@
       "purpose": "maskable"
     }
   ],
+  "share_target": {
+    "action": "/share-target/drop",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "image/*",
+            "video/*",
+            ".heic",
+            ".heif"
+          ]
+        }
+      ]
+    }
+  },
   "shortcuts": [
     {
       "name": "Корзина",
@@ -51,6 +72,18 @@
       "short_name": "Избранное",
       "description": "Сохраненные вещи",
       "url": "/?action=fav",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=11",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Продать вещь",
+      "short_name": "Продать",
+      "description": "Заявка на продажу через Drop",
+      "url": "/?action=drop",
       "icons": [
         {
           "src": "/icon-192.png?v=11",

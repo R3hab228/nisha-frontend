@@ -55,7 +55,7 @@ function isUserInProductFeed() {
         if (typeof window !== 'undefined' && window.location) {
             const params = new URLSearchParams(window.location.search);
             const action = params.get('action');
-            if (params.has('item') || action === 'cart' || action === 'reviews') {
+            if (params.has('item') || action === 'cart' || action === 'reviews' || action === 'drop') {
                 return false;
             }
         }

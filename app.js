@@ -258,12 +258,22 @@ async function initApp() {
             consumedQuickAction = true;
             reviewsOpenedEarly = true;
             setTimeout(() => { openReviewsModal(); }, 250);
+        } else if (quickAction === 'drop') {
+            // Ярлык «Продать вещь» и «Поделиться → NISHA» из галереи (Web Share Target, см. sw.js)
+            consumedQuickAction = true;
+            const shareParam = urlParams.get('share');
+            setTimeout(() => {
+                import('./js/drop/drop-share-inbox.js')
+                    .then((m) => m.openDropFromShare(shareParam))
+                    .catch((err) => console.warn('[Drop] Share Target:', err));
+            }, 300);
         }
         if (consumedQuickAction && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
             try {
                 const cleanUrl = new URL(window.location.href);
                 cleanUrl.searchParams.delete('action');
                 cleanUrl.searchParams.delete('open');
+                cleanUrl.searchParams.delete('share');
                 window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
             } catch {}
         }

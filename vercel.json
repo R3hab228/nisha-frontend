@@ -222,6 +222,10 @@
       "destination": "/api/share"
     },
     {
+      "source": "/share-target/drop",
+      "destination": "/api/share-target"
+    },
+    {
       "source": "/api/google-feed.xml",
       "destination": "https://nisha-api.onrender.com/api/google-feed.xml"
     },

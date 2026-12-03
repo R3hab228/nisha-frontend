@@ -99,7 +99,7 @@ self.addEventListener('activate', event => {
             const cacheNames = await caches.keys();
             await Promise.all(
                 cacheNames.map(cacheName => {
-                    if (cacheName !== CACHE_NAME && cacheName !== IMAGE_CACHE && cacheName !== API_CACHE) {
+                    if (cacheName !== CACHE_NAME && cacheName !== IMAGE_CACHE && cacheName !== API_CACHE && cacheName !== SHARE_CACHE) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -116,6 +116,90 @@ self.addEventListener('activate', event => {
             await self.clients.claim();
         })()
     );
+});
+
+// ===== Web Share Target: «Поделиться → NISHA» из галереи телефона открывает Drop с этими фото =====
+// Система присылает POST multipart/form-data на SHARE_TARGET_PATH (см. share_target в manifest.json).
+// Файлы кладём во временный кэш и сразу перенаправляем на /?action=drop&share=<id> — страница
+// заберёт их оттуда (js/drop/drop-share-inbox.js) и удалит. Старые неразобранные — чистятся через час.
+const SHARE_TARGET_PATH = '/share-target/drop';
+const SHARE_CACHE = 'nisha-share-target';
+const SHARE_PREFIX = '/__share-target/';
+const SHARE_MAX_FILES = 5;
+const SHARE_MAX_BYTES = 60 * 1024 * 1024;
+const SHARE_TTL_MS = 60 * 60 * 1000;
+
+function isShareableMedia(file) {
+    if (!file || typeof file !== 'object' || typeof file.arrayBuffer !== 'function') return false;
+    if (!file.size || file.size > SHARE_MAX_BYTES) return false;
+    const type = String(file.type || '').toLowerCase();
+    if (type.startsWith('image/') || type.startsWith('video/')) return true;
+    return /\.(jpe?g|png|webp|heic|heif|gif|mp4|mov|webm|m4v)$/i.test(String(file.name || ''));
+}
+
+async function purgeStaleSharedFiles(cache) {
+    const keys = await cache.keys();
+    const now = Date.now();
+    const staleIds = new Set();
+    for (const req of keys) {
+        const path = new URL(req.url).pathname;
+        if (!path.endsWith('/index')) continue;
+        const id = path.slice(SHARE_PREFIX.length, -'/index'.length);
+        try {
+            const res = await cache.match(req);
+            const meta = res ? await res.json() : null;
+            if (!meta || !meta.createdAt || now - meta.createdAt > SHARE_TTL_MS) staleIds.add(id);
+        } catch (_) {
+            staleIds.add(id);
+        }
+    }
+    if (!staleIds.size) return;
+    await Promise.all(keys.map(req => {
+        const path = new URL(req.url).pathname;
+        const id = path.slice(SHARE_PREFIX.length).split('/')[0];
+        return staleIds.has(id) ? cache.delete(req) : null;
+    }));
+}
+
+async function handleShareTarget(request) {
+    let share = 'error';
+    try {
+        const form = await request.formData();
+        const all = form.getAll('media').filter(f => f && typeof f === 'object');
+        const picked = all.filter(isShareableMedia).slice(0, SHARE_MAX_FILES);
+        const cache = await caches.open(SHARE_CACHE);
+        await purgeStaleSharedFiles(cache).catch(() => {});
+        if (picked.length === 0) {
+            share = 'empty';
+        } else {
+            const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+            const files = [];
+            for (let i = 0; i < picked.length; i++) {
+                const f = picked[i];
+                const key = SHARE_PREFIX + id + '/' + i;
+                const name = String(f.name || ('photo-' + (i + 1) + '.jpg')).slice(0, 120);
+                const type = f.type || 'application/octet-stream';
+                await cache.put(key, new Response(f, { headers: { 'Content-Type': type } }));
+                files.push({ key, name, type, lastModified: f.lastModified || Date.now() });
+            }
+            await cache.put(SHARE_PREFIX + id + '/index', new Response(
+                JSON.stringify({ id, createdAt: Date.now(), total: all.length, files }),
+                { headers: { 'Content-Type': 'application/json' } }
+            ));
+            share = id;
+        }
+    } catch (err) {
+        console.warn('[SW] Share Target: не удалось принять файлы', err);
+        share = 'error';
+    }
+    return Response.redirect(new URL('/?action=drop&share=' + encodeURIComponent(share), self.location.origin).href, 303);
+}
+
+self.addEventListener('fetch', event => {
+    if (event.request.method !== 'POST') return;
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin || url.pathname !== SHARE_TARGET_PATH) return;
+    event.respondWith(handleShareTarget(event.request));
 });
 
 self.addEventListener('fetch', event => {
