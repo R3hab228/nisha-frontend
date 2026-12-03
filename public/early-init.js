@@ -153,12 +153,14 @@
                     header: 'linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%)',
                     accent: '#2fd59a', text: '#c9c3d6', windowBg: '#0d0b12', border: '#545a63',
                     btnBg: '#f5ecdc', btnText: '#2b2118', btnLight: '#fffaf0', btnDark: '#8b7d66',
-                    icon: '/themes/snowflake-loader-still.svg', caption: 'WINTER_UPDATE.EXE'
+                    icon: '/themes/snowflake-loader-still.svg', caption: 'WINTER_UPDATE.EXE',
+                    ctlBg: '#f5ecdc', ctlText: '#2b2118', ctlLight: '#fffaf0', ctlDark: '#5e5444', ctlShade: '#8b7d66'
                 } : {
                     header: '#002244',
                     accent: '#00ff00', text: '#bbbbbb', windowBg: '#111111', border: '#555555',
                     btnBg: '#c0c0c0', btnText: '#000000', btnLight: '#eeeeee', btnDark: '#555555',
-                    icon: '/win95_hourglass.svg', caption: 'SYSTEM_UPDATE.EXE'
+                    icon: '/win95_hourglass.svg', caption: 'SYSTEM_UPDATE.EXE',
+                    ctlBg: '#c0c0c0', ctlText: '#000000', ctlLight: '#ffffff', ctlDark: '#404040', ctlShade: '#808080'
                 };
                 const mono = '"Courier New",Courier,monospace';
 
@@ -178,10 +180,29 @@
                 const caption = document.createElement('span');
                 caption.textContent = t.caption;
                 caption.style.cssText = 'color:#ffffff;font-weight:700;font-size:13px;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+                // Кнопки заголовка Win95 (свернуть / развернуть / закрыть) — как у окна «Ничего не найдено»:
+                // выпуклые серые (зимой — сливочные) клавиши, значки нарисованы пикселями. Декоративные.
                 const dots = document.createElement('span');
                 dots.setAttribute('aria-hidden', 'true');
-                dots.textContent = '_ □ ×';
-                dots.style.cssText = 'color:rgba(255,255,255,0.45);font-size:12px;letter-spacing:2px;flex-shrink:0;';
+                dots.style.cssText = 'flex-shrink:0;display:flex;align-items:center;gap:2px;pointer-events:none;';
+                const ctlGlyph = {
+                    min: 'left:3px;top:7px;width:6px;height:2px;background:' + t.ctlText + ';',
+                    max: 'left:2px;top:1px;width:9px;height:8px;box-sizing:border-box;border:1px solid ' + t.ctlText + ';border-top-width:2px;',
+                    close: 'left:3px;top:2px;width:1px;height:1px;box-shadow:' + [
+                        [0, 0], [1, 0], [6, 0], [7, 0], [1, 1], [2, 1], [5, 1], [6, 1], [2, 2], [3, 2], [4, 2], [5, 2],
+                        [3, 3], [4, 3], [2, 4], [3, 4], [4, 4], [5, 4], [1, 5], [2, 5], [5, 5], [6, 5], [0, 6], [1, 6], [6, 6], [7, 6]
+                    ].map(function (xy) { return xy[0] + 'px ' + xy[1] + 'px ' + t.ctlText; }).join(',') + ';'
+                };
+                ['min', 'max', 'close'].forEach(function (kind) {
+                    const ctl = document.createElement('span');
+                    ctl.style.cssText = 'position:relative;box-sizing:border-box;width:16px;height:14px;background:' + t.ctlBg
+                        + ';border:1px solid;border-color:' + t.ctlLight + ' ' + t.ctlDark + ' ' + t.ctlDark + ' ' + t.ctlLight
+                        + ';box-shadow:inset -1px -1px 0 ' + t.ctlShade + ';' + (kind === 'close' ? 'margin-left:2px;' : '');
+                    const glyph = document.createElement('span');
+                    glyph.style.cssText = 'position:absolute;' + ctlGlyph[kind];
+                    ctl.appendChild(glyph);
+                    dots.appendChild(ctl);
+                });
                 bar.appendChild(caption);
                 bar.appendChild(dots);
 
