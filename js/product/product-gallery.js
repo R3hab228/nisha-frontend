@@ -361,6 +361,24 @@ function createPhotoSwipeLightboxInstance(items) {
         pswpModule: window.PhotoSwipe || (() => import('photoswipe'))
     });
     bindPhotoSwipeBackGesture(lightbox);
+    // Размер фото заранее не всегда известен (заглушка 1200×1200) — после загрузки подгоняем под настоящий,
+    // чтобы фото в зуме не было растянутым или сплющенным
+    lightbox.on('loadComplete', (/** @type {any} */ ev) => {
+        const content = ev && ev.content;
+        if (!content || ev.isError || !content.data) return;
+        const el = /** @type {HTMLImageElement | null} */ (content.element);
+        const w = el && el.naturalWidth;
+        const h = el && el.naturalHeight;
+        if (!w || !h) return;
+        const data = content.data;
+        if (data.width && data.height && Math.abs(w / h - data.width / data.height) < 0.01) return;
+        data.width = w;
+        data.height = h;
+        const pswp = lightbox.pswp;
+        if (pswp && typeof content.index === 'number') {
+            try { pswp.refreshSlideContent(content.index); } catch {}
+        }
+    });
     return lightbox;
 }
 

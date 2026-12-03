@@ -341,4 +341,6 @@ export function initCatalogView() {
         onAppEvent('nisha:language-changed', translateTitles);
         bindListKeyboard(grid);
     });
+    // ← и → вместе в ленте — зум фото без захода в карточку (отдельный маленький модуль)
+    import('./feed-zoom.js').then((m) => m.initFeedZoom()).catch(() => {});
 }

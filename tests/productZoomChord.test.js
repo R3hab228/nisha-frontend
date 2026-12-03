@@ -35,3 +35,29 @@ describe('зум фото по ← + →', () => {
         expect(guard).toBeLessThan(closeModalCall);
     });
 });
+
+describe('зум фото из ленты по ← + →', () => {
+    it('собирает только фото (без видео) и начинает с первого, если карточки нет', async () => {
+        const { buildFeedZoomItems } = await import('../js/catalog/feed-zoom.js');
+        const item = { images: ['https://x.test/a.jpg', 'https://x.test/v.mp4', 'https://x.test/b.jpg'] };
+        const { items, start } = buildFeedZoomItems(item, null);
+        expect(items.length).toBe(2);
+        expect(items.every((i) => !/\.mp4/.test(i.src))).toBe(true);
+        expect(start).toBe(0);
+        expect(buildFeedZoomItems({}, null).items).toEqual([]);
+    });
+
+    it('не мешает вводу и окнам, ловит отпускание в фазе захвата, Esc ведёт в ленту', () => {
+        const src = read('js/catalog/feed-zoom.js');
+        expect(src).toMatch(/INPUT\|TEXTAREA\|SELECT/);
+        expect(src).toContain('.modal-overlay.is-open');
+        expect(src).toContain("window.addEventListener('keyup', handleFeedZoomKeyup, true)");
+        expect(src).toContain('openPhotoSwipeGallery(items, start)');
+        expect(src).not.toContain('openProductModalById');
+        expect(read('js/catalog/catalog-view.js')).toContain("import('./feed-zoom.js')");
+    });
+
+    it('размер фото в зуме подгоняется после загрузки (не растянуто)', () => {
+        expect(read('js/product/product-gallery.js')).toContain("lightbox.on('loadComplete'");
+    });
+});
