@@ -1,6 +1,6 @@
 // @ts-check
 // ==========================================
-// NISHA CATALOG — зум фото прямо из ленты (ПК): ← и → вместе
+// NISHA CATALOG — клавиши ленты (ПК): ← и → вместе — зум фото, F — в избранное
 // ==========================================
 // Товар — строка, выбранная стрелками в «Таблице», или карточка/строка под мышью.
 // Открывается тот же зум, что и в окне товара (PhotoSwipe), с того фото, что сейчас видно в карточке.
@@ -133,10 +133,27 @@ export function handleFeedZoomKeyup(e) {
     if (held.size === 0) fired = false;
 }
 
+/**
+ * F — в избранное / из избранного у выбранного товара (строка стрелками или карточка под мышью).
+ * По физической клавише (e.code), поэтому работает и в русской раскладке («А»).
+ * Нажимаем ту же звезду, что и мышью: вход, звук, анимация и счётчик — как обычно.
+ * @param {KeyboardEvent} e
+ */
+export function handleFeedFavKeydown(e) {
+    if (e.code !== 'KeyF' || e.repeat) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !isDesktopPointer() || isBusy()) return;
+    const card = findFeedZoomCard();
+    const star = card && /** @type {HTMLElement | null} */ (card.querySelector('.fav-star[data-action="toggle-fav"]'));
+    if (!star) return;
+    e.preventDefault();
+    star.click();
+}
+
 let bound = false;
 export function initFeedZoom() {
     if (bound || typeof window === 'undefined') return;
     bound = true;
+    document.addEventListener('keydown', handleFeedFavKeydown);
     // Фаза захвата: keyup не потеряется, а автоповтор перехватим раньше зума
     window.addEventListener('keydown', handleFeedZoomKeydown, true);
     window.addEventListener('keyup', handleFeedZoomKeyup, true);

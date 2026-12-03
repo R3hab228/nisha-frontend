@@ -61,3 +61,18 @@ describe('зум фото из ленты по ← + →', () => {
         expect(read('js/product/product-gallery.js')).toContain("lightbox.on('loadComplete'");
     });
 });
+
+describe('F — избранное из ленты', () => {
+    it('по физической клавише, без автоповтора и сочетаний, нажимает ту же звезду, что и мышь', async () => {
+        const { handleFeedFavKeydown } = await import('../js/catalog/feed-zoom.js');
+        for (const e of [{ code: 'KeyF', repeat: true }, { code: 'KeyF', ctrlKey: true }, { code: 'KeyG' }]) {
+            let prevented = false;
+            handleFeedFavKeydown({ ...e, preventDefault: () => { prevented = true; } });
+            expect(prevented).toBe(false);
+        }
+        const src = read('js/catalog/feed-zoom.js');
+        expect(src).toContain("e.code !== 'KeyF'");
+        expect(src).toContain('.fav-star[data-action="toggle-fav"]');
+        expect(src).toContain('star.click()');
+    });
+});
