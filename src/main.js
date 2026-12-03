@@ -85,3 +85,15 @@ if (typeof window !== 'undefined' && import.meta.env.PROD) {
         injectSpeedInsights();
     } catch {}
 }
+
+// 9. Пасхалка: заставка «Летающие окна» после 3 минут бездействия (только ПК с мышью; грузится в простое)
+if (typeof window !== 'undefined') {
+    const loadScreensaver = () => {
+        import('../js/ui/screensaver.js').then((m) => m.initScreensaver()).catch(() => {});
+    };
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadScreensaver, { timeout: 5000 });
+    } else {
+        setTimeout(loadScreensaver, 3000);
+    }
+}

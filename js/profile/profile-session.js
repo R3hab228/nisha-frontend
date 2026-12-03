@@ -536,7 +536,13 @@ export function subscribeQaUpdates(sb, userId) {
 export async function syncProfileAbandonedCart(profile) {
     let localCart = window.cart || [];
     const syncFn = getGlobalFn('syncCartToServer');
-    if (profile && profile.cart && profile.cart.length > 0) {
+    // Корзину меняли без сети и не успели сохранить: локальная версия главнее серверной,
+    // иначе удалённые офлайн вещи вернулись бы из профиля.
+    const pendingFn = getGlobalFn('isCartSyncPending');
+    const localIsNewer = Boolean(pendingFn && pendingFn());
+    if (localIsNewer) {
+        if (syncFn) await syncFn();
+    } else if (profile && profile.cart && profile.cart.length > 0) {
         const dbCart = profile.cart;
         if (localCart.length === 0) {
             localCart = dbCart.map((/** @type {any} */ it) => {

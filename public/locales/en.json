@@ -233,6 +233,8 @@
       "cart_delete": "Removed: ",
       "fav_add": "Added to favorites",
       "fav_remove": "Removed from favorites",
+      "fav_offline_saved": "Offline: favorite saved, will sync when you are back online",
+      "offline_synced": "Back online — your changes are saved",
       "lang_changed": "Language changed",
       "currency_changed": "Currency changed",
       "theme_changed": "Theme changed",
@@ -706,6 +708,9 @@
         "p4_1": "You have the right to access, correct, or request complete deletion of your personal data from our database.",
         "p4_2": "To request account or personal data deletion, email <b>nisha.store.ua@gmail.com</b> — requests are processed within 3 business days."
       }
+    },
+    "screensaver": {
+      "hint": "Move the mouse or press any key"
     }
   }
 }

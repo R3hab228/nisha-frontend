@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - CONNECTION_LOST.LOG</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0000aa">
+    <title>404 - NISHA.EXE</title>
     <script src="/404-theme.js"></script>
     <script type="speculationrules">
     {
@@ -24,8 +26,13 @@
     }
     </script>
     <style>
+        /* ===== Классическая тема: «синий экран» в духе Win95 — синий фон, белый моноширинный текст,
+           инверсная плашка NISHA, серая выпуклая кнопка. ===== */
         :root {
-            --bg-main: #000000;
+            --bsod-bg: #0000aa;
+            --bsod-text: #ffffff;
+            --bsod-dim: #aaaaff;
+            --bsod-label-bg: #aaaaaa;
             --accent-green: #00ff00;
             --accent-red: #ff0000;
             --font-mono: 'Courier New', Courier, monospace;
@@ -33,67 +40,96 @@
 
         @supports (color: oklch(0% 0 0)) {
             :root {
-                --bg-main: oklch(0% 0 0);
+                --bsod-bg: oklch(33% 0.22 264.1);
                 --accent-green: oklch(86.6% 0.295 142.5);
                 --accent-red: oklch(63% 0.26 29.2);
             }
 
             @media (color-gamut: p3) {
                 :root {
+                    --bsod-bg: oklch(34% 0.24 264.1);
                     --accent-green: oklch(87.5% 0.315 142.5);
                     --accent-red: oklch(64% 0.275 29.2);
                 }
             }
         }
 
+        * { box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
         body {
-            background-color: var(--bg-main);
-            color: var(--accent-green);
-            font-family: var(--font-mono);
             margin: 0;
-            height: 100vh;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: var(--bsod-bg);
+            color: var(--bsod-text);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            line-height: 1.55;
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow: hidden;
-            text-transform: uppercase;
+            overflow-x: hidden;
+            -webkit-font-smoothing: none;
+            font-smooth: never;
         }
 
-
-        .terminal-box {
-            width: 90%;
-            max-width: 600px;
-            border: 1px solid var(--accent-green);
-            padding: 30px;
-            background: rgba(10, 10, 10, 0.9);
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.1);
+        .bsod {
             position: relative;
             z-index: 3;
+            width: 100%;
+            max-width: 680px;
+            padding: 32px 24px;
         }
 
-        .error-code {
-            color: var(--accent-red);
-            font-size: 24px;
+        .bsod-label {
+            display: table;
+            margin: 0 auto 28px;
+            padding: 1px 10px;
+            background: var(--bsod-label-bg);
+            color: var(--bsod-bg);
             font-weight: bold;
-            margin-bottom: 10px;
-            border-bottom: 1px solid var(--accent-red);
-            padding-bottom: 10px;
+            letter-spacing: 1px;
         }
 
-        .status-line {
-            margin: 10px 0;
-            font-size: 14px;
-            line-height: 1.5;
+        .bsod-p { margin: 0 0 18px; }
+        .bsod-path {
+            color: var(--bsod-dim);
+            overflow-wrap: anywhere;
+        }
+        .bsod-path b { color: var(--bsod-text); }
+        .bsod-muted { color: var(--bsod-dim); }
+
+        .bsod-list {
+            list-style: none;
+            margin: 0 0 22px;
+            padding: 0;
+        }
+        .bsod-list li {
+            position: relative;
+            padding-left: 2ch;
+            margin-bottom: 6px;
+        }
+        .bsod-list li::before {
+            content: '*';
+            position: absolute;
+            left: 0;
+        }
+
+        .bsod-countdown {
+            text-align: center;
+            margin-top: 26px;
         }
 
         .cursor {
             display: inline-block;
-            width: 10px;
-            height: 18px;
-            background: var(--accent-green);
-            animation: blink 0.8s infinite;
-            vertical-align: middle;
-            margin-left: 5px;
+            width: 0.6em;
+            height: 1.05em;
+            background: var(--bsod-text);
+            animation: blink 0.8s steps(1) infinite;
+            vertical-align: text-bottom;
+            margin-left: 4px;
         }
 
         @keyframes blink {
@@ -101,58 +137,38 @@
             50% { opacity: 0; }
         }
 
-        .loading-bar {
-            width: 100%;
-            height: 4px;
-            background: #111;
-            margin-top: 20px;
-            position: relative;
-            overflow: hidden;
+        .bsod-actions {
+            display: flex;
+            justify-content: center;
+            margin-top: 18px;
         }
 
-        .loading-bar::after {
-            content: "";
-            position: absolute;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: var(--accent-green);
-            animation: loading 3s infinite;
-        }
-
-        @keyframes loading {
-            0% { left: -100%; }
-            50% { left: 0; }
-            100% { left: 100%; }
-        }
-
+        /* Серая кнопка Win95: выпуклая рамка, при нажатии вдавливается */
         .reboot-btn {
             display: inline-block;
-            margin-top: 30px;
-            padding: 12px 25px;
-            border: 1px solid var(--accent-green);
+            min-height: 40px;
+            padding: 9px 20px;
+            background: #c0c0c0;
             color: #000;
-            background: var(--accent-green);
-            text-decoration: none;
+            border: 2px solid;
+            border-color: #ffffff #404040 #404040 #ffffff;
+            box-shadow: inset -1px -1px 0 #808080, 2px 2px 0 rgba(0, 0, 0, 0.35);
+            font-family: var(--font-mono);
+            font-size: 14px;
             font-weight: bold;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            text-transform: uppercase;
             cursor: pointer;
-            transition: 0.3s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        .reboot-btn:hover {
-            background: #000;
-            color: var(--accent-green);
-            box-shadow: 0 0 15px var(--accent-green);
-        }
-
-        .glitch {
-            animation: glitch 1s linear infinite;
-        }
-
-        @keyframes glitch {
-            2%, 64% { transform: translate(2px, 0) skew(0deg); }
-            4%, 60% { transform: translate(-2px, 0) skew(0deg); }
-            62% { transform: translate(0, 0) skew(5deg); }
+        .reboot-btn:hover { background: #d0d0d0; }
+        .reboot-btn:focus-visible { outline: 1px dotted #000; outline-offset: -6px; }
+        .reboot-btn:active {
+            border-color: #404040 #ffffff #ffffff #404040;
+            box-shadow: inset 1px 1px 0 #808080;
+            padding: 10px 19px 8px 21px;
         }
 
         /* Зимняя тема (выбрана на сайте): растерянный снеговик чешет голову веточкой */
@@ -160,64 +176,35 @@
             display: block;
             width: 96px;
             height: 108px;
-            margin: 0 auto 18px;
+            margin: 0 auto 14px;
             image-rendering: pixelated;
         }
-        /* ===== Зимняя тема 404 — та же палитра, что на сайте («лёд и ягоды»):
-           окно Win95 со сливовым заголовком, изумруд, лаванда, сливочная кнопка, тихий снегопад. ===== */
+
+        /* ===== Зимняя тема 404 — тот же «синий экран», но в палитре сайта («лёд и ягоды»):
+           глубокий сливовый фон, сливочная плашка, изумруд и лаванда, морозные углы, тихий снегопад. ===== */
         html[data-theme="winter"] body {
-            background-color: #050506;
-            color: #2fd59a;
-        }
-        html[data-theme="winter"] .terminal-box {
-            background: #0b0b0d;
-            border: 2px solid #545a63;
-            box-shadow: 0 10px 30px #000;
-            padding: 52px 30px 30px;
-        }
-        /* Заголовок окна, как ITEM_INFO.EXE / MY_ORDERS.DB на сайте */
-        html[data-theme="winter"] .terminal-box::before {
-            content: 'CONNECTION_LOST.LOG';
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 0;
-            height: 28px;
-            line-height: 28px;
-            padding: 0 12px;
-            background: linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%);
-            border-bottom: 1px solid #545a63;
+            background-color: #1d1325;
+            background-image: radial-gradient(120% 90% at 50% 0%, #2a1b33 0%, #1d1325 55%, #120c18 100%);
             color: #e4ecf3;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            text-transform: none;
         }
-        /* Кнопки окна «свернуть / развернуть / закрыть» — пиксельные, в стиле Win95, ровно по центру заголовка.
-           Декоративные (страница сама вернёт на главную), клики не перехватывают. */
-        html[data-theme="winter"] .terminal-box::after {
-            content: '';
-            position: absolute;
-            right: 8px;
-            top: 5px;
-            width: 70px;
-            height: 18px;
-            pointer-events: none;
-            image-rendering: pixelated;
-            background: url('/themes/window-buttons.svg') no-repeat 0 0 / 70px 18px;
+        html[data-theme="winter"] .bsod-label {
+            background: #f5ecdc;
+            color: #3a2347;
         }
-        html[data-theme="winter"] .error-code {
-            color: #ff4d6d;
-            border-bottom-color: #2b2f36;
-        }
-        html[data-theme="winter"] .glitch { animation: none; }
-        html[data-theme="winter"] .status-line { color: #e4ecf3; }
-        html[data-theme="winter"] .status-line[style*="color"] { color: #8b919a !important; }
-        html[data-theme="winter"] .status-line[style*="margin-top"] { color: #2fd59a; }
-        html[data-theme="winter"] #session-id { color: #c9c0ff; }
+        html[data-theme="winter"] .bsod-path { color: #c9c0ff; }
+        html[data-theme="winter"] .bsod-path b { color: #2fd59a; }
+        html[data-theme="winter"] .bsod-muted { color: #a99cf5; }
+        html[data-theme="winter"] .bsod-list li::before { content: '\2744'; color: #c9c0ff; font-size: 0.85em; }
+        html[data-theme="winter"] .bsod-list li { padding-left: 2.4ch; }
         html[data-theme="winter"] .cursor { background: #2fd59a; }
-        html[data-theme="winter"] .loading-bar { background: #111216; border: 1px solid #2b2f36; }
-        html[data-theme="winter"] .loading-bar::after { background: #a99cf5; }
+        html[data-theme="winter"] .lost-snowman-note {
+            color: #c9c0ff;
+            font-size: 13px;
+            text-align: center;
+            margin: 0 0 22px;
+            letter-spacing: 1px;
+        }
+        html[data-theme="winter"] .lost-snowman-note + .bsod-label { margin-bottom: 22px; }
         html[data-theme="winter"] .reboot-btn {
             background: #f5ecdc;
             color: #2b2118;
@@ -235,13 +222,23 @@
             background: #e6d6bc;
             border-color: #8b7d66 #fffaf0 #fffaf0 #8b7d66;
         }
-        html[data-theme="winter"] .lost-snowman-note {
-            color: #c9c0ff;
-            font-size: 12px;
-            text-align: center;
-            margin: -8px 0 18px;
-            letter-spacing: 1px;
+        html[data-theme="winter"] .reboot-btn:focus-visible { outline-color: #2b2118; }
+        /* Пиксельный иней в верхних углах экрана (тот же рисунок, что на карточках; правый — зеркально) */
+        html[data-theme="winter"] body::before,
+        html[data-theme="winter"]::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            width: 140px;
+            height: 140px;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.7;
+            image-rendering: pixelated;
+            background: url('/themes/frost-corner.svg') no-repeat 0 0 / 100% 100%;
         }
+        html[data-theme="winter"] body::before { left: 0; }
+        html[data-theme="winter"]::before { right: 0; transform: scaleX(-1); }
         /* Тихий снегопад, как на сайте: только белые снежинки, клики не перехватывает */
         html[data-theme="winter"] body::after {
             content: '';
@@ -271,36 +268,43 @@
             from { transform: translate3d(0, 0, 0); }
             to { transform: translate3d(-12px, 50%, 0); }
         }
+
         @media (max-width: 600px) {
-            html[data-theme="winter"] .terminal-box { padding: 48px 18px 22px; }
-            html[data-theme="winter"] .terminal-box::before { font-size: 11px; }
-            html[data-theme="winter"] .error-code { font-size: 18px; }
+            body { font-size: 14px; align-items: flex-start; }
+            .bsod { padding: 28px 18px 32px; }
+            .bsod-label { margin-bottom: 22px; }
+            html[data-theme="winter"] body::before,
+            html[data-theme="winter"]::before { width: 90px; height: 90px; }
         }
         @media (prefers-reduced-motion: reduce) {
+            .cursor { animation: none; }
             html[data-theme="winter"] body::after { animation: none; opacity: 0.22; }
-            html[data-theme="winter"] .loading-bar::after,
-            html[data-theme="winter"] .cursor { animation: none; }
         }
 
     </style>
 </head>
 <body>
 
-    <div class="terminal-box">
-        <div class="error-code glitch">ERROR_404: RESOURCE_NOT_FOUND</div>
-        
-        <div class="status-line">SESSION_ID: <span id="session-id"></span></div>
-        
-        <div class="status-line" id="lost-msg" style="color: #888;">ПОТЕРЯНО СОЕДИНЕНИЕ С САЙТОМ. ПРОВЕРЬТЕ ПОДКЛЮЧЕНИЕ К ИНТЕРНЕТУ.</div>
-        
-        <div class="loading-bar"></div>
-        
-        <div class="status-line" style="margin-top: 20px;">
-            > RE-ESTABLISHING CONNECTION... <span class="cursor"></span>
-        </div>
+    <main class="bsod">
+        <div class="bsod-label" id="bsod-label">NISHA</div>
 
-        <a href="/" class="reboot-btn">[ REBOOT_SYSTEM.EXE ]</a>
-    </div>
+        <p class="bsod-p" id="bsod-lead">Произошла фатальная ошибка 404 по адресу <span id="session-id">0028:C0DE0404</span> в модуле NISHA_STORE(01). Запрошенная страница не найдена.</p>
+
+        <p class="bsod-p bsod-path"><span id="bsod-path-label">АДРЕС:</span> <b id="bsod-path">/</b></p>
+
+        <p class="bsod-p bsod-muted" id="lost-msg">Возможно, ссылка устарела или вещь уже продана.</p>
+
+        <ul class="bsod-list">
+            <li id="bsod-any">Нажмите любую клавишу, чтобы вернуться в каталог.</li>
+            <li id="bsod-ctrl">Нажмите CTRL+ALT+DEL, чтобы перезапустить компьютер. Не надо, каталог уже ждёт вас.</li>
+        </ul>
+
+        <p class="bsod-p bsod-countdown"><span id="bsod-count">Автовозврат через 15 с</span><span class="cursor" aria-hidden="true"></span></p>
+
+        <div class="bsod-actions">
+            <a href="/" class="reboot-btn" id="bsod-btn">В каталог</a>
+        </div>
+    </main>
 
     <script src="/404-init.js" defer></script>
 </body>

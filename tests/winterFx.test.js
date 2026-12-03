@@ -168,7 +168,7 @@ describe('зимние пиксельные ассеты и стили', () => {
         expect(init).toContain('/themes/snowman-lost-still.svg');
         expect(init).not.toMatch(/innerHTML/);
         // Сообщение об ошибке — на выбранном языке (UA / RU / EN), для любой темы
-        expect(init).toContain("getElementById('lost-msg')");
+        expect(init).toContain("setText('lost-msg'");
         for (const s of ['ВТРАЧЕНО З', 'ПОТЕРЯНО СОЕДИНЕНИЕ', 'CONNECTION TO THE SITE WAS LOST']) expect(init).toContain(s);
         expect(fs.existsSync(themes('window-buttons.svg'))).toBe(true);
         const html = read(path.join(ROOT, '404.html'));
@@ -305,11 +305,8 @@ describe('зимние пиксельные ассеты и стили', () => {
         // живой поиск: графитовая рамка (перебивает !important классики), без зелёных свечений
         expect(winterCss).toMatch(/#liveSearchDropdown:popover-open \{\s*background: #0b0b0d !important;[^}]*border: 2px solid #545a63 !important/);
         expect(winterCss).toMatch(/\.live-search-price span\[style\*="text-shadow"\] \{[^}]*text-shadow: none !important/);
-        // 404: три кнопки 11×9 на целом масштабе ×2, значки по центру
+        // Кнопки окна Win95: три кнопки 11×9 на целом масштабе ×2, значки по центру
         expect(read(themes('window-buttons.svg'))).toContain('viewBox="0 0 35 9" width="70" height="18"');
-        const page404 = read(path.join(ROOT, '404.html'));
-        expect(page404).toMatch(/width: 70px;\s*height: 18px;/);
-        expect(page404).toContain("url('/themes/window-buttons.svg') no-repeat 0 0 / 70px 18px");
     });
 
     it('пустая корзина и пустое избранное — свои снеговики; скелетоны карточек — снежинка без зелёного', () => {

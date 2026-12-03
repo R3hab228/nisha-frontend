@@ -14,13 +14,44 @@ import {
 } from './cart-state.js';
 import { updateCartUI, closeCartDropdown, renderCartItems } from './cart-ui.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
-import { getRuntimeCatalog, getRuntimeOpenedItem, getRuntimeFingerprint, isSiteHackedMode, tSafe } from '../core/runtime-env.js';
+import { getRuntimeCatalog, getRuntimeOpenedItem, getRuntimeFingerprint, getRuntimeStorage, isSiteHackedMode, tSafe } from '../core/runtime-env.js';
+import { isBrowserOffline, isNetworkError, onBackOnline } from '../core/offline-sync.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
 
 /** @param {any} item @returns {string} */
 function getOptimizedImg(item) {
     const fn = /** @type {any} */ (globalThis).getOptimizedImg;
     return typeof fn === 'function' ? fn(item) : '';
+}
+
+// ==========================================
+// ОФЛАЙН-КОРЗИНА
+// Корзина всегда живёт локально (localStorage). Если сохранить её в профиль не удалось
+// (нет сети), ставим флаг: тогда при следующем входе локальная корзина главнее серверной
+// (удалённые без сети вещи не «воскресают»), а при появлении сети корзина досылается сама.
+// ==========================================
+export const CART_DIRTY_KEY = 'nisha_cart_dirty';
+
+/** @returns {any} */
+function getCartStorage() {
+    return getRuntimeStorage();
+}
+
+/**
+ * Есть ли локальные изменения корзины, которые ещё не дошли до профиля.
+ * @returns {boolean}
+ */
+export function isCartSyncPending() {
+    const store = getCartStorage();
+    return Boolean(store && typeof store.getJSON === 'function' && store.getJSON(CART_DIRTY_KEY, false));
+}
+
+/**
+ * @param {boolean} pending
+ */
+function setCartSyncPending(pending) {
+    const store = getCartStorage();
+    if (store && typeof store.setJSON === 'function') store.setJSON(CART_DIRTY_KEY, pending);
 }
 
 /**
@@ -32,8 +63,22 @@ export async function syncCartToServer() {
     const sb = getSupabaseClient();
     const activeCart = getActiveCart();
 
+    if (user && sb && isBrowserOffline()) {
+        setCartSyncPending(true);
+        return;
+    }
+
     if (user && sb) {
-        sb.from('profiles').update({ cart: activeCart }).eq('id', user.id).then().catch(() => {});
+        Promise.resolve(sb.from('profiles').update({ cart: activeCart }).eq('id', user.id)).then(
+            (/** @type {any} */ res) => {
+                if (res && res.error) {
+                    if (isNetworkError(res.error)) setCartSyncPending(true);
+                } else {
+                    setCartSyncPending(false);
+                }
+            },
+            (/** @type {any} */ err) => { if (isNetworkError(err)) setCartSyncPending(true); }
+        ).catch(() => {});
     }
 
     if (typeof window !== 'undefined' && window.apiClient && typeof window.apiClient.post === 'function') {
@@ -350,7 +395,13 @@ export async function removeFromCart(index, event, rowElement) {
     }
 }
 
+// Сеть вернулась — досылаем корзину, изменённую без сети
+onBackOnline(() => {
+    if (isCartSyncPending() && getCurrentUser()) syncCartToServer();
+});
+
 registerActions({
+    isCartSyncPending,
     syncCartToServer,
     addToCartById,
     addToCartWithAnimation,

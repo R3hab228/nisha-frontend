@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Пасхалка: заставка «Летающие окна» (js/ui/screensaver.js).
+   Грузится лениво вместе с заставкой (не утяжеляет основной CSS).
+   Полноэкранный холст поверх всего; курсор скрыт; плавное появление/исчезновение.
+   Подсказка «пошевелите мышью» видна первые секунды и тихо гаснет.
+   ========================================================================== */
+.nisha-screensaver {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    background: #000;
+    cursor: none;
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    contain: strict;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.nisha-screensaver.is-visible { opacity: 1; }
+.nisha-screensaver[data-theme="winter"] { background: #050506; }
+.nisha-screensaver__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.nisha-screensaver__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #00ff00;
+    background: rgba(0, 0, 0, 0.82);
+    border: 1px solid #1f1f1f;
+    pointer-events: none;
+    animation: nisha-screensaver-hint 6s ease forwards;
+}
+.nisha-screensaver[data-theme="winter"] .nisha-screensaver__hint {
+    color: #c9c0ff;
+    background: rgba(13, 11, 18, 0.86);
+    border-color: #2b2f36;
+}
+@keyframes nisha-screensaver-hint {
+    0%, 8% { opacity: 0; }
+    16%, 70% { opacity: 1; }
+    100% { opacity: 0; }
+}

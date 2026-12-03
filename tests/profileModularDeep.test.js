@@ -680,6 +680,94 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         expect(globalThis.applyFilters).toHaveBeenCalledWith(false, false);
     });
 
+    it('7b. офлайн-избранное: без сети звёздочка остаётся, изменение ждёт в очереди и уходит в БД при появлении сети', async () => {
+        vi.stubGlobal('navigator', { onLine: false });
+        try {
+            const favs = await import('../js/profile/profile-favorites.js');
+            const { profileState } = await import('../js/profile/profile-state.js');
+            globalThis.allItems = [{ id: 'item-7', name: 'Fleece' }, { id: 'item-8', name: 'Cap' }];
+            profileState.currentUser = { id: 'off-user' };
+            profileState.favorites = ['item-8'];
+
+            // Без сети: оптимистичное состояние не откатывается, в БД ничего не уходит
+            await favs.executeToggleFav('item-7');
+            expect(profileState.favorites).toEqual(['item-8', 'item-7']);
+            expect(mockSupabase.from).not.toHaveBeenCalled();
+            expect(favs.readPendingFavorites()).toEqual([{ id: 'item-7', fav: true, userId: 'off-user' }]);
+            expect(mockToast).toHaveBeenCalledWith('Нет сети: избранное сохранено, синхронизируем позже', 'info');
+
+            // Повторное нажатие по тому же товару заменяет запись (последнее действие побеждает)
+            await vi.advanceTimersByTimeAsync(350);
+            await favs.executeToggleFav('item-8');
+            await vi.advanceTimersByTimeAsync(350);
+            await favs.executeToggleFav('item-7');
+            await vi.advanceTimersByTimeAsync(350);
+            await favs.executeToggleFav('item-7');
+            expect(favs.readPendingFavorites()).toEqual([
+                { id: 'item-8', fav: false, userId: 'off-user' },
+                { id: 'item-7', fav: true, userId: 'off-user' }
+            ]);
+
+            // Загрузка из БД не стирает офлайн-изменения
+            expect(favs.applyPendingFavorites(['item-8', 'item-1'])).toEqual(['item-1', 'item-7']);
+
+            // Пока сети нет — отправка не начинается
+            expect(await favs.flushPendingFavorites()).toBe(0);
+
+            // Сеть вернулась — очередь уходит в БД и очищается
+            vi.stubGlobal('navigator', { onLine: true });
+            expect(await favs.flushPendingFavorites()).toBe(2);
+            expect(mockSupabase.from).toHaveBeenCalledWith('favorites');
+            expect(favs.readPendingFavorites()).toEqual([]);
+            expect(mockToast).toHaveBeenCalledWith('Сеть вернулась — изменения сохранены', 'success');
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
+    it('7c. офлайн-избранное: обрыв сети посреди запроса не откатывает звёздочку, отказ сервера — откатывает', async () => {
+        const favs = await import('../js/profile/profile-favorites.js');
+        const { profileState } = await import('../js/profile/profile-state.js');
+        globalThis.allItems = [{ id: 'item-9', name: 'Boots' }];
+        profileState.currentUser = { id: 'net-user' };
+        profileState.favorites = [];
+
+        const chain = mockSupabase.from();
+        chain.insert.mockResolvedValueOnce({ data: null, error: { message: 'TypeError: Failed to fetch' } });
+        await favs.executeToggleFav('item-9');
+        expect(profileState.favorites).toEqual(['item-9']);
+        expect(favs.readPendingFavorites()).toEqual([{ id: 'item-9', fav: true, userId: 'net-user' }]);
+
+        // Настоящий отказ (не сеть) — прежнее поведение: откат и ошибка
+        storeMap.delete('nisha_fav_pending');
+        profileState.favorites = [];
+        await vi.advanceTimersByTimeAsync(350);
+        chain.insert.mockResolvedValueOnce({ data: null, error: { code: '42501', message: 'permission denied' } });
+        await favs.executeToggleFav('item-9');
+        expect(profileState.favorites).toEqual([]);
+        expect(favs.readPendingFavorites()).toEqual([]);
+        expect(mockToast).toHaveBeenCalledWith('Не удалось сохранить избранное', 'error');
+    });
+
+    it('7d. офлайн-корзина: если изменения не дошли до профиля, при входе локальная корзина главнее серверной', async () => {
+        const session = await import('../js/profile/profile-session.js');
+        globalThis.syncCartToServer = vi.fn(async () => {});
+        globalThis.updateCartUI = vi.fn();
+
+        // Вещь удалили без сети — в профиле она ещё есть, но не должна «воскреснуть»
+        globalThis.isCartSyncPending = () => true;
+        globalThis.cart = [{ id: 'keep-1' }];
+        await session.syncProfileAbandonedCart({ cart: [{ id: 'keep-1' }, { id: 'removed-offline' }] });
+        expect(globalThis.cart.map(i => i.id)).toEqual(['keep-1']);
+        expect(globalThis.syncCartToServer).toHaveBeenCalledTimes(1);
+
+        // Без офлайн-изменений — прежнее слияние корзин
+        globalThis.isCartSyncPending = () => false;
+        await session.syncProfileAbandonedCart({ cart: [{ id: 'keep-1' }, { id: 'from-db' }] });
+        expect(globalThis.cart.map(i => i.id)).toEqual(['keep-1', 'from-db']);
+        delete globalThis.isCartSyncPending;
+    });
+
     it('8. subscribeOrderStatusUpdates suppresses "В обработке", suppresses popups while ordersModal is open, and localizes delivery/review alerts', async () => {
         const session = await import('../js/profile/profile-session.js');
         let orderListener = null;
