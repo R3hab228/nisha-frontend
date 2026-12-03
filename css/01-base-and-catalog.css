@@ -111,6 +111,8 @@ h1 { color: var(--accent-green); font-family: var(--font-mono); font-size: 2.5em
 /* Р–РР’РћР™ РџРћРРЎРљ */
 .search-wrapper { position: relative; flex-grow: 1; }
 .live-search-dropdown { position: absolute; top: 100%; left: 0; width: 100%; background: #0a0a0a; border: 2px solid var(--accent-green); border-top: none; max-height: 50vh; max-height: 50dvh; overflow-y: auto !important; overscroll-behavior-y: contain !important; pointer-events: auto !important; z-index: 2000; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.9); touch-action: pan-y !important; animation: liveSearchFadeIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+/* Пока меню тает при закрытии (анимация в closeSearch), оно не перехватывает нажатия */
+.live-search-dropdown.is-closing { pointer-events: none !important; }
 
 .live-search-item { 
     display: flex; 

@@ -115,10 +115,42 @@ function positionLiveSearchDropdown(dropdown) {
 
 let _isLiveSearchOpen = false;
 
+/** Длительность затухания меню при закрытии. */
+export const SEARCH_DROPDOWN_CLOSE_MS = 180;
+/** @type {Animation | null} текущая анимация закрытия (Web Animations: перекрывает CSS-анимацию появления) */
+let _closeAnim = null;
+/** @type {Promise<void> | null} промис идущего закрытия — повторный closeSearch возвращает его, а не перезапускает */
+let _closePromise = null;
+
+/**
+ * Мгновенно скрывает меню без CSS-переходов: иначе display/overlay allow-discrete держали бы его
+ * отрисованным ещё 0.2s, а fill-forwards анимация появления вернула бы непрозрачность («призрак»).
+ * @param {HTMLElement} dropdown
+ */
+function hideDropdownNow(dropdown) {
+    dropdown.style.transition = 'none';
+    dropdown.classList.remove('is-closing');
+    hidePopoverSafe(dropdown);
+    dropdown.style.display = 'none';
+    void dropdown.offsetHeight;
+    dropdown.style.transition = '';
+}
+
+/** @param {HTMLElement} dropdown */
+function cancelDropdownClose(dropdown) {
+    const anim = _closeAnim;
+    _closeAnim = null;
+    _closePromise = null;
+    dropdown.classList.remove('is-closing');
+    if (anim) { try { anim.cancel(); } catch {} }
+}
+
 /** @param {HTMLElement | null} dropdown */
 function openSearchDropdown(dropdown) {
     if (!dropdown) return;
     _isLiveSearchOpen = true;
+    // Повторное открытие во время затухания: отменяем закрытие, меню остаётся на месте
+    cancelDropdownClose(dropdown);
     showPopoverSafe(dropdown);
     dropdown.style.display = 'block';
     positionLiveSearchDropdown(dropdown);
@@ -366,7 +398,11 @@ function handleLiveSearch() {
     }, 250);
 }
 
-/** @param {{ immediate?: boolean, fromBackGesture?: boolean }} [options={}] */
+/**
+ * Закрывает live-поиск. Обычное закрытие — с затуханием (0.18s), immediate — сразу.
+ * @param {{ immediate?: boolean, fromBackGesture?: boolean }} [options={}]
+ * @returns {Promise<void>} резолвится, когда меню полностью скрыто
+ */
 function closeSearch(options = {}) {
     clearTimeout(searchDebounce);
     currentLiveSearchSeq++;
@@ -383,20 +419,48 @@ function closeSearch(options = {}) {
     ));
     const wasSearchLocked = Boolean(document.body && document.body.classList && document.body.classList.contains('search-lock'));
     if (!isDropdownOpen && !wasSearchLocked) {
-        return;
+        return Promise.resolve();
     }
+    /** @type {Promise<void>} */
+    let hidden = Promise.resolve();
     if (dropdown) {
-        if (immediate) {
-            dropdown.style.transition = 'none';
-            hidePopoverSafe(dropdown);
-            dropdown.style.display = 'none';
-            void dropdown.offsetHeight;
-            dropdown.style.transition = '';
+        const reduceMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (_closePromise && !immediate) {
+            // Закрытие уже идёт (например, light-dismiss по pointerdown на крестике) — не перезапускаем его
+            hidden = _closePromise;
+        } else if (immediate || reduceMotion || !isDropdownOpen || typeof dropdown.animate !== 'function') {
+            cancelDropdownClose(dropdown);
+            hideDropdownNow(dropdown);
         } else {
-            // Не удаляем inline top/left/width/position во время закрытия,
-            // чтобы при дискретном переходе (overlay/display allow-discrete) меню плавно таяло на месте без скачка влево
-            hidePopoverSafe(dropdown);
-            dropdown.style.display = 'none';
+            // Меню тает на месте (inline top/left/width не трогаем — без скачка) и только потом скрывается.
+            dropdown.classList.add('is-closing');
+            /** @type {Animation | null} */
+            let anim = null;
+            try {
+                anim = dropdown.animate(
+                    [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }],
+                    { duration: SEARCH_DROPDOWN_CLOSE_MS, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+                );
+            } catch {}
+            _closeAnim = anim;
+            hidden = new Promise((resolve) => {
+                const done = () => {
+                    clearTimeout(fallbackTimer);
+                    if (_closeAnim === anim) {
+                        _closeAnim = null;
+                        _closePromise = null;
+                        if (!_isLiveSearchOpen) hideDropdownNow(dropdown);
+                        if (anim) { try { anim.cancel(); } catch {} }
+                    }
+                    resolve();
+                };
+                // Страховка: если анимация не завершится (вкладка в фоне и т.п.), всё равно скрываем
+                const fallbackTimer = setTimeout(done, SEARCH_DROPDOWN_CLOSE_MS + 120);
+                if (anim) anim.finished.then(done, done);
+                else done();
+            });
+            if (anim && _closeAnim === anim) _closePromise = hidden;
         }
     }
     document.body.classList.remove('search-lock');
@@ -406,6 +470,7 @@ function closeSearch(options = {}) {
     });
     if (!hasOpenModal && hasAction('startLenis')) invokeAction('startLenis');
     if (searchInput) searchInput.blur();
+    return hidden;
 }
 
 registerActions({

@@ -160,7 +160,9 @@ export function updateSidebarCounters() {
 }
 
 /**
- * Очищает поисковый инпут, закрывает live-dropdown и сбрасывает фильтрацию.
+ * Очищает поисковый инпут, плавно закрывает live-dropdown и после затухания сбрасывает фильтрацию.
+ * ViewTransition каталога стартует только после скрытия меню: у root анимация отключена,
+ * и снимок с меню иначе висел бы неподвижно до конца перехода, а потом резко пропадал.
  * @returns {any}
  */
 export function clearSearchInput() {
@@ -170,9 +172,11 @@ export function clearSearchInput() {
     const clearBtn = document.getElementById('clearSearchBtn');
     if (clearBtn) clearBtn.style.display = 'none';
 
-    // Закрываем дропдаун ДО запуска ViewTransition, чтобы старый кадр не захватывал открытый поповер
+    /** @type {any} */
+    let dropdownHidden;
+    // Сначала плавно закрываем дропдаун, а ViewTransition каталога запускаем после затухания
     if (hasAction('closeSearch')) {
-        invokeAction('closeSearch');
+        dropdownHidden = invokeAction('closeSearch');
     } else {
         const liveDropdown = document.getElementById('liveSearchDropdown');
         if (liveDropdown) {
@@ -187,7 +191,9 @@ export function clearSearchInput() {
         invokeAction('startLenis');
     }
 
-    return runCatalogViewTransition(() => invokeAction('applyFilters', true, false));
+    return Promise.resolve(dropdownHidden)
+        .catch(() => {})
+        .then(() => runCatalogViewTransition(() => invokeAction('applyFilters', true, false)));
 }
 
 /**
