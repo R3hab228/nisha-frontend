@@ -58,7 +58,10 @@
       "found": "Найдено вещей:",
       "sorting": "Сортировка:",
       "new": "Новые",
-      "cheap": "Дешевые"
+      "cheap": "Дешевые",
+      "view": "Вид:",
+      "view_grid": "Плитка",
+      "view_list": "Таблица"
     },
     "pagination": {
       "page": "СТРАНИЦА",
@@ -212,7 +215,11 @@
       "min_bargain_price": "Минимальная цена для торга:"
     },
     "grid": {
-      "size_prefix": "Размер: "
+      "size_prefix": "Размер: ",
+      "col_name": "Название",
+      "col_size": "Размер",
+      "col_condition": "Состояние",
+      "col_price": "Цена"
     },
     "messages": {
       "auth_network_error": "Нет связи с сервером. Проверьте интернет и попробуйте снова",

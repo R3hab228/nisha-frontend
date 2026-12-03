@@ -24,6 +24,7 @@ import {
     initPhoneInputMasks
 } from './js/core/app-runtime.js';
 import { createSiteBroadcastController } from './js/core/app-broadcast.js';
+import { initCatalogView } from './js/catalog/catalog-view.js';
 
 console.log(`
       _   _ _____  _____ _    _          
@@ -219,6 +220,8 @@ async function initAppLanguage() {
 // ==========================================
 let appInitialized = false;
 async function initApp() {
+    // «Вид: плитка / таблица» перед сортировкой (только ПК) — сразу, не ждёт сеть
+    try { initCatalogView(); } catch {}
     if (appInitialized) return;
     appInitialized = true;
     document.body.classList.remove('search-lock');

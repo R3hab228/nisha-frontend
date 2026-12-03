@@ -59,7 +59,10 @@
         "found": "Знайдено речей:",
         "sorting": "Сортування:",
         "new": "Нові",
-        "cheap": "Дешеві"
+        "cheap": "Дешеві",
+        "view": "Вигляд:",
+        "view_grid": "Плитка",
+        "view_list": "Таблиця"
       },
       "pagination": {
         "page": "СТОРІНКА",
@@ -213,7 +216,11 @@
         "min_bargain_price": "Мінімальна ціна для торгу:"
       },
       "grid": {
-        "size_prefix": "Розмір: "
+        "size_prefix": "Розмір: ",
+        "col_name": "Назва",
+        "col_size": "Розмір",
+        "col_condition": "Стан",
+        "col_price": "Ціна"
       },
       "messages": {
         "auth_network_error": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову",
@@ -779,7 +786,10 @@
         "found": "Найдено вещей:",
         "sorting": "Сортировка:",
         "new": "Новые",
-        "cheap": "Дешевые"
+        "cheap": "Дешевые",
+        "view": "Вид:",
+        "view_grid": "Плитка",
+        "view_list": "Таблица"
       },
       "pagination": {
         "page": "СТРАНИЦА",
@@ -933,7 +943,11 @@
         "min_bargain_price": "Минимальная цена для торга:"
       },
       "grid": {
-        "size_prefix": "Размер: "
+        "size_prefix": "Размер: ",
+        "col_name": "Название",
+        "col_size": "Размер",
+        "col_condition": "Состояние",
+        "col_price": "Цена"
       },
       "messages": {
         "auth_network_error": "Нет связи с сервером. Проверьте интернет и попробуйте снова",
@@ -1499,7 +1513,10 @@
         "found": "Items found:",
         "sorting": "Sort by:",
         "new": "Newest",
-        "cheap": "Cheapest"
+        "cheap": "Cheapest",
+        "view": "View:",
+        "view_grid": "Grid",
+        "view_list": "List"
       },
       "pagination": {
         "page": "PAGE",
@@ -1653,7 +1670,11 @@
         "min_bargain_price": "Minimum offer price:"
       },
       "grid": {
-        "size_prefix": "Size: "
+        "size_prefix": "Size: ",
+        "col_name": "Name",
+        "col_size": "Size",
+        "col_condition": "Condition",
+        "col_price": "Price"
       },
       "messages": {
         "auth_network_error": "No connection to the server. Check your internet and try again",

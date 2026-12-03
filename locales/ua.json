@@ -58,7 +58,10 @@
       "found": "Знайдено речей:",
       "sorting": "Сортування:",
       "new": "Нові",
-      "cheap": "Дешеві"
+      "cheap": "Дешеві",
+      "view": "Вигляд:",
+      "view_grid": "Плитка",
+      "view_list": "Таблиця"
     },
     "pagination": {
       "page": "СТОРІНКА",
@@ -212,7 +215,11 @@
       "min_bargain_price": "Мінімальна ціна для торгу:"
     },
     "grid": {
-      "size_prefix": "Розмір: "
+      "size_prefix": "Розмір: ",
+      "col_name": "Назва",
+      "col_size": "Розмір",
+      "col_condition": "Стан",
+      "col_price": "Ціна"
     },
     "messages": {
       "auth_network_error": "Немає зв’язку з сервером. Перевірте інтернет і спробуйте знову",

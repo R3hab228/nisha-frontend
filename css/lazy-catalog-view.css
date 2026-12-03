@@ -1,0 +1,218 @@
+/* ==========================================================================
+   «ВИД» КАТАЛОГА: переключатель плитка / таблица и сама таблица (только ПК).
+   Ленивый файл — грузит js/catalog/catalog-view.js, основной CSS не растёт.
+   Таблица — те же карточки .item-card, разложенные строками как «Таблица» в Проводнике.
+   ========================================================================== */
+
+/* ---------- Переключатель «Вид: [▦][☰] |» ---------- */
+.view-switch { display: inline-flex; align-items: center; gap: 3px; }
+.view-switch[hidden] { display: none; }
+.view-switch-label { margin-right: 5px; }
+.view-switch-sep { margin: 0 10px 0 9px; color: #555; }
+.view-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 22px;
+    padding: 0;
+    background: #c0c0c0;
+    color: #000;
+    border: 1px solid;
+    border-color: #fff #404040 #404040 #fff;
+    box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+    border-radius: 0;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.view-btn svg { display: block; }
+.view-btn:hover { color: #000080; }
+.view-btn:active,
+.view-btn[aria-pressed="true"] {
+    border-color: #404040 #fff #fff #404040;
+    box-shadow: inset 1px 1px 0 #808080;
+}
+/* Нажатая кнопка-переключатель Win95: «шахматный» фон, значок сдвинут на 1px */
+.view-btn[aria-pressed="true"] {
+    background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px;
+    cursor: default;
+}
+.view-btn[aria-pressed="true"] svg,
+.view-btn:active svg { transform: translate(1px, 1px); }
+.view-btn:focus { outline: none; }
+.view-btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+
+/* ---------- Колонки ----------
+   Строка: [10 поле][фото 60][14][название 1fr][14][размер 130][14][состояние 120][14][цена 140][14][корзина 132][14][★ 30][10 поле].
+   В шапке ячейки идут вплотную (как кнопки заголовков в Проводнике), поэтому каждая ячейка
+   шапки = колонка + зазор после неё — тогда надписи стоят ровно над своими колонками. */
+.items-grid.is-list-view .item-card {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) 130px 120px 140px 132px 30px;
+    column-gap: 14px;
+}
+
+/* ---------- Шапка таблицы ---------- */
+.list-view-head {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 144px 134px 154px 146px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: #c0c0c0;
+    border: 1px solid var(--border-color);
+    border-bottom: 0;
+    font-family: Tahoma, 'MS Sans Serif', sans-serif;
+    font-size: 11px;
+    color: #000;
+    user-select: none;
+}
+.list-view-head[hidden] { display: none; }
+.list-view-head > * {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    height: 22px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border: 1px solid;
+    border-color: #fff #808080 #808080 #fff;
+    border-radius: 0;
+    background: #c0c0c0;
+    color: #000;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.lv-sort-price { cursor: pointer; }
+.lv-sort-price:hover { color: #000080; }
+.lv-sort-price:active { border-color: #808080 #fff #fff #808080; padding: 5px 6px 3px 8px; }
+.lv-sort-arrow { width: 0; height: 0; }
+.list-view-head.is-sorted-cheap .lv-sort-arrow {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-bottom: 5px solid currentColor;
+}
+
+/* ---------- Строки ---------- */
+.items-grid.is-list-view {
+    grid-template-columns: 1fr;
+    gap: 0;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+.items-grid.is-list-view .item-card {
+    grid-template-areas:
+        "img title size cond price cart star"
+        "img brand size cond price cart star";
+    grid-template-rows: auto auto;
+    align-items: center;
+    row-gap: 3px;
+    padding: 6px 10px;
+    border: 0;
+    border-bottom: 1px solid #222;
+    contain-intrinsic-size: auto 70px;
+    animation: none;
+    transition: background-color 0.12s;
+}
+.items-grid.is-list-view .item-card:nth-child(even) { background-color: #141414; }
+.items-grid.is-list-view .item-card:last-child { border-bottom: 0; }
+/* Наведение — синяя строка выделения Win95 */
+.items-grid.is-list-view .item-card:hover { background-color: #0b2a52; box-shadow: none; }
+.items-grid.is-list-view .item-card:hover .item-title { color: #fff; }
+.items-grid.is-list-view .item-card.is-pressed { scale: none; background-color: #000080; }
+
+.items-grid.is-list-view .item-info,
+.items-grid.is-list-view .item-footer { display: contents; }
+
+/* Фото */
+.items-grid.is-list-view .card-slider-wrapper {
+    grid-area: img;
+    width: 60px;
+    height: 60px;
+    border: 1px solid;
+    border-color: #1f1f1f #6b6b6b #6b6b6b #1f1f1f;
+}
+.items-grid.is-list-view .card-slider-container { overflow: hidden; scroll-snap-type: none; }
+.items-grid.is-list-view .grid-slider-btn,
+.items-grid.is-list-view .card-dots-container,
+.items-grid.is-list-view .system-status-bar { display: none; }
+
+/* Название и бренд */
+.items-grid.is-list-view .item-title {
+    grid-area: title;
+    align-self: end;
+    height: auto;
+    margin: 0;
+    font-size: 14px;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+.items-grid.is-list-view .item-footer-brand {
+    grid-area: brand;
+    align-self: start;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: bold;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+
+/* Размер, состояние, цена */
+.items-grid.is-list-view .item-size { grid-area: size; align-self: center; justify-self: start; margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.items-grid.is-list-view .item-size [data-i18n="grid.size_prefix"] { display: none; }
+.items-grid.is-list-view .item-footer-cond {
+    grid-area: cond;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: normal;
+}
+.items-grid.is-list-view .item-price { grid-area: price; margin: 0; flex-wrap: wrap; row-gap: 0; }
+
+/* Кнопка «В корзину» и звезда */
+.items-grid.is-list-view .grid-cart-btn {
+    grid-area: cart;
+    width: auto;
+    margin: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+}
+.items-grid.is-list-view .fav-star {
+    grid-area: star;
+    position: static;
+    justify-self: center;
+    font-size: 22px;
+}
+
+/* SOLD / RESERVED — маленький штамп на миниатюре */
+.items-grid.is-list-view .sold-badge,
+.items-grid.is-list-view .reserved-badge {
+    top: 50%;
+    left: 40px;
+    padding: 1px 3px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    border-width: 1px;
+    box-shadow: none;
+    text-shadow: none;
+    transform: translate(-50%, -50%) rotate(-12deg);
+}
+.items-grid.is-list-view .sold-out .item-title,
+.items-grid.is-list-view .sold-out .item-price { opacity: 0.55; }
+
+/* Скелетоны при загрузке — тоже строками */
+.items-grid.is-list-view .item-card.skeleton-card { grid-template-columns: 60px minmax(0, 1fr); grid-template-areas: none; }
+.items-grid.is-list-view .skeleton-image { width: 60px; height: 60px; border: 0; }
+.items-grid.is-list-view .skeleton-info { padding: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .items-grid.is-list-view .item-card { transition: none; }
+}
+/* Только ПК: на телефоне и в узком окне всегда плитка */
+@media not all and (hover: hover) and (pointer: fine) and (min-width: 901px) {
+    .view-switch, .list-view-head { display: none !important; }
+}

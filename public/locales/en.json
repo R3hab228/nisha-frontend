@@ -58,7 +58,10 @@
       "found": "Items found:",
       "sorting": "Sort by:",
       "new": "Newest",
-      "cheap": "Cheapest"
+      "cheap": "Cheapest",
+      "view": "View:",
+      "view_grid": "Grid",
+      "view_list": "List"
     },
     "pagination": {
       "page": "PAGE",
@@ -212,7 +215,11 @@
       "min_bargain_price": "Minimum offer price:"
     },
     "grid": {
-      "size_prefix": "Size: "
+      "size_prefix": "Size: ",
+      "col_name": "Name",
+      "col_size": "Size",
+      "col_condition": "Condition",
+      "col_price": "Price"
     },
     "messages": {
       "auth_network_error": "No connection to the server. Check your internet and try again",
