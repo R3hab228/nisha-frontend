@@ -65,5 +65,9 @@ describe('таблица: управление с клавиатуры', () => {
         expect(src).toContain("if (idx === -1) return;");
         expect(src).toContain("document.addEventListener('keydown', handleListKeydown)");
         expect(read('css/lazy-catalog-view.css')).toContain('.is-kbd-active');
+        // после закрытия окна товара стрелки продолжают с того же товара, а не с начала
+        expect(src).toContain('restoreKbdRowAfterModal');
+        expect(src).toContain("getElementById('productModal')");
+        expect(src).toMatch(/kbdItemId = row\.getAttribute\('data-id'\)/);
     });
 });

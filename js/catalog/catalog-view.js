@@ -209,6 +209,15 @@ export function setCatalogView(view, opts = {}) {
 // ---------- Клавиатура в таблице: ↑/↓ — выбор строки, Enter — открыть товар ----------
 export const KBD_ACTIVE_CLASS = 'is-kbd-active';
 /** @type {HTMLElement | null} */ let kbdRow = null;
+/** id последнего выбранного товара: строка может перерисоваться (окно товара, обновление каталога) */
+/** @type {string | null} */ let kbdItemId = null;
+
+/** Текущая строка: та же, что была, или перерисованная строка того же товара. */
+function resolveKbdRow(/** @type {HTMLElement[]} */ rows) {
+    if (kbdRow && kbdRow.isConnected && rows.includes(kbdRow)) return kbdRow;
+    if (!kbdItemId) return null;
+    return rows.find((r) => r.getAttribute('data-id') === kbdItemId) || null;
+}
 
 /** Строки таблицы, которые можно выбрать (без скелетонов). */
 function listRows() {
@@ -221,7 +230,8 @@ function listRows() {
 function setKbdRow(row, scroll = false) {
     if (kbdRow && kbdRow !== row) kbdRow.classList.remove(KBD_ACTIVE_CLASS);
     kbdRow = row;
-    if (!row) return;
+    if (!row) { kbdItemId = null; return; }
+    kbdItemId = row.getAttribute('data-id');
     row.classList.add(KBD_ACTIVE_CLASS);
     if (scroll) {
         // Шапка таблицы липкая — оставляем под ней место, чтобы строка не пряталась
@@ -245,7 +255,8 @@ export function handleListKeydown(e) {
     if (currentView !== 'list' || !isDesktop() || isKeyboardBusy(e)) return;
     const rows = listRows();
     if (!rows.length) return;
-    const idx = kbdRow && kbdRow.isConnected ? rows.indexOf(kbdRow) : -1;
+    const current = resolveKbdRow(rows);
+    const idx = current ? rows.indexOf(current) : -1;
     if (e.key === 'Enter') {
         // Enter работает только когда строка уже выбрана стрелками (иначе не мешаем кнопкам и ссылкам)
         if (idx === -1) return;
@@ -270,7 +281,17 @@ export function handleListKeydown(e) {
     setKbdRow(next, true);
 }
 
-/** Мышь над строкой — стрелки продолжают с неё; клик по товару в другом месте — сброс. */
+/** После закрытия окна товара снова подсвечиваем строку, с которой его открыли, — стрелки идут дальше от неё. */
+function restoreKbdRowAfterModal() {
+    if (currentView !== 'list' || !kbdItemId) return;
+    const row = resolveKbdRow(listRows());
+    if (!row) return;
+    const grid = document.getElementById('itemsGrid');
+    if (grid) grid.classList.add('is-kbd-nav');
+    setKbdRow(row);
+}
+
+/** Мышь над строкой — стрелки продолжают с неё. Ушла мышь — рамку снимаем, но строку помним. */
 function bindListKeyboard(/** @type {HTMLElement} */ grid) {
     document.addEventListener('keydown', handleListKeydown);
     grid.addEventListener('mousemove', (e) => {
@@ -279,7 +300,18 @@ function bindListKeyboard(/** @type {HTMLElement} */ grid) {
         const row = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.item-card[data-id]'));
         if (row && row !== kbdRow && !row.classList.contains('skeleton-card')) setKbdRow(row);
     });
-    grid.addEventListener('mouseleave', () => setKbdRow(null));
+    grid.addEventListener('mouseleave', () => {
+        if (kbdRow && !grid.classList.contains('is-kbd-nav')) kbdRow.classList.remove(KBD_ACTIVE_CLASS);
+    });
+    const modal = document.getElementById('productModal');
+    if (modal && typeof MutationObserver === 'function') {
+        let wasOpen = modal.classList.contains('is-open');
+        new MutationObserver(() => {
+            const open = modal.classList.contains('is-open');
+            if (wasOpen && !open) restoreKbdRowAfterModal();
+            wasOpen = open;
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
 }
 
 /** Ставит переключатель «Вид» перед сортировкой (вызывается из app.js). */
