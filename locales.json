@@ -717,6 +717,11 @@
       "screensaver": {
         "hint": "Поворушіть мишею або натисніть будь-яку клавішу"
       }
+    },
+    "newyear": {
+      "until": "ДО НОВОГО {{year}}",
+      "days_short": "д",
+      "happy": "З НОВИМ {{year}} РОКОМ!"
     }
   },
   "ru": {
@@ -1437,6 +1442,11 @@
       "screensaver": {
         "hint": "Пошевелите мышью или нажмите любую клавишу"
       }
+    },
+    "newyear": {
+      "until": "ДО НОВОГО {{year}}",
+      "days_short": "д",
+      "happy": "С НОВЫМ {{year}} ГОДОМ!"
     }
   },
   "en": {
@@ -2157,6 +2167,11 @@
       "screensaver": {
         "hint": "Move the mouse or press any key"
       }
+    },
+    "newyear": {
+      "until": "NEW YEAR {{year}} IN",
+      "days_short": "d",
+      "happy": "HAPPY NEW YEAR {{year}}!"
     }
   }
 }

@@ -1,0 +1,31 @@
+// @ts-nocheck
+import { describe, it, expect } from 'vitest';
+import { newYearState, splitCountdown, formatCountdown, NY_GREETING_DAYS } from '../js/ui/newyear-countdown.js';
+
+describe('отсчёт до Нового года', () => {
+    it('в декабре считает до 1 января следующего года', () => {
+        const st = newYearState(new Date(2026, 11, 3, 12, 0, 0));
+        expect(st.mode).toBe('countdown');
+        expect(st.year).toBe(2027);
+        expect(formatCountdown(st.ms)).toBe('28д 12:00:00');
+    });
+
+    it('в последний день — без дней, за секунду до полуночи — 00:00:01', () => {
+        expect(formatCountdown(newYearState(new Date(2026, 11, 31, 18, 30, 0)).ms)).toBe('05:30:00');
+        expect(formatCountdown(newYearState(new Date(2026, 11, 31, 23, 59, 59)).ms)).toBe('00:00:01');
+    });
+
+    it('первая неделя января — поздравление, потом блока нет', () => {
+        expect(newYearState(new Date(2027, 0, 1, 0, 0, 1))).toEqual({ mode: 'greeting', year: 2027 });
+        expect(newYearState(new Date(2027, 0, NY_GREETING_DAYS, 23, 0)).mode).toBe('greeting');
+        expect(newYearState(new Date(2027, 0, NY_GREETING_DAYS + 1)).mode).toBe('off');
+        expect(newYearState(new Date(2027, 5, 1)).mode).toBe('off');
+        expect(newYearState(new Date(2026, 10, 30, 23, 59)).mode).toBe('off');
+    });
+
+    it('раскладывает время и понимает другие единицы дней', () => {
+        expect(splitCountdown(90061000)).toEqual({ d: 1, h: 1, m: 1, s: 1 });
+        expect(formatCountdown(90061000, 'd')).toBe('1d 01:01:01');
+        expect(formatCountdown(-5)).toBe('00:00:00');
+    });
+});

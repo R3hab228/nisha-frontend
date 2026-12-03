@@ -43,7 +43,7 @@
             themeLink.id = 'nishaThemeStylesheet';
             themeLink.rel = 'stylesheet';
             themeLink.setAttribute('blocking', 'render');
-            themeLink.href = '/themes/winter.css?v=4'; // версия — та же, что в js/core/theme.js (THEME_META.winter)
+            themeLink.href = '/themes/winter.css?v=5'; // версия — та же, что в js/core/theme.js (THEME_META.winter)
             document.head.appendChild(themeLink);
             const themeMeta = document.querySelector('meta[name="theme-color"]');
             if (themeMeta) themeMeta.setAttribute('content', '#2a1b33');

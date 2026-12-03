@@ -24,6 +24,7 @@ import {
     initPhoneInputMasks
 } from './js/core/app-runtime.js';
 import { createSiteBroadcastController } from './js/core/app-broadcast.js';
+import { initNewYearCountdown } from './js/ui/newyear-countdown.js';
 
 console.log(`
       _   _ _____  _____ _    _          
@@ -219,6 +220,8 @@ async function initAppLanguage() {
 // ==========================================
 let appInitialized = false;
 async function initApp() {
+    // Отсчёт до Нового года под логотипом (только ПК, декабрь и первая неделя января) — сразу, не ждёт сеть
+    try { initNewYearCountdown(); } catch {}
     if (appInitialized) return;
     appInitialized = true;
     document.body.classList.remove('search-lock');

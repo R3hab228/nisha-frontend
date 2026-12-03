@@ -716,5 +716,10 @@
     "screensaver": {
       "hint": "Move the mouse or press any key"
     }
+  },
+  "newyear": {
+    "until": "NEW YEAR {{year}} IN",
+    "days_short": "d",
+    "happy": "HAPPY NEW YEAR {{year}}!"
   }
 }
