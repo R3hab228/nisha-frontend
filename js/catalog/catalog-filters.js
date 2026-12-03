@@ -439,7 +439,7 @@ export function applyFilters(immediate = false, preserveViewport = false) {
                 const favList = Array.isArray(window.favorites) ? window.favorites : [];
                 const isEmptyFavorites = Boolean(window.showingOnlyFavs) && favList.length === 0;
                 // Полоса заголовка окна Win95 — декоративная (заголовок экрана — .catalog-empty-title)
-                const emptyBar = (/** @type {string} */ caption) => `<div class="catalog-empty-bar" aria-hidden="true"><span class="catalog-empty-caption">${caption}</span><span class="catalog-empty-dots">_ □ ×</span></div>`;
+                const emptyBar = (/** @type {string} */ caption) => `<div class="catalog-empty-bar" aria-hidden="true"><span class="catalog-empty-caption">${caption}</span><span class="catalog-empty-ctls"><span class="catalog-empty-ctl is-min"></span><span class="catalog-empty-ctl is-max"></span><span class="catalog-empty-ctl is-close"></span></span></div>`;
                 if (grid && isEmptyFavorites) {
                     const favTitle = tSafe('search.fav_empty_title', { defaultValue: 'В ИЗБРАННОМ ПУСТО' });
                     const favHint = tSafe('search.fav_empty_hint', { defaultValue: 'Добавляйте вещи в избранное — они появятся здесь' });

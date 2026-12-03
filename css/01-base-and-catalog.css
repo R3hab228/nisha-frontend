@@ -749,7 +749,32 @@ label:hover .win95-cb:checked {
     text-align: left;
 }
 .catalog-empty-caption { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.catalog-empty-dots { flex: none; color: rgba(255, 255, 255, 0.45); letter-spacing: 2px; }
+/* Кнопки заголовка Win95 (свернуть / развернуть / закрыть) — декоративные, глифы рисуются пикселями */
+.catalog-empty-ctls { flex: none; display: flex; align-items: center; gap: 2px; pointer-events: none; }
+.catalog-empty-ctl {
+    position: relative;
+    box-sizing: border-box;
+    width: 16px;
+    height: 14px;
+    background: #c0c0c0;
+    color: #000;
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+    box-shadow: inset -1px -1px 0 #808080;
+}
+.catalog-empty-ctl.is-close { margin-left: 2px; }
+.catalog-empty-ctl::before { content: ""; position: absolute; }
+.catalog-empty-ctl.is-min::before { left: 3px; top: 7px; width: 6px; height: 2px; background: currentColor; }
+.catalog-empty-ctl.is-max::before {
+    left: 2px; top: 1px; width: 9px; height: 8px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-top-width: 2px;
+}
+.catalog-empty-ctl.is-close::before {
+    left: 3px; top: 2px; width: 1px; height: 1px;
+    box-shadow: 0px 0px currentColor, 1px 0px currentColor, 6px 0px currentColor, 7px 0px currentColor, 1px 1px currentColor, 2px 1px currentColor, 5px 1px currentColor, 6px 1px currentColor, 2px 2px currentColor, 3px 2px currentColor, 4px 2px currentColor, 5px 2px currentColor, 3px 3px currentColor, 4px 3px currentColor, 2px 4px currentColor, 3px 4px currentColor, 4px 4px currentColor, 5px 4px currentColor, 1px 5px currentColor, 2px 5px currentColor, 5px 5px currentColor, 6px 5px currentColor, 0px 6px currentColor, 1px 6px currentColor, 6px 6px currentColor, 7px 6px currentColor;
+}
 .catalog-empty-title {
     color: #bbb;
     font-size: 13px;
