@@ -57,8 +57,55 @@ export function formatCountdown(ms, dayUnit = 'д') {
     return d > 0 ? `${d}${dayUnit} ${clock}` : clock;
 }
 
+/** Размер шрифта, при котором строка ровно во всю ширину «[ NISHA ]» (между этими границами). */
+export const NY_FONT_MIN_PX = 9;
+export const NY_FONT_MAX_PX = 18;
+
+/**
+ * Подбирает размер шрифта, чтобы строка шириной needPx при fontPx заняла availPx.
+ * @param {number} availPx ширина названия
+ * @param {number} needPx ширина строки при fontPx
+ * @param {number} fontPx текущий размер
+ * @returns {number}
+ */
+export function fitFontPx(availPx, needPx, fontPx) {
+    if (!(availPx > 0) || !(needPx > 0) || !(fontPx > 0)) return fontPx;
+    const next = Math.floor((fontPx * availPx / needPx) * 4) / 4; // шаг 0.25px, с запасом вниз
+    return Math.min(NY_FONT_MAX_PX, Math.max(NY_FONT_MIN_PX, next));
+}
+
+/**
+ * Где на самом деле нарисованы символы «[ NISHA ]» внутри рамки: у моноширинного шрифта
+ * «[» и «]» стоят с отступами внутри своих клеток, поэтому края по рамке шире видимого текста.
+ * @param {HTMLElement} title
+ * @param {number} box ширина рамки без курсора
+ * @returns {{ left: number, width: number }}
+ */
+function titleInk(title, box) {
+    try {
+        const cs = getComputedStyle(title);
+        const text = (title.textContent || '').trim();
+        const ctx = document.createElement('canvas').getContext('2d');
+        if (!ctx || !text) return { left: 0, width: box };
+        ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const ls = Number.parseFloat(cs.letterSpacing) || 0;
+        if (ls && 'letterSpacing' in ctx) /** @type {any} */ (ctx).letterSpacing = `${ls}px`;
+        const m = ctx.measureText(text);
+        const adv = m.width || box;
+        const scale = box / adv; // поправка на разницу измерения canvas и страницы
+        const left = Math.max(0, -m.actualBoundingBoxLeft) * scale;
+        const right = Math.max(0, adv - m.actualBoundingBoxRight - (ls || 0)) * scale;
+        const width = box - left - right;
+        return width > 40 ? { left, width } : { left: 0, width: box };
+    } catch {
+        return { left: 0, width: box };
+    }
+}
+
 /** @type {ReturnType<typeof setTimeout> | null} */
 let tickTimer = null;
+/** Ключ последней подгонки: меняется только при смене текста по длине, языка или ширины названия. */
+let fitKey = '';
 let started = false;
 
 function isDesktop() {
@@ -91,7 +138,36 @@ function render(el) {
     el.classList.remove('is-greeting');
     label.textContent = tSafe('newyear.until', { year: st.year, defaultValue: `ДО НОВОГО ${st.year}` });
     time.textContent = formatCountdown(st.ms, tSafe('newyear.days_short', 'д'));
+    fitToTitle(el, label, time);
     return st;
+}
+
+/**
+ * Строка отсчёта во всю ширину названия «[ NISHA ]»: края совпадают (label слева, цифры справа).
+ * Цифры моноширинные, поэтому пересчёт нужен только когда меняется число символов, язык или ширина названия.
+ * @param {HTMLElement} el
+ * @param {HTMLElement} label
+ * @param {HTMLElement} time
+ */
+function fitToTitle(el, label, time) {
+    // Ширина самого текста «[ NISHA ]» — без мигающего курсора (border-right у .typewriter)
+    const title = /** @type {HTMLElement | null} */ (document.querySelector('.header-brand .typewriter'));
+    if (!title) return;
+    const caret = Number.parseFloat(getComputedStyle(title).borderRightWidth) || 0;
+    const box = title.getBoundingClientRect().width - caret;
+    if (box < 40) return; // логотип ещё «печатается» — подгоним, когда допечатается
+    const ink = titleInk(title, box);
+    const avail = ink.width;
+    const key = `${Math.round(box)}|${label.textContent}|${(time.textContent || '').length}`;
+    if (key === fitKey) return;
+    fitKey = key;
+    const font = Number.parseFloat(getComputedStyle(el).fontSize) || 13;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const need = label.getBoundingClientRect().width + time.getBoundingClientRect().width + gap;
+    el.style.setProperty('--ny-font', `${fitFontPx(avail, need, font)}px`);
+    el.style.setProperty('--ny-width', `${Math.round(avail)}px`);
+    el.style.setProperty('--ny-offset', `${Math.round(ink.left)}px`);
+    el.classList.add('is-fitted');
 }
 
 function schedule() {
@@ -118,5 +194,10 @@ export function initNewYearCountdown() {
         const mq = window.matchMedia(DESKTOP_QUERY);
         if (typeof mq.addEventListener === 'function') mq.addEventListener('change', schedule);
     } catch {}
-    onAppEvent('nisha:language-changed', schedule);
+    onAppEvent('nisha:language-changed', () => { fitKey = ''; schedule(); });
+    // Шрифт логотипа догружается / окно меняет размер — подгоняем заново
+    const title = document.querySelector('.header-brand .typewriter');
+    if (title && typeof ResizeObserver === 'function') {
+        new ResizeObserver(() => { fitKey = ''; const e = document.getElementById('nyCountdown'); if (e && !e.hidden) render(e); }).observe(title);
+    }
 }

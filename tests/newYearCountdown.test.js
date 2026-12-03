@@ -29,3 +29,18 @@ describe('отсчёт до Нового года', () => {
         expect(formatCountdown(-5)).toBe('00:00:00');
     });
 });
+
+import { fitFontPx, NY_FONT_MIN_PX, NY_FONT_MAX_PX } from '../js/ui/newyear-countdown.js';
+
+describe('подгонка отсчёта под ширину «[ NISHA ]»', () => {
+    it('уменьшает или увеличивает шрифт пропорционально, не шире названия', () => {
+        expect(fitFontPx(235, 290, 13)).toBe(10.5);
+        expect(fitFontPx(260, 200, 13)).toBe(16.75);
+        expect((fitFontPx(235, 290, 13) / 13) * 290).toBeLessThanOrEqual(235);
+    });
+    it('держится в разумных пределах и не ломается на нулях', () => {
+        expect(fitFontPx(10, 500, 13)).toBe(NY_FONT_MIN_PX);
+        expect(fitFontPx(900, 100, 13)).toBe(NY_FONT_MAX_PX);
+        expect(fitFontPx(0, 100, 13)).toBe(13);
+    });
+});
