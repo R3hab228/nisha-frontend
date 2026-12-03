@@ -222,6 +222,11 @@
     overflow-y: auto; min-height: 0; flex: 1 1 auto;
     scrollbar-width: thin;
 }
+/* Телефон: крестика нет, окно закрывается тапом мимо него */
+.review-detail-box:focus { outline: none; }
+@media (hover: none) and (pointer: coarse), (max-width: 600px) {
+    .review-detail-box .review-detail-head .review-detail-close { display: none; }
+}
 @media (max-width: 600px) {
     .review-detail-box { padding: 16px 16px 16px 18px; }
     .review-detail-box .review-detail-thumb { width: 54px; height: 54px; }

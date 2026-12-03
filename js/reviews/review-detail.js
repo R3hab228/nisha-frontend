@@ -26,7 +26,7 @@ export function buildReviewDetailHtml(v) {
     // Та же форма, что у карточки в ленте отзывов (шапка: имя+дата слева, фото справа), только крупнее.
     // Своя рамка, а не .success-terminal-box: темы (зима) переделывают терминальные окна целиком.
     return `
-        <div class="review-detail-box" role="dialog" aria-modal="true" aria-labelledby="reviewDetailAuthor">
+        <div class="review-detail-box" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="reviewDetailAuthor">
             <div class="review-detail-head">
                 <div class="review-detail-meta">
                     <div class="review-detail-author" id="reviewDetailAuthor">${v.authorHtml}</div>
@@ -102,9 +102,12 @@ export function openReviewDetail(view, returnFocusEl = null, host = null) {
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }, { signal: ctrl.signal });
 
+    // На ПК фокус на крестике; на телефоне крестик скрыт — фокус на самом окне
     const closeBtn = /** @type {HTMLElement | null} */ (overlay.querySelector('.review-detail-close'));
-    if (closeBtn) {
-        try { closeBtn.focus({ preventScroll: true }); } catch {}
+    const box = /** @type {HTMLElement | null} */ (overlay.querySelector('.review-detail-box'));
+    const focusTarget = closeBtn && closeBtn.offsetParent !== null ? closeBtn : box;
+    if (focusTarget) {
+        try { focusTarget.focus({ preventScroll: true }); } catch {}
     }
     return overlay;
 }
