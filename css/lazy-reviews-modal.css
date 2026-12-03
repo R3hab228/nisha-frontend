@@ -176,42 +176,71 @@
 .review-detail-overlay {
     position: fixed; inset: 0; z-index: 10000;
     display: flex; justify-content: center; align-items: center;
-    padding: 15px; box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.45);
+    padding: 16px; box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
     overscroll-behavior: contain;
+    animation: fadeInOverlay 0.18s ease-out both;
 }
-.review-detail-overlay .review-detail-box {
+/* Форма как у карточки отзыва в ленте: тёмный фон, тонкая рамка, полоса акцента слева */
+.review-detail-box {
     position: relative;
-    max-width: 480px;
-    text-align: left;
-    padding: 26px 24px 24px;
+    width: 100%; max-width: 520px;
+    max-height: min(80vh, 640px); max-height: min(80dvh, 640px);
+    display: flex; flex-direction: column;
+    box-sizing: border-box;
+    padding: 20px 20px 20px 22px;
+    background: #0a0a0a;
+    border: 1px solid #333;
     border-left: 3px solid var(--accent-green);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.95), 0 0 20px color-mix(in srgb, var(--accent-green) 25%, transparent);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    text-align: left;
+    animation: reviewDetailPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
-/* Селектор сильнее мобильного .close-btn:not(...) { position: relative } */
-.review-detail-overlay .review-detail-box .review-detail-close { position: absolute; top: 12px; right: 12px; left: auto; line-height: 1; }
-.review-detail-head { display: flex; align-items: flex-start; gap: 14px; padding-right: 44px; margin-bottom: 16px; }
-.review-detail-meta { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+@keyframes reviewDetailPop {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+.review-detail-head { display: flex; align-items: flex-start; gap: 14px; flex: 0 0 auto; }
+.review-detail-meta { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; padding-top: 2px; }
 .review-detail-author {
-    color: #fff; font-family: var(--font-main); font-size: 16px; font-weight: bold;
+    color: #fff; font-family: var(--font-main); font-size: 17px; font-weight: bold; line-height: 1.3;
     overflow-wrap: anywhere;
 }
-.review-detail-head .review-date { font-size: 12px; color: #777; }
-.review-detail-thumb { width: 56px; height: 56px; }
+.review-detail-date { color: #666; font-size: 12px; font-family: var(--font-mono); margin-top: 5px; letter-spacing: 0.5px; }
+.review-detail-box .review-detail-thumb { width: 64px; height: 64px; flex: 0 0 auto; }
+/* Крестик — в шапке справа, как у окон сайта. Селектор сильнее мобильного .close-btn:not(...) */
+.review-detail-box .review-detail-head .review-detail-close {
+    position: relative; flex: 0 0 auto; align-self: flex-start;
+    margin: -4px -6px 0 2px; line-height: 1;
+}
 .review-detail-text {
-    color: #ddd; font-family: var(--font-main); font-size: 14px; line-height: 1.65; font-style: italic;
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px dashed #2a2a2a;
+    color: #ddd; font-family: var(--font-main); font-size: 15px; line-height: 1.65; font-style: italic;
     white-space: pre-line; overflow-wrap: anywhere;
+    overflow-y: auto; min-height: 0; flex: 1 1 auto;
+    scrollbar-width: thin;
 }
 .review-detail-item-btn {
-    display: block; width: 100%; margin-top: 20px; padding: 11px 14px;
-    background: #111; color: var(--accent-green);
+    flex: 0 0 auto;
+    display: block; width: 100%; margin-top: 18px; padding: 11px 14px;
+    background: transparent; color: var(--accent-green);
     border: 1px solid #333; cursor: pointer;
     font-family: var(--font-mono); font-size: 13px; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;
     transition: border-color 0.2s, background 0.2s;
 }
-.review-detail-item-btn:hover { border-color: var(--accent-green); background: #151515; }
+@media (hover: hover) {
+    .review-detail-item-btn:hover { border-color: var(--accent-green); background: #111; }
+}
 .review-detail-item-btn:active { transform: translateY(1px); }
+.review-detail-item-btn:focus-visible { outline: 1px solid var(--accent-green); outline-offset: 2px; }
 @media (max-width: 600px) {
-    .review-detail-overlay .review-detail-box { padding: 22px 18px 18px; }
+    .review-detail-box { padding: 16px 16px 16px 18px; }
+    .review-detail-box .review-detail-thumb { width: 54px; height: 54px; }
+    .review-detail-author { font-size: 16px; }
+    .review-detail-text { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .review-detail-overlay, .review-detail-box { animation: none; }
 }

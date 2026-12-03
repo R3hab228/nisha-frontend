@@ -28,17 +28,18 @@ export function buildReviewDetailHtml(v) {
     const itemBtn = v.itemIdAttr
         ? `<button type="button" class="review-detail-item-btn" data-action="open-product" data-id="${v.itemIdAttr}">${v.openItemLabel} &rarr;</button>`
         : '';
+    // Та же форма, что у карточки в ленте отзывов (шапка: имя+дата слева, фото справа), только крупнее.
+    // Своя рамка, а не .success-terminal-box: темы (зима) переделывают терминальные окна целиком.
     return `
-        <div class="success-terminal-box review-detail-box" role="dialog" aria-modal="true" aria-labelledby="reviewDetailAuthor">
-            <button type="button" class="close-btn review-detail-close" aria-label="${v.closeLabel}" title="${v.closeLabel}">X</button>
+        <div class="review-detail-box" role="dialog" aria-modal="true" aria-labelledby="reviewDetailAuthor">
             <div class="review-detail-head">
                 <div class="review-detail-meta">
                     <div class="review-detail-author" id="reviewDetailAuthor">${v.authorHtml}</div>
-                    <div class="review-date">${v.dateText}</div>
+                    <div class="review-detail-date">${v.dateText}</div>
                 </div>
                 ${thumb}
+                <button type="button" class="close-btn review-detail-close" aria-label="${v.closeLabel}" title="${v.closeLabel}">X</button>
             </div>
-            <div class="success-divider"></div>
             <div class="review-detail-text">${v.textHtml}</div>
             ${itemBtn}
         </div>`;
