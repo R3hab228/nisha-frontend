@@ -399,9 +399,3 @@ html.low-power-mode header:not(.driver-popover-title) {
         }
     }
 }
-
-/* ==========================================================================
-   ОТСЧЁТ ДО НОВОГО ГОДА под логотипом (js/ui/newyear-countdown.js) — только ПК.
-   Само табло — css/lazy-newyear.css (грузится только когда отсчёт виден).
-   ========================================================================== */
-.header-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
