@@ -115,7 +115,9 @@ export function updateCardDOM(item) {
             if (footerEl && (item.brand !== undefined || item.condition !== undefined)) {
                 const safeBrand = escCardHtml(item.brand || '');
                 const safeCond = escCardHtml(item.condition || '');
-                footerEl.innerHTML = `<span>${safeBrand}</span><span>${safeCond}</span>`;
+                footerEl.innerHTML = `<span class="item-footer-brand">${safeBrand}</span><span class="item-footer-cond">${safeCond}</span>`;
+                const brandEl = /** @type {HTMLElement | null} */ (footerEl.firstElementChild);
+                if (brandEl) brandEl.title = String(item.brand || '');
             }
         });
     }

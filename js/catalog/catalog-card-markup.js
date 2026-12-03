@@ -238,7 +238,7 @@ export function buildCardDOM(item, idx = 0) {
             <h3 class="item-title">${escCardHtml(item.name || '')}</h3>
             <div class="item-price">${priceHTML}</div>
             <div class="item-size"><span data-i18n="grid.size_prefix">${escCardHtml(sizePrefix)}</span>${escCardHtml(item.size || '')}</div>
-            <div class="item-footer"><span>${escCardHtml(item.brand || '')}</span><span>${escCardHtml(item.condition || '')}</span></div>
+            <div class="item-footer"><span class="item-footer-brand" title="${escCardAttr(item.brand || '')}">${escCardHtml(item.brand || '')}</span><span class="item-footer-cond">${escCardHtml(item.condition || '')}</span></div>
         </div>
         <button class="grid-cart-btn${item.status === 'sold' ? ' grid-cart-btn--hidden' : ''}" data-i18n="product.add_to_cart" data-action="add-to-cart" data-id="${safeItemIdAttr}">${escCardHtml(addToCartText)}</button>
     `;

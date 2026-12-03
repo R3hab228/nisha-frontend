@@ -381,6 +381,8 @@ label:hover .win95-cb:checked {
 .content-area { flex-grow: 1; display: flex; flex-direction: column;}
 .sorting { display: flex; justify-content: space-between; align-items: center; background-color: #1a1a1a; padding: 10px 15px; border: 1px solid var(--border-color); margin-bottom: 20px; font-size: 14px; white-space: nowrap; gap: 5px; }
 .sorting a { text-decoration: none; font-weight: bold; transition: 0.2s; cursor: pointer;}
+/* «Сортировка: Новые» — отступ стилями: минификатор HTML выкидывает перенос строки между подписью и ссылкой */
+.sorting [data-i18n="sort.sorting"] { margin-right: 6px; }
 .sorting a.active-sort { color: var(--accent-green); border-bottom: 1px dashed var(--accent-green);}
 .sorting a:not(.active-sort) { color: #aaa; }
 .sorting a:not(.active-sort):hover { color: #fff; }
@@ -763,7 +765,10 @@ label:hover .win95-cb:checked {
     font-weight: bold;
 }
 .item-size { background-color: #222; color: #aaa; font-size: 12px; padding: 4px 8px; border: 1px solid #444; align-self: flex-start; margin-bottom: auto; text-transform: uppercase;}
-.item-footer { margin-top: 15px; font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; border-top: 1px dashed #222; padding-top: 10px; text-transform: uppercase; font-weight: bold;}
+.item-footer { margin-top: 15px; font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-top: 1px dashed #222; padding-top: 10px; text-transform: uppercase; font-weight: bold;}
+/* Бренд — до 2 строк, дальше многоточие (полное имя в title); оценка «10 / 10» всегда в одну строку справа */
+.item-footer-brand { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.3; }
+.item-footer-cond { flex: 0 0 auto; white-space: nowrap; line-height: 1.3; }
 
 /* --- РџР РђР’РР›Р¬РќРћР• Р—РђРўР•РњРќР•РќРР• РџР РћР”РђРќРќР«РҐ РўРћР’РђР РћР’ --- */
 .sold-out .card-slider-wrapper,
