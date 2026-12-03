@@ -222,19 +222,6 @@
     overflow-y: auto; min-height: 0; flex: 1 1 auto;
     scrollbar-width: thin;
 }
-.review-detail-item-btn {
-    flex: 0 0 auto;
-    display: block; width: 100%; margin-top: 18px; padding: 11px 14px;
-    background: transparent; color: var(--accent-green);
-    border: 1px solid #333; cursor: pointer;
-    font-family: var(--font-mono); font-size: 13px; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase;
-    transition: border-color 0.2s, background 0.2s;
-}
-@media (hover: hover) {
-    .review-detail-item-btn:hover { border-color: var(--accent-green); background: #111; }
-}
-.review-detail-item-btn:active { transform: translateY(1px); }
-.review-detail-item-btn:focus-visible { outline: 1px solid var(--accent-green); outline-offset: 2px; }
 @media (max-width: 600px) {
     .review-detail-box { padding: 16px 16px 16px 18px; }
     .review-detail-box .review-detail-thumb { width: 54px; height: 54px; }

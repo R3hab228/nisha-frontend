@@ -44,9 +44,7 @@ function openReviewCardDetail(card) {
         dateText: escText(Number.isFinite(revDateMs) ? reviewDateFormatter.format(revDateMs) : ''),
         textHtml: escText(String(rev.text || '').trim()),
         imgSrc: revImg && !_failedReviewImages.has(revImg) ? escAttr(revImg) : '',
-        itemIdAttr: rev.item_id ? escAttr(rev.item_id) : '',
         zoomTitle: escAttr(tSafe('reviews_modal.zoom_photo_title', 'Увеличить фото')),
-        openItemLabel: escText(tSafe('reviews_modal.open_item_title', 'Открыть товар')),
         closeLabel: escAttr(tSafe('common.close', 'Закрыть'))
     }, card, /** @type {HTMLElement | null} */ (card.closest('.modal-overlay')));
 }

@@ -14,9 +14,7 @@ const OVERLAY_CLASS = 'review-detail-overlay';
  * @property {string} dateText    уже экранированная дата
  * @property {string} textHtml    уже экранированный текст
  * @property {string} [imgSrc]    уже экранированный адрес миниатюры товара
- * @property {string} [itemIdAttr] уже экранированный id товара
  * @property {string} zoomTitle   уже экранированная подсказка «Збільшити фото»
- * @property {string} openItemLabel уже экранированная надпись «Відкрити товар»
  * @property {string} closeLabel  уже экранированная надпись «Закрити»
  */
 
@@ -24,9 +22,6 @@ const OVERLAY_CLASS = 'review-detail-overlay';
 export function buildReviewDetailHtml(v) {
     const thumb = v.imgSrc
         ? `<img class="review-item-thumb review-detail-thumb" src="${v.imgSrc}" alt="" decoding="async" data-action="open-review-image" data-img="${v.imgSrc}" title="${v.zoomTitle}">`
-        : '';
-    const itemBtn = v.itemIdAttr
-        ? `<button type="button" class="review-detail-item-btn" data-action="open-product" data-id="${v.itemIdAttr}">${v.openItemLabel} &rarr;</button>`
         : '';
     // Та же форма, что у карточки в ленте отзывов (шапка: имя+дата слева, фото справа), только крупнее.
     // Своя рамка, а не .success-terminal-box: темы (зима) переделывают терминальные окна целиком.
@@ -41,7 +36,6 @@ export function buildReviewDetailHtml(v) {
                 <button type="button" class="close-btn review-detail-close" aria-label="${v.closeLabel}" title="${v.closeLabel}">X</button>
             </div>
             <div class="review-detail-text">${v.textHtml}</div>
-            ${itemBtn}
         </div>`;
 }
 
@@ -94,10 +88,6 @@ export function openReviewDetail(view, returnFocusEl = null, host = null) {
             e.preventDefault();
             close();
             return;
-        }
-        // «Відкрити товар»: даём общему обработчику открыть товар, окно отзыва убираем следом
-        if (target.closest('[data-action="open-product"]')) {
-            setTimeout(close, 0);
         }
     }, { signal: ctrl.signal });
 

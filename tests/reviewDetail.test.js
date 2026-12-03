@@ -6,14 +6,12 @@ const view = {
     dateText: '21.07.2026',
     textHtml: 'Отличная футболка, быстрая доставка',
     imgSrc: 'https://cdn.example.com/a.jpg',
-    itemIdAttr: 'item-1',
     zoomTitle: 'Zoom',
-    openItemLabel: 'Відкрити товар',
     closeLabel: 'Закрити'
 };
 
 describe('review detail window markup', () => {
-    it('содержит крестик, имя, дату, полный текст, фото и кнопку товара', () => {
+    it('содержит крестик, имя, дату, полный текст, фото, без кнопки товара', () => {
         const html = buildReviewDetailHtml(view);
         expect(html).toContain('class="close-btn review-detail-close"');
         expect(html).toContain('aria-label="Закрити"');
@@ -23,12 +21,11 @@ describe('review detail window markup', () => {
         expect(html).toContain('21.07.2026');
         expect(html).toContain('Отличная футболка, быстрая доставка');
         expect(html).toContain('data-action="open-review-image"');
-        expect(html).toContain('data-action="open-product" data-id="item-1"');
+        expect(html).not.toContain('open-product');
     });
 
-    it('без фото и товара — без миниатюры и кнопки товара', () => {
-        const html = buildReviewDetailHtml({ ...view, imgSrc: '', itemIdAttr: '' });
+    it('без фото — без миниатюры', () => {
+        const html = buildReviewDetailHtml({ ...view, imgSrc: '' });
         expect(html).not.toContain('<img');
-        expect(html).not.toContain('open-product');
     });
 });
