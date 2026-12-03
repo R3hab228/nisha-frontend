@@ -603,6 +603,9 @@ function initWindowOverlayListeners() {
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        // 0. Открыт зум фото (PhotoSwipe) — он закрывается сам, окно товара под ним оставляем открытым
+        if (document.querySelector('.pswp--open')) return;
+
         // 1. Закрытие терминальных окон подтверждения или алертов
         const topTerm = /** @type {any} */ (Array.from(document.querySelectorAll('.confirm-modal-overlay, .terminal-modal-overlay, #confirmTerminalModal, #customTerminalAlert')).findLast(isElementVisible));
         if (topTerm) {

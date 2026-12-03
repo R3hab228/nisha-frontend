@@ -600,6 +600,7 @@ export function initSliderSwipe() {
 }
 
 registerActions({
+    getActiveSlideIndex,
     preloadSlide,
     moveSlide,
     setSlide,

@@ -426,6 +426,17 @@ let lastTextareaEnterTime = 0;
 /** @type {Element | null} */
 let lastTextareaTarget = null;
 
+// Окно товара на ПК: ← / → листают фото, ← и → вместе — зум фото (Esc закрывает только зум).
+/** @type {Set<string>} */
+const _heldArrows = new Set();
+/** @type {number | null} номер фото до последнего перелистывания стрелкой */
+let _slideBeforeArrow = null;
+let _zoomChordFired = false;
+function resetArrowChord() {
+    _heldArrows.clear();
+    _zoomChordFired = false;
+}
+
 document.addEventListener('keydown', function(e) {
     const isCtrlK = (e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK');
     const isSlash = (e.key === '/' || (e.code === 'Slash' && !e.shiftKey)) && !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -601,12 +612,49 @@ document.addEventListener('keydown', function(e) {
                 return bm && (bm.style.display === 'flex' || bm.style.display === 'block');
             })()
         );
-        if (!isEditingField && !hasBlockingOverlay) {
-            if (e.key === 'ArrowLeft') invokeAction('moveSlide', -1);
-            else if (e.key === 'ArrowRight') invokeAction('moveSlide', 1);
+        const isArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+        if (isArrow && !isEditingField && !hasBlockingOverlay && !e.altKey && !e.ctrlKey && !e.metaKey) {
+            const otherArrow = e.key === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+            if (_heldArrows.has(otherArrow)) {
+                // ← и → вместе: открыть зум. Первая стрелка уже успела перелистнуть фото — возвращаем его.
+                _heldArrows.add(e.key);
+                e.preventDefault();
+                if (!_zoomChordFired) {
+                    _zoomChordFired = true;
+                    if (typeof _slideBeforeArrow === 'number') invokeAction('setSlide', _slideBeforeArrow, false);
+                    invokeAction('openProductPhotoZoom');
+                }
+                return;
+            }
+            _heldArrows.add(e.key);
+            // После сочетания не листаем, пока обе стрелки не отпущены (зум ещё может грузиться)
+            if (_zoomChordFired) return;
+            const idx = invokeAction('getActiveSlideIndex');
+            _slideBeforeArrow = typeof idx === 'number' ? idx : null;
+            invokeAction('moveSlide', e.key === 'ArrowLeft' ? -1 : 1);
         }
     }
 });
+
+// Отпустили стрелку — снимаем её из «зажатых». Ловим на window в фазе захвата, чтобы keyup не потерялся
+// (зум и другие окна могут останавливать всплытие), иначе одиночная стрелка открыла бы зум.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('keyup', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        _heldArrows.delete(e.key);
+        if (_heldArrows.size === 0) _zoomChordFired = false;
+    }, true);
+    // Пока стрелки сочетания ещё зажаты, автоповтор не должен листать фото в только что открытом зуме
+    window.addEventListener('keydown', (e) => {
+        if (!_zoomChordFired || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        if (!e.repeat && !_heldArrows.has(e.key)) return;
+        if (!document.querySelector('.pswp--open')) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }, true);
+    window.addEventListener('blur', resetArrowChord);
+    document.addEventListener('visibilitychange', resetArrowChord);
+}
 
 registerActions({
     tryShowBroadcast,
