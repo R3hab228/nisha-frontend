@@ -15,6 +15,19 @@ const _measurementParseCache = new Map();
  * @type {Array<{ pattern: string, key: string, qualifier?: string }>}
  */
 export const MEASUREMENT_PATTERNS = [
+    // Встречаются в реальных описаниях (в т.ч. с опечатками) — длинные варианты раньше коротких
+    { pattern: 'длинна по спине', key: 'length' },
+    { pattern: 'длина по спине', key: 'length' },
+    { pattern: 'довжина по спині', key: 'length' },
+    { pattern: 'от подмышки до подмышки', key: 'chest' },
+    { pattern: 'від пахви до пахви', key: 'chest' },
+    { pattern: 'подмышками', key: 'chest' },
+    { pattern: 'подмышки', key: 'chest' },
+    { pattern: 'підмишки', key: 'chest' },
+    { pattern: 'пахи', key: 'chest' },
+    { pattern: 'рыкав от плеча', key: 'sleeve', qualifier: 'from_shoulder' },
+    { pattern: 'рыкав', key: 'sleeve' },
+
     // Leg opening
     { pattern: 'ширина штанины снизу (выход)', key: 'leg_opening' },
     { pattern: 'ширина штанины внизу (выход)', key: 'leg_opening' },
@@ -550,7 +563,9 @@ const TERMS_ALTERNATION = MEASUREMENT_PATTERNS.map((p) => escapeRegExp(p.pattern
 const PATTERN_LOOKUP = new Map(MEASUREMENT_PATTERNS.map((p) => [p.pattern, p]));
 
 const MEASUREMENT_LINE_RE = new RegExp(
-    `(^|[^${WORD_CHAR_CLASS}])(${TERMS_ALTERNATION})(?:\\s*\\(\\s*(?:напівобхват|півобхват|полуобхват|пол\\s*обхват)\\s*\\))?(?:[\\s:=\\u2014\\u2013\\-~≈•]+)?(\\d{1,3}(?:[.,]\\d{1,2})?)(?:\\s*(?:см|cm)(?![${WORD_CHAR_CLASS}]))?`,
+    // Пояснение в скобках перед числом допускается: «полуобхват талии (по поясу): 48», «(выход) — 24».
+    // Значение может быть диапазоном: «длинна 55-56» (группа 4 — верхняя граница).
+    `(^|[^${WORD_CHAR_CLASS}])(${TERMS_ALTERNATION})(?:\\s*\\([^()\\d]{1,30}\\))?(?:[\\s:=\\u2014\\u2013\\-~≈•]+)?(\\d{1,3}(?:[.,]\\d{1,2})?)(?:\\s*[-–—]\\s*(\\d{1,3}(?:[.,]\\d{1,2})?))?(?:\\s*(?:см|cm)(?![${WORD_CHAR_CLASS}]))?`,
     'gi'
 );
 const INSOLE_PREFIX_RE = new RegExp(
@@ -736,10 +751,15 @@ export function parseCanonicalMeasurements(rawDescription) {
         const entry = PATTERN_LOOKUP.get(termRaw.toLowerCase());
         if (!entry) continue;
 
+        // Диапазон «55-56» показываем целиком, если верхняя граница правдоподобна
+        const rangeTo = match[4] ? Number.parseFloat(match[4].replace(',', '.')) : NaN;
+        const value = Number.isFinite(rangeTo) && rangeTo > numVal && rangeTo <= 350
+            ? `${valueRaw.replace(',', '.')}–${match[4].replace(',', '.')}`
+            : valueRaw.replace(',', '.');
         found.push({
             key: entry.key,
             qualifier: entry.qualifier || null,
-            value: valueRaw.replace(',', '.')
+            value
         });
         matchedSpans.push([startIdx, endIdx]);
     }
