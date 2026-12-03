@@ -147,6 +147,8 @@ let tickTimer = null;
 /** Ключ последней подгонки: меняется только при смене текста по длине, языка или ширины названия. */
 let fitKey = '';
 let started = false;
+/** Ленивый CSS табло загружен — без него плашку не показываем (не мигнёт голым текстом). */
+let cssReady = false;
 
 function isDesktop() {
     try {
@@ -159,7 +161,7 @@ function isDesktop() {
 /** @param {HTMLElement} el */
 function render(el) {
     const st = newYearState();
-    if (st.mode === 'off' || !isDesktop()) {
+    if (st.mode === 'off' || !isDesktop() || !cssReady) {
         el.hidden = true;
         return st;
     }
@@ -229,17 +231,32 @@ function schedule() {
     tickTimer = setTimeout(schedule, st.mode === 'greeting' ? 60_000 : delay);
 }
 
+/** @type {Promise<unknown> | null} */
+let cssPromise = null;
+/** Стили табло лежат в ленивом css/lazy-newyear.css: грузим только на ПК, когда отсчёт виден. */
+function start() {
+    if (!isDesktop()) { schedule(); return; }
+    if (!cssPromise) {
+        cssPromise = import('../../css/lazy-newyear.css').then(
+            () => { cssReady = true; fitKey = ''; },
+            () => { cssPromise = null; }
+        );
+    }
+    cssPromise.then(schedule);
+}
+
 /** Запускает отсчёт (вызывается из app.js). */
 export function initNewYearCountdown() {
     if (started || typeof document === 'undefined') return;
     const el = document.getElementById('nyCountdown');
     if (!el) return;
+    if (newYearState().mode === 'off') return; // вне сезона ничего не грузим
     started = true;
-    schedule();
+    start();
     document.addEventListener('visibilitychange', schedule);
     try {
         const mq = window.matchMedia(DESKTOP_QUERY);
-        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', schedule);
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', start);
     } catch {}
     onAppEvent('nisha:language-changed', () => { fitKey = ''; schedule(); });
     // Шрифт логотипа догружается / окно меняет размер — подгоняем заново
