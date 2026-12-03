@@ -414,7 +414,8 @@
       "author_fallback": "Customer",
       "new_review_notif": "NISHA STORE | New review ⭐",
       "zoom_photo_title": "Zoom photo",
-      "open_item_title": "Open item"
+      "open_item_title": "Open item",
+      "open_review_title": "Read the full review"
     },
     "profile": {
       "google_login": "SIGN IN WITH GOOGLE",

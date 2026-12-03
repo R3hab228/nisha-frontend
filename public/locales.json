@@ -415,7 +415,8 @@
         "author_fallback": "Покупець",
         "new_review_notif": "NISHA STORE | Новий відгук ⭐",
         "zoom_photo_title": "Збільшити фото",
-        "open_item_title": "Відкрити товар"
+        "open_item_title": "Відкрити товар",
+        "open_review_title": "Читати відгук повністю"
       },
       "profile": {
         "google_login": "УВІЙТИ ЧЕРЕЗ GOOGLE",
@@ -1146,7 +1147,8 @@
         "author_fallback": "Покупатель",
         "new_review_notif": "NISHA STORE | Новый отзыв ⭐",
         "zoom_photo_title": "Увеличить фото",
-        "open_item_title": "Открыть товар"
+        "open_item_title": "Открыть товар",
+        "open_review_title": "Читать отзыв полностью"
       },
       "profile": {
         "google_login": "ВОЙТИ ЧЕРЕЗ GOOGLE",
@@ -1877,7 +1879,8 @@
         "author_fallback": "Customer",
         "new_review_notif": "NISHA STORE | New review ⭐",
         "zoom_photo_title": "Zoom photo",
-        "open_item_title": "Open item"
+        "open_item_title": "Open item",
+        "open_review_title": "Read the full review"
       },
       "profile": {
         "google_login": "SIGN IN WITH GOOGLE",

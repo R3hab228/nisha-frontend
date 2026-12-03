@@ -15,8 +15,76 @@ import {
 } from '../core/runtime-env.js';
 import { bindPhotoSwipeBackGesture } from '../ui/back-gesture.js';
 import { formatReviewAuthor } from './review-author.js';
+import { closeReviewDetail, openReviewDetail } from './review-detail.js';
 
 const _failedReviewImages = new Set();
+
+/** Отзывы в том порядке, в каком они нарисованы (для окна полного отзыва). @type {any[]} */
+let _renderedReviews = [];
+
+/**
+ * Окно полного отзыва для карточки.
+ * @param {HTMLElement} card
+ */
+function openReviewCardDetail(card) {
+    const rev = _renderedReviews[Number(card.getAttribute('data-review-idx'))];
+    if (!rev) return;
+    const sanitizeFn = resolveAction('sanitizeText');
+    const escAttrFn = resolveAction('escapeAttr');
+    /** @param {any} v */
+    const escText = (v) => (sanitizeFn ? sanitizeFn(v) : escapeHtmlSafe(v));
+    /** @param {any} v */
+    const escAttr = (v) => (escAttrFn ? escAttrFn(v) : escapeAttrSafe(v));
+
+    const revDateMs = Date.parse(rev.created_at);
+    const author = formatReviewAuthor(rev.user_name) || tSafe('reviews_modal.author_fallback', 'Покупатель');
+    const revImg = rev.item_image ? sanitizeSafeReviewMediaUrl(toCDN(rev.item_image)) : '';
+    openReviewDetail({
+        authorHtml: escText(author),
+        dateText: escText(Number.isFinite(revDateMs) ? reviewDateFormatter.format(revDateMs) : ''),
+        textHtml: escText(String(rev.text || '').trim()),
+        imgSrc: revImg && !_failedReviewImages.has(revImg) ? escAttr(revImg) : '',
+        itemIdAttr: rev.item_id ? escAttr(rev.item_id) : '',
+        zoomTitle: escAttr(tSafe('reviews_modal.zoom_photo_title', 'Увеличить фото')),
+        openItemLabel: escText(tSafe('reviews_modal.open_item_title', 'Открыть товар')),
+        closeLabel: escAttr(tSafe('common.close', 'Закрыть'))
+    }, card, /** @type {HTMLElement | null} */ (card.closest('.modal-overlay')));
+}
+
+/**
+ * Клик (или Enter/пробел) по карточке открывает отзыв целиком.
+ * Имя-ссылка на товар и миниатюра работают как раньше.
+ * @param {HTMLElement} container
+ */
+function bindReviewCardDetail(container) {
+    if (container.dataset.reviewDetailBound === '1') return;
+    container.dataset.reviewDetailBound = '1';
+    // Окно отзывов закрылось (кнопкой «назад», жестом и т.п.) — убираем и окно отзыва
+    const modal = container.closest('.modal-overlay');
+    if (modal && typeof MutationObserver === 'function') {
+        new MutationObserver(() => {
+            if (!modal.classList.contains('is-open')) closeReviewDetail();
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
+    container.addEventListener('click', (e) => {
+        const target = /** @type {Element | null} */ (e.target);
+        if (!target || typeof target.closest !== 'function') return;
+        if (target.closest('[data-action]')) return;
+        const card = /** @type {HTMLElement | null} */ (target.closest('.review-card-ui[data-review-idx]'));
+        if (!card) return;
+        // Человек выделял текст мышью — окно не открываем
+        const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+        if (sel && !sel.isCollapsed && sel.anchorNode && card.contains(sel.anchorNode)) return;
+        openReviewCardDetail(card);
+    });
+    container.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const target = /** @type {Element | null} */ (e.target);
+        if (!target || typeof target.matches !== 'function' || !target.matches('.review-card-ui[data-review-idx]')) return;
+        e.preventDefault();
+        openReviewCardDetail(/** @type {HTMLElement} */ (target));
+    });
+}
 
 /** @param {any} u */
 const toCDN = (u) => {
@@ -116,7 +184,10 @@ async function openReviewsModal() {
         const escHtmlFn = resolveAction('escapeHtml');
         const escAttrFn = resolveAction('escapeAttr');
         let html = ''; 
-        data.forEach((/** @type {any} */ rev) => {
+        _renderedReviews = data;
+        const openReviewTitle = tSafe('reviews_modal.open_review_title', 'Читать отзыв полностью');
+        const safeOpenReviewTitle = escAttrFn ? escAttrFn(openReviewTitle) : escapeAttrSafe(openReviewTitle);
+        data.forEach((/** @type {any} */ rev, /** @type {number} */ revIdx) => {
             const revDateMs = Date.parse(rev.created_at);
             const date = Number.isFinite(revDateMs) ? reviewDateFormatter.format(revDateMs) : '';
             const safeText = sanitizeFn ? sanitizeFn(rev.text) : escapeHtmlSafe(rev.text);
@@ -138,7 +209,7 @@ async function openReviewsModal() {
             const productLinkAction = rev.item_id ? `data-action="open-product" data-id="${safeItemIdAttr}" title="${safeOpenItemTitle}"` : '';
 
             html += `
-            <div class="review-card-ui">
+            <div class="review-card-ui review-card-ui--openable" data-review-idx="${revIdx}" tabindex="0" aria-haspopup="dialog" aria-label="${safeOpenReviewTitle}: ${safeName}">
                 <div class="review-head">
                     <div class="review-head-meta">
                         <span class="${nameClass}" ${productLinkAction}>${safeName}</span>
@@ -150,6 +221,7 @@ async function openReviewsModal() {
             </div>`;
         });
         container.innerHTML = html;
+        bindReviewCardDetail(container);
         if (typeof container.querySelectorAll === 'function') {
             container.querySelectorAll('.review-item-thumb').forEach((thumbImg) => {
                 thumbImg.addEventListener('error', () => {
