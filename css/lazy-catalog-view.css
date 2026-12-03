@@ -110,10 +110,11 @@
 }
 .items-grid.is-list-view .item-card:nth-child(even) { background-color: #141414; }
 .items-grid.is-list-view .item-card:last-child { border-bottom: 0; }
-/* Наведение — синяя строка выделения Win95 */
-.items-grid.is-list-view .item-card:hover { background-color: #0b2a52; box-shadow: none; }
+/* Наведение — зелёная рамка, как у карточек в плитке (внутренняя: строка не сдвигается) */
+.items-grid.is-list-view .item-card:hover,
+.items-grid.is-list-view .item-card.is-pressed { box-shadow: inset 0 0 0 1px var(--accent-green), inset 0 0 12px color-mix(in srgb, var(--accent-green) 14%, transparent); }
 .items-grid.is-list-view .item-card:hover .item-title { color: #fff; }
-.items-grid.is-list-view .item-card.is-pressed { scale: none; background-color: #000080; }
+.items-grid.is-list-view .item-card.is-pressed { scale: none; }
 
 .items-grid.is-list-view .item-info,
 .items-grid.is-list-view .item-footer { display: contents; }
