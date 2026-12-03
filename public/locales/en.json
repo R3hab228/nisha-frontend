@@ -715,11 +715,11 @@
     },
     "screensaver": {
       "hint": "Move the mouse or press any key"
+    },
+    "newyear": {
+      "until": "COUNTDOWN TO {{year}}",
+      "days_short": "d",
+      "happy": "HAPPY NEW YEAR {{year}}!"
     }
-  },
-  "newyear": {
-    "until": "NEW YEAR {{year}} IN",
-    "days_short": "d",
-    "happy": "HAPPY NEW YEAR {{year}}!"
   }
 }

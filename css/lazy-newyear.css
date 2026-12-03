@@ -1,19 +1,17 @@
 /* ==========================================================================
    ОТСЧЁТ ДО НОВОГО ГОДА — ленивый файл: грузит js/ui/newyear-countdown.js только
    в декабре / первую неделю января на ПК, основной CSS не растёт.
-   Маленькие перекидные часы: подпись с линиями, цифры в плитках, во всю ширину «[ NISHA ]».
-   Все размеры в em — JS подгоняет один --ny-font, и всё масштабируется вместе.
+   Маленькое окошко Win95: полоса заголовка как у окон каталога, внутри — вдавленное
+   чёрное табло с красными семисегментными цифрами (несгоревшие сегменты чуть видны).
+   Ширина — ровно «[ NISHA ]»; размеры в em, JS подгоняет один --ny-font.
    ========================================================================== */
 .ny-countdown {
-    --ny-red: #ff3b3b;
-    --ny-glow: rgba(255, 40, 40, 0.55);
-    --ny-tile-top: #2a0a0f;
-    --ny-tile-bottom: #1a0508;
-    --ny-tile-edge: rgba(255, 70, 70, 0.4);
+    --ny-red: #ff2a2a;
+    --ny-glow: #ff0000;
+    --ny-bar: #002244;
+    --ny-ghost: 0.1;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    row-gap: 0.3em;
     box-sizing: border-box;
     width: var(--ny-width, auto);
     margin-left: var(--ny-offset, 0px);
@@ -22,86 +20,106 @@
     line-height: 1;
     white-space: nowrap;
     user-select: none;
-    color: var(--ny-red);
+    background: #0b0b0b;
+    border: 2px solid;
+    border-color: #6b6b6b #1f1f1f #1f1f1f #6b6b6b;
+    box-shadow: 3px 3px 0 #000;
 }
 .ny-countdown[hidden] { display: none; }
 /* Пока логотип «печатается», строка ещё не подогнана — не показываем, чтобы не прыгала */
 .ny-countdown:not(.is-fitted):not(.is-greeting) { visibility: hidden; }
 
-/* Подпись: — ДО НОВОГО 2027 — */
+/* Полоса заголовка: подпись + декоративная кнопка «×» */
 .ny-countdown .ny-label {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.6em;
-    font-size: 0.58em;
+    padding: 0.22em 0.25em 0.22em 0.55em;
+    background: var(--ny-bar);
+    border-bottom: 1px solid #1f1f1f;
+    color: #fff;
+    font-size: 0.46em;
     font-weight: bold;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    opacity: 0.9;
 }
-.ny-countdown .ny-label::before,
 .ny-countdown .ny-label::after {
-    content: '';
-    flex: 1 1 0;
-    min-width: 0.8em;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--ny-red));
-    opacity: 0.55;
+    content: '×';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.25em;
+    box-sizing: border-box;
+    background: #c0c0c0;
+    color: #000;
+    border: 1px solid;
+    border-color: #fff #404040 #404040 #fff;
+    box-shadow: inset -1px -1px 0 #808080;
+    font-size: 1em;
+    letter-spacing: 0;
 }
-.ny-countdown .ny-label::after { background: linear-gradient(270deg, transparent, var(--ny-red)); }
 
-/* Цифры в плитках */
+/* Вдавленное табло */
 .ny-countdown .ny-time {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
+    margin: 0.16em;
+    padding: 0.14em 0.25em;
+    background: #000;
+    border: 1px solid;
+    border-color: #1f1f1f #6b6b6b #6b6b6b #1f1f1f;
+    color: var(--ny-red);
 }
-.ny-countdown .ny-num {
-    position: relative;
-    display: inline-block;
-    padding: 0.16em 0.22em 0.12em;
-    border-radius: 0.2em;
-    background: linear-gradient(180deg, var(--ny-tile-top) 0 50%, var(--ny-tile-bottom) 50% 100%);
-    box-shadow: inset 0 0 0 1px var(--ny-tile-edge), 0 0.1em 0 #000;
-    letter-spacing: 0.06em;
-    text-shadow: 0 0 0.35em var(--ny-glow);
-    transform-origin: 50% 50%;
+.ny-countdown .ny-num { display: inline-flex; gap: 0.08em; }
+.ny-countdown .ny-digit {
+    display: block;
+    width: 0.68em;
+    height: 1.1em;
+    overflow: visible;
+    transform: skewX(-6deg);
 }
-/* Щель посередине плитки, как у перекидных часов */
-.ny-countdown .ny-num::after {
-    content: '';
-    position: absolute;
-    left: 1px;
-    right: 1px;
-    top: 50%;
-    height: 1px;
-    background: rgba(0, 0, 0, 0.6);
-}
+.ny-countdown .ny-seg { fill: var(--ny-red); opacity: var(--ny-ghost); }
+.ny-countdown .ny-seg.is-on { opacity: 1; filter: drop-shadow(0 0 1.2px var(--ny-glow)); }
 .ny-countdown .ny-unit {
     align-self: flex-end;
-    margin: 0 0.55em 0.1em 0.18em;
-    font-size: 0.6em;
-    opacity: 0.8;
+    margin: 0 0.45em 0 0.14em;
+    font-size: 0.55em;
+    font-weight: bold;
+    line-height: 1;
 }
+/* Двоеточие — две светящиеся точки */
 .ny-countdown .ny-colon {
-    margin: 0 0.14em;
-    text-shadow: 0 0 0.35em var(--ny-glow);
+    position: relative;
+    width: 0.32em;
+    height: 1.1em;
+}
+.ny-countdown .ny-colon::before,
+.ny-countdown .ny-colon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 0.12em;
+    height: 0.12em;
+    margin-left: -0.06em;
+    background: var(--ny-red);
+    box-shadow: 0 0 1.2px var(--ny-glow);
     transition: opacity 0.15s linear;
 }
-.ny-countdown.is-odd .ny-colon { opacity: 0.25; }
+.ny-countdown .ny-colon::before { top: 0.3em; }
+.ny-countdown .ny-colon::after { top: 0.7em; }
+.ny-countdown.is-odd .ny-colon::before,
+.ny-countdown.is-odd .ny-colon::after { opacity: var(--ny-ghost); }
 @media (prefers-reduced-motion: reduce) {
-    .ny-countdown.is-odd .ny-colon { opacity: 1; }
+    .ny-countdown.is-odd .ny-colon::before,
+    .ny-countdown.is-odd .ny-colon::after { opacity: 1; }
 }
 
-/* 1–7 января: поздравление вместо цифр */
-.ny-countdown.is-greeting .ny-label {
-    font-size: 0.85em;
-    letter-spacing: 0.1em;
-    opacity: 1;
-    text-shadow: 0 0 0.35em var(--ny-glow);
-}
+/* 1–7 января: поздравление в заголовке, табло не нужно */
+.ny-countdown.is-greeting .ny-time { display: none; }
+.ny-countdown.is-greeting .ny-label { font-size: 0.75em; border-bottom: 0; }
 @media not all and (hover: hover) and (pointer: fine) and (min-width: 900px) {
     .ny-countdown { display: none !important; }
 }

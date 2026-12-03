@@ -56,3 +56,18 @@ describe('табло отсчёта', () => {
         expect(tokenizeCountdown('')).toEqual([]);
     });
 });
+
+describe('переводы отсчёта', () => {
+    it('ключи newyear лежат внутри translation во всех языках (иначе i18next их не видит)', async () => {
+        const fs = await import('node:fs');
+        for (const lang of ['ua', 'ru', 'en']) {
+            for (const file of [`locales/${lang}.json`, `public/locales/${lang}.json`]) {
+                const data = JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+                expect(data.newyear, file).toBeUndefined();
+                expect(data.translation.newyear.until, file).toContain('{{year}}');
+                expect(data.translation.newyear.happy, file).toContain('{{year}}');
+                expect(data.translation.newyear.days_short, file).toBeTruthy();
+            }
+        }
+    });
+});

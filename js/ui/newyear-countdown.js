@@ -76,8 +76,59 @@ export function tokenizeCountdown(text) {
     return out;
 }
 
+/** Семисегментные цифры (как на электронных часах Win95-эпохи): сегменты a–g. */
+export const SEGMENTS_BY_DIGIT = /** @type {Record<string, string>} */ ({
+    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg',
+    5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'
+});
+/** Контуры сегментов в рамке 12×20 */
+const SEGMENT_POINTS = /** @type {Record<string, string>} */ ({
+    a: '2.4,0.8 9.6,0.8 8.4,2.4 3.6,2.4',
+    b: '10.8,1.9 10.8,9.3 9.3,8.5 9.3,3.5',
+    c: '10.8,10.7 10.8,18.1 9.3,16.5 9.3,11.5',
+    d: '3.6,17.6 8.4,17.6 9.6,19.2 2.4,19.2',
+    e: '1.2,10.7 2.7,11.5 2.7,16.5 1.2,18.1',
+    f: '1.2,1.9 2.7,3.5 2.7,8.5 1.2,9.3',
+    g: '2.6,10 3.6,9.2 8.4,9.2 9.4,10 8.4,10.8 3.6,10.8'
+});
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** @returns {SVGSVGElement} одна цифра: все 7 сегментов, горящие с классом is-on */
+function makeDigit() {
+    const svg = /** @type {SVGSVGElement} */ (document.createElementNS(SVG_NS, 'svg'));
+    svg.setAttribute('viewBox', '0 0 12 20');
+    svg.setAttribute('class', 'ny-digit');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const [name, points] of Object.entries(SEGMENT_POINTS)) {
+        const seg = document.createElementNS(SVG_NS, 'polygon');
+        seg.setAttribute('points', points);
+        seg.setAttribute('class', 'ny-seg');
+        seg.dataset.seg = name;
+        svg.appendChild(seg);
+    }
+    return svg;
+}
+
+/** @param {SVGSVGElement} svg @param {string} ch */
+function setDigit(svg, ch) {
+    const on = SEGMENTS_BY_DIGIT[ch] || '';
+    for (const seg of /** @type {NodeListOf<SVGElement>} */ (svg.querySelectorAll('.ny-seg'))) {
+        seg.classList.toggle('is-on', on.includes(seg.dataset.seg || '-'));
+    }
+}
+
+/** @param {HTMLElement} span @param {string} value */
+function setNumber(span, value) {
+    if (span.dataset.v === value) return;
+    span.dataset.v = value;
+    while (span.children.length < value.length) span.appendChild(makeDigit());
+    while (span.children.length > value.length) span.lastElementChild?.remove();
+    [...value].forEach((ch, i) => setDigit(/** @type {SVGSVGElement} */ (span.children[i]), ch));
+}
+
 /**
- * Рисует цифры табло (только textContent / span, без HTML-строк).
+ * Рисует табло (только createElement / textContent, без HTML-строк).
+ * Для экранных чтецов — aria-label с обычным текстом.
  * @param {HTMLElement} time
  * @param {string} text
  */
@@ -87,41 +138,25 @@ function paintTime(time, text) {
     time.dataset.text = text;
     time.setAttribute('aria-label', text);
     const tokens = tokenizeCountdown(text);
-    // Та же раскладка (обычная секунда) — меняем только изменившиеся плитки и «перекидываем» их
-    const sameShape = prev && tokenizeCountdown(prev).map((t) => t.kind + t.text.length).join() === tokens.map((t) => t.kind + t.text.length).join();
-    if (sameShape) {
-        const nums = time.querySelectorAll('.ny-num');
+    // Та же раскладка (обычная секунда) — только зажигаем/гасим сегменты
+    const shape = (/** @type {string} */ s) => tokenizeCountdown(s).map((t) => (t.kind === 'num' ? `n${t.text.length}` : t.kind + t.text)).join();
+    if (prev && shape(prev) === shape(text)) {
+        const nums = /** @type {NodeListOf<HTMLElement>} */ (time.querySelectorAll('.ny-num'));
         let i = 0;
-        for (const t of tokens) {
-            if (t.kind !== 'num') continue;
-            const span = /** @type {HTMLElement | undefined} */ (nums[i++]);
-            if (span && span.textContent !== t.text) { span.textContent = t.text; flip(span); }
-        }
+        for (const t of tokens) if (t.kind === 'num' && nums[i]) setNumber(nums[i++], t.text);
         return;
     }
     const frag = document.createDocumentFragment();
-    for (const t of tokenizeCountdown(text)) {
-        if (t.kind === 'space') { frag.appendChild(document.createTextNode(' ')); continue; }
+    for (const t of tokens) {
+        if (t.kind === 'space') continue;
         const span = document.createElement('span');
         span.className = `ny-${t.kind}`;
-        span.textContent = t.text;
-        if (t.kind !== 'num') span.setAttribute('aria-hidden', 'true');
+        span.setAttribute('aria-hidden', 'true');
+        if (t.kind === 'num') setNumber(span, t.text);
+        else if (t.kind === 'unit') span.textContent = t.text;
         frag.appendChild(span);
     }
     time.replaceChildren(frag);
-}
-
-/** Короткий «переброс» плитки при смене цифры (без анимации, если человек её отключил). */
-function flip(/** @type {HTMLElement} */ span) {
-    try {
-        if (typeof span.animate !== 'function') return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (document.documentElement.classList.contains('low-power-mode')) return;
-        span.animate(
-            [{ transform: 'scaleY(0.15)', filter: 'brightness(1.8)' }, { transform: 'scaleY(1)', filter: 'brightness(1)' }],
-            { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
-        );
-    } catch {}
 }
 
 /** Размер шрифта, при котором строка ровно во всю ширину «[ NISHA ]» (между этими границами). */
@@ -235,10 +270,14 @@ function fitToTitle(el, label, time) {
     fitKey = key;
     const cs = getComputedStyle(el);
     const font = Number.parseFloat(cs.fontSize) || 13;
-    // Подпись — отдельной строкой сверху, во всю ширину подгоняем строку плиток
-    const tiles = [...time.children].reduce((w, c) => w + c.getBoundingClientRect().width
-        + (Number.parseFloat(getComputedStyle(c).marginLeft) || 0) + (Number.parseFloat(getComputedStyle(c).marginRight) || 0), 0);
-    el.style.setProperty('--ny-font', `${fitFontPx(avail, tiles, font)}px`);
+    // Окошко Win95: рамки в px не масштабируются, всё остальное (цифры, поля табло) — в em
+    const px = (/** @type {CSSStyleDeclaration} */ st, /** @type {string[]} */ keys) => keys.reduce((sum, k) => sum + (Number.parseFloat(/** @type {any} */ (st)[k]) || 0), 0);
+    const ts = getComputedStyle(time);
+    const fixed = px(cs, ['borderLeftWidth', 'borderRightWidth']) + px(ts, ['borderLeftWidth', 'borderRightWidth']);
+    const digits = [...time.children].reduce((w, c) => w + c.getBoundingClientRect().width
+        + px(getComputedStyle(c), ['marginLeft', 'marginRight']), 0);
+    const need = digits + px(ts, ['paddingLeft', 'paddingRight', 'marginLeft', 'marginRight']);
+    el.style.setProperty('--ny-font', `${fitFontPx(avail - fixed, need, font)}px`);
     el.style.setProperty('--ny-width', `${Math.round(avail)}px`);
     el.style.setProperty('--ny-offset', `${Math.round(ink.left)}px`);
     el.classList.add('is-fitted');

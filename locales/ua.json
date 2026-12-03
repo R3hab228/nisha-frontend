@@ -715,11 +715,11 @@
     },
     "screensaver": {
       "hint": "Поворушіть мишею або натисніть будь-яку клавішу"
+    },
+    "newyear": {
+      "until": "ДО НОВОГО {{year}}",
+      "days_short": "д",
+      "happy": "З НОВИМ {{year}} РОКОМ!"
     }
-  },
-  "newyear": {
-    "until": "ДО НОВОГО {{year}}",
-    "days_short": "д",
-    "happy": "З НОВИМ {{year}} РОКОМ!"
   }
 }
