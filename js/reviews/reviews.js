@@ -14,6 +14,7 @@ import {
     tSafe
 } from '../core/runtime-env.js';
 import { bindPhotoSwipeBackGesture } from '../ui/back-gesture.js';
+import { formatReviewAuthor } from './review-author.js';
 
 const _failedReviewImages = new Set();
 
@@ -119,7 +120,8 @@ async function openReviewsModal() {
             const revDateMs = Date.parse(rev.created_at);
             const date = Number.isFinite(revDateMs) ? reviewDateFormatter.format(revDateMs) : '';
             const safeText = sanitizeFn ? sanitizeFn(rev.text) : escapeHtmlSafe(rev.text);
-            const safeName = sanitizeFn ? sanitizeFn(rev.user_name) : escapeHtmlSafe(rev.user_name);
+            const authorLabel = formatReviewAuthor(rev.user_name) || tSafe('reviews_modal.author_fallback', 'Покупатель');
+            const safeName = sanitizeFn ? sanitizeFn(authorLabel) : escapeHtmlSafe(authorLabel);
             
             const revImg = rev.item_image ? sanitizeSafeReviewMediaUrl(toCDN(rev.item_image)) : '';
             const safeRevImg = escHtmlFn ? escHtmlFn(revImg) : escapeAttrSafe(revImg);
@@ -139,7 +141,7 @@ async function openReviewsModal() {
             <div class="review-card-ui">
                 <div class="review-head">
                     <div class="review-head-meta">
-                        <span class="${nameClass}" ${productLinkAction}>@${safeName}</span>
+                        <span class="${nameClass}" ${productLinkAction}>${safeName}</span>
                         <div class="review-date">${date}</div>
                     </div>
                     ${imgHtml}
@@ -604,9 +606,7 @@ function initReviewsRealtime(sb) {
                 }
 
                 // Форматируем имя и текст (с экранированием от XSS для DOM-тоста)
-                const rawName = (rev.user_name || '').trim();
-                const fallbackAuthor = tSafe('reviews_modal.author_fallback', 'Покупатель');
-                const author = rawName ? (rawName.startsWith('@') ? rawName : '@' + rawName) : fallbackAuthor;
+                const author = formatReviewAuthor(rev.user_name) || tSafe('reviews_modal.author_fallback', 'Покупатель');
                 const cleanText = (rev.text || '').replace(/\s+/g, ' ').trim();
                 const truncFn = resolveAction('safeTruncateText');
                 const snippet = truncFn
