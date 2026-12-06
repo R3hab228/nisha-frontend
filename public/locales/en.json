@@ -84,7 +84,7 @@
       "empty_desc": "You haven't added anything yet.",
       "add_more": "Add items for",
       "free_unlocked": "[ FREE SHIPPING UNLOCKED ]",
-      "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you for 2 hours."
+      "warning": "Until you place the order, someone else can buy this item. Once you order, we hold it for you until payment."
     },
     "footer": {
       "visitors": "TODAY:",
@@ -266,7 +266,7 @@
       "reg_success": "Registration successful! Check your email.",
       "new_items_toast": "New Items!!!",
       "sale_prefix": "🔥 SALE: ",
-      "reservation_expired": "Reservation expired: ",
+      "reservation_expired": "Back on sale: ",
       "back_in_stock": " back in stock!",
       "new_items_count": "+{{count}} new items in catalog",
       "new_item_fallback": "New item",
@@ -292,7 +292,7 @@
       "valid_phone": "Enter your full phone number (+380...)!"
     },
     "checkout": {
-      "desc": "Fill in shipping details. Once you place the order, the item is held for you for 2 hours.",
+      "desc": "Fill in shipping details. Once you place the order, the item is held for you until payment.",
       "name": "Full Name:",
       "phone": "Phone (REQUIRED):",
       "btn_otp": "Verify",
@@ -590,8 +590,8 @@
       "p1_2": "The «Safe Deal» badge guarantees: you do not risk the entire amount and pay the remaining balance via cash on delivery only after personal inspection and fitting at the post office.",
       "p1_3": "The catalog features both store archive items and items from independent sellers (Creators). All items are vintage (pre-owned) and sold «as is». Natural wear and tear is not considered a defect.",
       "h2": "[ 2. PLACING AN ORDER AND RESERVATION ]",
-      "p2_1": "After placing an order, it receives the <b>RESERVED</b> status for exactly <b>2 hours</b> to make a deposit or payment.",
-      "p2_2": "If the <b>200 UAH</b> deposit (or full payment) is not received within 2 hours, the reservation is automatically cancelled and the item returns to free sale.",
+      "p2_1": "After placing an order, it receives the <b>RESERVED</b> status: the item is held for you until the manager confirms your deposit or payment.",
+      "p2_2": "If the <b>200 UAH</b> deposit (or full payment) is not received, the manager may cancel the order and the item returns to free sale.",
       "p2_3": "The administration reserves the right to cancel an order in case of no contact with the buyer or suspicion of spam/fraud.",
       "h3": "[ 3. PAYMENT AND DELIVERY ]",
       "p3_1": "Delivery of orders is carried out exclusively by «Nova Poshta» at the buyer's expense.",
@@ -683,8 +683,8 @@
         "p2_2": "<b>2. 100% Prepayment:</b> optional full payment to avoid Nova Poshta money transfer fees (20 UAH + 2%).",
         "p2_3": "The <b>200 UAH</b> deposit is non-refundable if the parcel is refused, unclaimed, or cancelled after dispatch, as it covers round-trip shipping costs.",
         "h3": "[ 3. ITEM RESERVATION ]",
-        "p3_1": "Once placed, an order holds the item in <b>RESERVED</b> status for exactly <b>2 hours</b> to complete the deposit or full payment.",
-        "p3_2": "If payment is not received within 2 hours, the reservation expires automatically and the item returns to the catalog.",
+        "p3_1": "Once placed, an order holds the item in <b>RESERVED</b> status until the manager confirms your deposit or full payment.",
+        "p3_2": "If payment is not received, the manager may cancel the order and the item returns to the catalog.",
         "h4": "[ 4. CONTACTS & BUSINESS HOURS ]",
         "p4_1": "Order processing & support: <b>Mon–Sat, 10:00–22:00</b> (Kyiv time).",
         "p4_2": "Official support email: <b>nisha.store.ua@gmail.com</b> · Telegram support chat is available directly on the website."

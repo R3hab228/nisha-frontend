@@ -34,7 +34,7 @@ export function notifyItemStatusTransition(item, oldStatus, oldPrice, oldIsSale)
         if (oldStatus !== 'sold' && item.status === 'sold') {
             removeSoldItemFromCart(item.id, item.name);
         } else if (oldStatus === 'reserved' && item.status === 'available') {
-            const expPref = tSafe('messages.reservation_expired', 'Бронь истекла: ');
+            const expPref = tSafe('messages.reservation_expired', 'Снова в продаже: ');
             const backInStock = tSafe('messages.back_in_stock', ' снова в наличии!');
             globalThis.showToast(`${expPref}${item.name}${backInStock}`, 'info');
         }

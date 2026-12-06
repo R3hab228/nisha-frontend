@@ -35,17 +35,20 @@ const makeEl = (id, extra = {}) => {
 };
 
 describe('Бронь: одна понятная формулировка в корзине и в оформлении', () => {
-    it('корзина и форма говорят одно и то же: до оформления вещь свободна, после — 2 часа за покупателем', () => {
+    it('корзина и форма говорят одно и то же: до оформления вещь свободна, после — за покупателем до оплаты', () => {
         for (const lang of ['ua', 'ru', 'en']) {
             const { cart, checkout } = locales[lang];
-            expect(cart.warning, lang).toMatch(/2/);
-            expect(checkout.desc, lang).toMatch(/2/);
+            // Бронь без таймера: никаких «2 часа» — вещь держится до оплаты или отмены менеджером
+            expect(cart.warning, lang).not.toMatch(/2 (час|годин|hours)/);
+            expect(checkout.desc, lang).not.toMatch(/2 (час|годин|hours)/);
+            expect(cart.warning, lang).toMatch(/до оплат|until payment/);
+            expect(checkout.desc, lang).toMatch(/до оплат|until payment/);
             // Старые противоречивые формулировки ушли
             expect(cart.warning, lang).not.toMatch(/не заброньован|не забронирован|not reserved/i);
             expect(checkout.desc, lang).not.toMatch(/^.*(Бронь 2|Reserved for 2)/);
         }
-        expect(locales.ru.cart.warning).toMatch(/После оформления держим её за вами 2 часа/);
-        expect(locales.ru.checkout.desc).toMatch(/После оформления вещь закрепится за вами на 2 часа/);
+        expect(locales.ru.cart.warning).toMatch(/После оформления держим её за вами до оплаты/);
+        expect(locales.ru.checkout.desc).toMatch(/После оформления вещь закрепится за вами до оплаты/);
     });
 
     it('предупреждение в корзине — янтарное (информация), а не красное (ошибка)', () => {
