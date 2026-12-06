@@ -37,9 +37,9 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(csp).toContain("'inline-speculation-rules'");
         expect(csp).not.toMatch(/script-src[^;]*\shttps:\s/);
         expect(csp).not.toMatch(/worker-src[^;]*\shttps:/);
-        expect(csp).toMatch(/script-src[^;]*https:\/\/plausible\.io/);
-
-        expect(html).toContain('<script defer src="https://plausible.io/js/pa-IsJtnQu_ZBbpTLtjSuhRq.js"></script>');
+        // Plausible отключён: аналитику ведёт PostHog
+        expect(csp).not.toContain('plausible.io');
+        expect(html).not.toContain('plausible.io/js/');
         expect(html).not.toContain('window.plausible=window.plausible');
         expect(html).not.toContain('<link rel=preconnect href=https://cdn.jsdelivr.net');
         expect(html).not.toContain('cdn.jsdelivr.net');
