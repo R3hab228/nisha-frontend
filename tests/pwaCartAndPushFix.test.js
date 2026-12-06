@@ -15,7 +15,7 @@ describe('PWA Quick Action Cart Drawer, FAB Propose Hiding & Notification Permis
         styleCss = readProjectCss();
         cartJs = readCartSource();
         pwaJs = readPwaNetworkSource();
-        swJs = readFileSync(resolve(__dirname, '../sw.js'), 'utf-8');
+        swJs = readFileSync(resolve(__dirname, '../public/sw.js'), 'utf-8');
     });
 
     describe('1. Mobile Cart Drawer & Alignment Fixes', () => {
@@ -25,12 +25,24 @@ describe('PWA Quick Action Cart Drawer, FAB Propose Hiding & Notification Permis
         });
 
         it('style.css styles mobile .cart-dropdown as a fixed bottom drawer with rounded top borders and full 100vw width', () => {
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*position:\s*fixed\s*!important/);
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*bottom:\s*0\s*!important/);
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*width:\s*100vw\s*!important/);
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*border-radius:\s*18px 18px 0 0\s*!important/);
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-panel\s+\.cart-info\s*\{[^}]*position:\s*static\s*!important/);
-            expect(styleCss).toMatch(/@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-panel\.show\s+\.cart-dropdown\s*\{[^}]*width:\s*100vw\s*!important/);
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*position:\s*fixed\s*!important/
+            );
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*bottom:\s*0\s*!important/
+            );
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*width:\s*100vw\s*!important/
+            );
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-dropdown\s*\{[^}]*border-radius:\s*18px 18px 0 0\s*!important/
+            );
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-panel\s+\.cart-info\s*\{[^}]*position:\s*static\s*!important/
+            );
+            expect(styleCss).toMatch(
+                /@media\s*\(max-width:\s*900px\)[\s\S]*?\.cart-panel\.show\s+\.cart-dropdown\s*\{[^}]*width:\s*100vw\s*!important/
+            );
         });
 
         it('style.css hides .fab-propose completely when .cart-dropdown is active', () => {
@@ -47,7 +59,9 @@ describe('PWA Quick Action Cart Drawer, FAB Propose Hiding & Notification Permis
 
     describe('2. Notification Permission Persistence & Origin Filtering', () => {
         it('syncNotificationPermission in pwa-network.js persists permission to localStorage unconditionally', () => {
-            expect(pwaJs).toMatch(/function syncNotificationPermission\(\)\s*\{[\s\S]*?localStorage\.setItem\('nisha_notification_permission',\s*perm\);/);
+            expect(pwaJs).toMatch(
+                /function syncNotificationPermission\(\)\s*\{[\s\S]*?localStorage\.setItem\('nisha_notification_permission',\s*perm\);/
+            );
         });
 
         it('sw.js ignores pushes received on vercel.app preview origin and auto-unsubscribes', () => {
@@ -60,7 +74,9 @@ describe('PWA Quick Action Cart Drawer, FAB Propose Hiding & Notification Permis
         it('footer has pure black background and margin-bottom: 0 to prevent wrapper grey background leakage', () => {
             expect(styleCss).toMatch(/footer:not\(\.driver-popover-footer\)\s*\{[^}]*background-color:\s*#000000;/);
             expect(styleCss).toMatch(/footer:not\(\.driver-popover-footer\)\s*\{[^}]*margin-bottom:\s*0\s*!important;/);
-            expect(styleCss).toMatch(/footer:not\(\.driver-popover-footer\)\s*\{[^}]*padding:[^;]*calc\(120px \+ env\(safe-area-inset-bottom/);
+            expect(styleCss).toMatch(
+                /footer:not\(\.driver-popover-footer\)\s*\{[^}]*padding:[^;]*calc\(120px \+ env\(safe-area-inset-bottom/
+            );
         });
     });
     describe('4. Desktop Cart Dropdown Scroll Isolation (Overscroll Containment & Lenis Prevention)', () => {
@@ -71,8 +87,12 @@ describe('PWA Quick Action Cart Drawer, FAB Propose Hiding & Notification Permis
 
         it('index.html equips cartDropdown and cartDropdownList with data-lenis-prevent and data-no-pull', () => {
             const indexHtml = readFileSync(resolve(__dirname, '../index.html'), 'utf-8');
-            expect(indexHtml).toContain('id=cartDropdown class="cart-dropdown modal-window-style" data-lenis-prevent data-no-pull');
-            expect(indexHtml).toContain('id=cartDropdownList class="cart-dropdown-list no-pull" data-lenis-prevent data-no-pull');
+            expect(indexHtml).toContain(
+                'id=cartDropdown class="cart-dropdown modal-window-style" data-lenis-prevent data-no-pull'
+            );
+            expect(indexHtml).toContain(
+                'id=cartDropdownList class="cart-dropdown-list no-pull" data-lenis-prevent data-no-pull'
+            );
         });
 
         it('cart.js implements initCartScrollIsolation with wheel boundary traps to prevent page scrolling', () => {

@@ -4,9 +4,9 @@ on:
   push:
     # test-frontend: the same commit gets a green check BEFORE it is fast-forwarded into main,
     # so the required status check on main is already satisfied (no protection bypass).
-    branches: [ main, test-frontend ]
+    branches: [main, test-frontend]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: 📥 Checkout repository
         uses: actions/checkout@v7
+        with:
+          # Полная история нужна, чтобы Prettier проверял только файлы, изменённые в этом пуше/PR.
+          fetch-depth: 0
 
       - name: 🟢 Setup Node.js 22 LTS
         uses: actions/setup-node@v7
@@ -35,13 +38,37 @@ jobs:
       - name: ⚡ Verify Vite Build
         run: npm run build
 
-      - name: 🧪 Run Automated Tests (Vitest)
-        run: npm test
+      - name: 🧪 Run Automated Tests with Coverage (Vitest)
+        run: npm run test:coverage
+
+      - name: 📊 Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: 🧹 ESLint Code Quality Check
         run: npm run lint
 
-      - name: 🔷 TypeScript JSDoc Typecheck (@ts-check)
+      - name: 🎨 Prettier Check (changed files only)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Весь репозиторий пока не отформатирован: проверяем только то, что меняется,
+          # чтобы код выравнивался постепенно и не ломались тесты, сверяющие исходники строками.
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA" 2>/dev/null; then
+            echo "No base commit to diff against, skipping."
+            exit 0
+          fi
+          git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD > /tmp/changed.txt
+          if [ ! -s /tmp/changed.txt ]; then echo "No changed files."; exit 0; fi
+          cat /tmp/changed.txt
+          xargs -a /tmp/changed.txt npx prettier --check --ignore-unknown --no-error-on-unmatched-pattern
+
+      - name: 🔷 TypeScript JSDoc Typecheck (@ts-check, strict)
         run: npm run typecheck
 
       - name: 🔐 Production Dependencies Security Audit
