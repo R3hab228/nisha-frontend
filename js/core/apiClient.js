@@ -12,6 +12,7 @@
 import { trackBusy } from './busy-cursor.js';
 import { invokeAction, registerActions } from './action-registry.js';
 import { getRuntimeSiteLang, tSafe } from './runtime-env.js';
+import { reportSilentError } from './report-error.js';
 
 const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
     const DEFAULT_TIMEOUT_MS = 12000;
@@ -314,7 +315,10 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
                         }
                     }
                 }
-            } catch {}
+            } catch (authErr) {
+                // Запрос уйдёт без токена: сервер ответит 401, но причину важно видеть.
+                reportSilentError(authErr, { action: 'api_attach_auth_token' });
+            }
         }
 
         if (isUpload && options.idempotencyKey && !headers.has('X-Idempotency-Key')) {

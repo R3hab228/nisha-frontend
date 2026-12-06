@@ -23,6 +23,7 @@ import { nudgePhoneVerification } from './checkout-phone-gate.js';
 import { hasAction, invokeAction, registerActions, resolveAction } from '../core/action-registry.js';
 import { getRuntimeUser, getRuntimeProfile, getRuntimeFingerprint, getRuntimeStorage, getRuntimeSiteLang, tSafe } from '../core/runtime-env.js';
 import { clearAllBargainState } from '../core/bargain-storage.js';
+import { reportSilentError } from '../core/report-error.js';
 
 /**
  * Нормализует телефон к международному формату `+380...`.
@@ -304,7 +305,11 @@ export async function executeOrderFinal(emailToSave) {
 
         let cityRef = (typeof window !== 'undefined' && window.selectedCityRef) || cartState.selectedCityRef;
         if (!cityRef && city) {
-            try { cityRef = await ensureCityRef(); } catch {}
+            try {
+                cityRef = await ensureCityRef();
+            } catch (npErr) {
+                reportSilentError(npErr, { action: 'checkout_np_city_ref' });
+            }
             if (!cityRef && city.length >= 2) {
                 cityRef = 'city_auto_' + _npNorm(city);
                 setSelectedCityRefState(cityRef);
@@ -313,7 +318,11 @@ export async function executeOrderFinal(emailToSave) {
 
         let branchRef = (typeof window !== 'undefined' && window.selectedBranchRef) || cartState.selectedBranchRef;
         if (!branchRef && branch) {
-            try { branchRef = await ensureBranchRef(branch); } catch {}
+            try {
+                branchRef = await ensureBranchRef(branch);
+            } catch (npErr) {
+                reportSilentError(npErr, { action: 'checkout_np_branch_ref' });
+            }
             if (!branchRef && branch.length >= 2) {
                 branchRef = 'branch_auto_' + _npNorm(branch);
                 setSelectedBranchRefState(branchRef);

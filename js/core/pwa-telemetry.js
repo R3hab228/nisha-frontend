@@ -450,12 +450,27 @@ export function captureError(err, context = {}) {
 }
 
 /**
+ * Reports a handled (swallowed) error to Sentry as a warning, without Telegram alerts.
+ * @param {any} err
+ * @param {object} [context={}]
+ */
+export function captureWarning(err, context = {}) {
+    if (!err) return;
+    if (typeof Sentry !== 'undefined' && Sentry.captureException) {
+        try {
+            Sentry.captureException(err, { level: 'warning', extra: sanitizeContext(context) });
+        } catch {}
+    }
+}
+
+/**
  * Binds window globals, error/rejection listeners, and deferred Sentry triggers.
  */
 export function initTelemetry() {
     if (typeof window === 'undefined') return;
     window.evaluateClientErrorSeverity = evaluateClientErrorSeverity;
     window.captureError = captureError;
+    window.captureWarning = captureWarning;
     window.reportError = captureError;
     window.__telemetry = {
         sendTelegramErrorAlert,
