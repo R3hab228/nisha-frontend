@@ -88,7 +88,7 @@ export function deleteSelectedOrders() {
     if (vtFn) vtFn(runUpdate);
     else runUpdate();
 
-    const toastFn = resolveAction('showToast') || (typeof showToast === 'function' ? showToast : null);
+    const toastFn = resolveAction('showToast') || (typeof globalThis.showToast === 'function' ? globalThis.showToast : null);
     if (toastFn) {
         const defaultMsg = `Видалено замовлень: ${selectedIds.length}`;
         const msg = tSafe('orders_modal.deleted_selected', { count: selectedIds.length, defaultValue: defaultMsg }, defaultMsg);

@@ -88,7 +88,7 @@ export async function submitOrder() {
 async function submitOrderInternal() {
     if (cartState.isOrderSubmitting) return;
     if (getActiveCart().length === 0) {
-        if (typeof showToast === 'function') showToast(tSafe('messages.cart_empty', 'Корзина пуста!'), 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.cart_empty', 'Корзина пуста!'), 'error');
         if (hasAction('closeModal')) invokeAction('closeModal', 'checkoutModal');
         return;
     }
@@ -157,7 +157,7 @@ async function submitOrderInternal() {
     if (!name || name.length < 2) {
         trackAttempt('validation_failed', 'invalid_name');
         highlightFieldError(nameInput);
-        showToast?.(tSafe('messages.req_fields', 'Введите ваше имя (от 2 букв)!'), 'error');
+        globalThis.showToast?.(tSafe('messages.req_fields', 'Введите ваше имя (от 2 букв)!'), 'error');
         return;
     }
 
@@ -166,7 +166,7 @@ async function submitOrderInternal() {
     if (!phone || !isValidUAPhone) {
         trackAttempt('validation_failed', 'invalid_phone');
         highlightFieldError(phoneInput);
-        showToast?.(tSafe('messages.valid_phone', 'Введите полный номер телефона (+380...)!'), 'error');
+        globalThis.showToast?.(tSafe('messages.valid_phone', 'Введите полный номер телефона (+380...)!'), 'error');
         return;
     }
 
@@ -187,7 +187,7 @@ async function submitOrderInternal() {
         trackAttempt('validation_failed', 'missing_city');
         highlightFieldError(cityInput);
         const chooseCityMsg = tSafe('checkout.choose_city_from_dropdown', 'Выберите Город строго из выпадающего списка!');
-        showToast?.(chooseCityMsg, 'error');
+        globalThis.showToast?.(chooseCityMsg, 'error');
         return;
     }
 
@@ -208,7 +208,7 @@ async function submitOrderInternal() {
         trackAttempt('validation_failed', 'missing_branch');
         highlightFieldError(branchInput);
         const chooseBranchMsg = tSafe('checkout.choose_branch_from_dropdown', 'Выберите Отделение или Поштомат из выпадающего списка!');
-        showToast?.(chooseBranchMsg, 'error');
+        globalThis.showToast?.(chooseBranchMsg, 'error');
         return;
     }
 
@@ -242,7 +242,7 @@ export async function executeOrderFinal(emailToSave) {
     return await withCheckoutLock(async () => {
         if (cartState.isOrderSubmitting) return;
         if (getActiveCart().length === 0) {
-            if (typeof showToast === 'function') showToast(tSafe('messages.cart_empty', 'Корзина пуста!'), 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.cart_empty', 'Корзина пуста!'), 'error');
             if (hasAction('closeModal')) invokeAction('closeModal', 'checkoutModal');
             return;
         }
@@ -326,7 +326,7 @@ export async function executeOrderFinal(emailToSave) {
             const cityInput = document.getElementById('orderCity');
             highlightFieldError(cityInput);
             const chooseCityMsg = tSafe('checkout.choose_city_from_dropdown', 'Выберите Город строго из выпадающего списка!');
-            showToast?.(chooseCityMsg, 'error');
+            globalThis.showToast?.(chooseCityMsg, 'error');
             return;
         }
         if (!branch || !branchRef) {
@@ -335,7 +335,7 @@ export async function executeOrderFinal(emailToSave) {
             const branchInput = document.getElementById('orderBranch');
             highlightFieldError(branchInput);
             const chooseBranchMsg = tSafe('checkout.choose_branch_from_dropdown', 'Выберите Отделение или Поштомат из выпадающего списка!');
-            showToast?.(chooseBranchMsg, 'error');
+            globalThis.showToast?.(chooseBranchMsg, 'error');
             return;
         }
 
@@ -360,8 +360,8 @@ export async function executeOrderFinal(emailToSave) {
             let orderId = null;
             let finalTotalSum = currentCart.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
             let finalOrderItems = currentCart.map(i => {
-                const clone = (typeof deepClone === 'function')
-                    ? deepClone(i)
+                const clone = (typeof globalThis.deepClone === 'function')
+                    ? globalThis.deepClone(i)
                     : ((typeof structuredClone === 'function') ? structuredClone(i) : { ...i });
                 clone.currentPrice = clone.currentPrice !== undefined ? clone.currentPrice : clone.price;
                 return clone;
@@ -458,7 +458,7 @@ export async function executeOrderFinal(emailToSave) {
                     const timeoutFallbackMsg = isClientTimeout
                         ? tSafe('checkout.timeout_check_orders', 'Сервер долго отвечает. Проверьте раздел «Мои заказы», чтобы не создать дубль.')
                         : (errMsg || tSafe('checkout.validation_error', 'Ошибка проверки данных заказа'));
-                    showToast?.(timeoutFallbackMsg, 'error');
+                    globalThis.showToast?.(timeoutFallbackMsg, 'error');
                     return;
                 }
                 console.warn('[ЗАКАЗ] Серверный /api/create-order недоступен:', errMsg);
@@ -470,7 +470,7 @@ export async function executeOrderFinal(emailToSave) {
             if (!handledViaAtomicServer) {
                 cartState.isOrderSubmitting = false;
                 resetSubmitButton();
-                showToast?.(
+                globalThis.showToast?.(
                     tSafe('checkout.server_unavailable_check_orders', 'Сервер временно недоступен. Проверьте раздел «Мои заказы» и повторите попытку через минуту.'),
                     'error'
                 );
@@ -598,7 +598,7 @@ export async function executeOrderFinal(emailToSave) {
             const errMessage = err instanceof Error
                 ? err.message
                 : (err && typeof err === 'object' && 'message' in err ? String(/** @type {any} */ (err).message) : String(err));
-            showToast?.(orderErrPref + errMessage, 'error');
+            globalThis.showToast?.(orderErrPref + errMessage, 'error');
             btnSubmit.innerHTML = tSafe('checkout.btn_submit', 'ПОДТВЕРДИТЬ ЗАКАЗ');
             btnSubmit.style.pointerEvents = 'auto';
             btnSubmit.style.opacity = '1';

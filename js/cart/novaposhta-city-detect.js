@@ -192,7 +192,7 @@ export async function searchNPCity(query) {
         console.error('Ошибка поиска города НП', e);
         const cd = document.getElementById('cityDropdown');
         if (cd) cd.style.display = 'none';
-        showToast(tSafe('np.city_err', 'Ошибка поиска города'), 'error');
+        globalThis.showToast(tSafe('np.city_err', 'Ошибка поиска города'), 'error');
     }
 }
 
@@ -323,7 +323,7 @@ export async function autoDetectCity() {
                 'Pavlohrad': 'Павлоград', 'Pavlograd': 'Павлоград', 'Sievierodonetsk': 'Сєвєродонецьк', 'Severodonetsk': 'Сєвєродонецьк',
                 'Kamianets-Podilskyi': 'Кам\'янець-Подільський', 'Kamenets-Podolskiy': 'Кам\'янець-Подільський'
             };
-            let detectedCity = (typeof hasOwn === 'function' ? hasOwn(enToUaCities, data.city) : Object.hasOwn(enToUaCities, data.city))
+            let detectedCity = (typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(enToUaCities, data.city) : Object.hasOwn(enToUaCities, data.city))
                 ? enToUaCities[data.city]
                 : data.city;
             if (detectedCity === data.city && data.latitude && data.longitude) {
@@ -369,7 +369,7 @@ export async function autoDetectCity() {
                 hideNPDropdowns();
 
                 const locPrefix = tSafe('checkout.location_prefix', 'Локация: ');
-                showToast(`[GEO] ${locPrefix}${cityObj.MainDescription}`, 'success');
+                globalThis.showToast(`[GEO] ${locPrefix}${cityObj.MainDescription}`, 'success');
             } else {
                 cityInput.value = detectedCity;
                 cityInput.placeholder = originalPlaceholder;

@@ -284,7 +284,7 @@ function closeModal(id, e, options = {}) {
         if (typeof window !== 'undefined' && window._isSubmittingProposal) {
             resetSwipeCloseVisual(id);
             const waitMsg = tSafe('propose.wait_uploading', { defaultValue: '⏳ Заявка отправляется на сервер, подождите пару секунд...' });
-            if (typeof showToast === 'function') showToast(waitMsg, 'info');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(waitMsg, 'info');
             if (options && options.fromBackGesture) {
                 pushBackLayer({
                     key: `modal:${id}`,
@@ -564,13 +564,13 @@ function executeCloseModal(id, e, options = {}) {
                     invokeAction('resetOpenGraphTags');
                 }
                 const needsHistoryRender = !hasAction('hasPendingHistoryRender') || Boolean(invokeAction('hasPendingHistoryRender'));
-                if (needsHistoryRender && typeof renderHistory === 'function') {
-                    renderHistory();
+                if (needsHistoryRender && typeof globalThis.renderHistory === 'function') {
+                    globalThis.renderHistory();
                 }
             }
             invokeAction('checkPendingBroadcast');
-            if (typeof checkPendingBargainNotification === 'function') {
-                checkPendingBargainNotification();
+            if (typeof globalThis.checkPendingBargainNotification === 'function') {
+                globalThis.checkPendingBargainNotification();
             }
             if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
                 window.dispatchEvent(new CustomEvent('nisha:feed-idle'));

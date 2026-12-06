@@ -88,7 +88,7 @@ let _pendingBroadcastIntervalId = null;
 function hasQueuedNotifications() {
     const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
     const hasPendingBargain = Boolean(
-        typeof checkPendingBargainNotification === 'function' &&
+        typeof globalThis.checkPendingBargainNotification === 'function' &&
         (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
     );
     return hasPendingBroadcast || hasPendingBargain;
@@ -98,7 +98,7 @@ function runPendingNotificationsTick() {
     if (document.hidden) return;
     const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
     const hasPendingBargain = Boolean(
-        typeof checkPendingBargainNotification === 'function' &&
+        typeof globalThis.checkPendingBargainNotification === 'function' &&
         (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
     );
     if (!hasPendingBroadcast && !hasPendingBargain) {
@@ -112,7 +112,7 @@ function runPendingNotificationsTick() {
         checkPendingBroadcast();
     }
     if (hasPendingBargain) {
-        checkPendingBargainNotification();
+        globalThis.checkPendingBargainNotification();
     }
     if (!hasQueuedNotifications()) {
         stopPendingBroadcastPolling();
@@ -452,8 +452,8 @@ document.addEventListener('keydown', function(e) {
                 const searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById('mainSearch'));
                 if (searchInput && activeEl !== searchInput) {
                     e.preventDefault();
-                    if (hasOpenModal && typeof closeModal === 'function') {
-                        if (hasOpenModal.id === 'productModal') closeModal('productModal');
+                    if (hasOpenModal && typeof globalThis.closeModal === 'function') {
+                        if (hasOpenModal.id === 'productModal') globalThis.closeModal('productModal');
                     }
                     invokeAction('playSound', 'menu', { kind: 'ui' }); searchInput.focus();
                     searchInput.select();

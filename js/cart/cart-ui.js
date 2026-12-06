@@ -166,7 +166,7 @@ export async function checkCartItemsAvailability() {
             if (unavailableNames.length > 0) {
                 const soldMsg = tSafe('messages.item_sold', 'Товар уже куплен');
                 const safeItemName = String(unavailableNames.at(0) || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-                showToast(`⚠️ ${soldMsg}: ${safeItemName}`, 'error');
+                globalThis.showToast(`⚠️ ${soldMsg}: ${safeItemName}`, 'error');
             }
         }
     } catch (e) {
@@ -204,7 +204,7 @@ export function renderCartItems() {
     `;
 
     currentCart.forEach((item, index) => {
-        const rawImgUrl = String(getOptimizedImg(item) || '').trim();
+        const rawImgUrl = String(globalThis.getOptimizedImg(item) || '').trim();
         const safeCssUrl = /^https?:\/\/|^\/(?!\/)/i.test(rawImgUrl)
             ? rawImgUrl.replaceAll("'", '%27').replaceAll('"', '%22').replaceAll('(', '%28').replaceAll(')', '%29')
             : '';
@@ -217,7 +217,7 @@ export function renderCartItems() {
             : '';
         const rowStyle = isSold ? 'opacity: 0.8; border-left: 3px solid #ff4444;' : '';
         const sizePrefix = tSafe('grid.size_prefix', 'Размер: ');
-        const priceLabel = typeof formatPrice === 'function' ? formatPrice(item.price) : `${item.price} ${getCurrency()}`;
+        const priceLabel = typeof globalThis.formatPrice === 'function' ? globalThis.formatPrice(item.price) : `${item.price} ${globalThis.getCurrency()}`;
 
         row.innerHTML = `
             <div class="swipe-background">
@@ -275,7 +275,7 @@ export function updateCartUI() {
         if (countEl) countEl.textContent = '0';
         if (hasAction('updateAppBadge')) invokeAction('updateAppBadge', 0);
         const totalEl = document.getElementById('cartTotal');
-        if (totalEl) totalEl.textContent = (typeof formatPrice === 'function') ? formatPrice(0) : ('0 ' + getCurrency());
+        if (totalEl) totalEl.textContent = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(0) : ('0 ' + globalThis.getCurrency());
         if (window.currentPromoDiscount || window.appliedPromoCode) resetPromoState();
         if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.syncFreeShippingUI === 'function') {
             window.analytics.syncFreeShippingUI(0);
@@ -350,7 +350,7 @@ export function updateCartUI() {
     }
 
     const totalEl = document.getElementById('cartTotal');
-    if (totalEl) totalEl.textContent = (typeof formatPrice === 'function') ? formatPrice(total) : (total + ' ' + getCurrency());
+    if (totalEl) totalEl.textContent = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(total) : (total + ' ' + globalThis.getCurrency());
 
     renderCartItems();
     if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.syncFreeShippingUI === 'function') {
@@ -377,7 +377,7 @@ export function toggleCartDropdown(e) {
             else panel.classList.remove('dropdown-open');
         }
         if (isActive) {
-            if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter(dropdown);
+            if (typeof globalThis.triggerModalTypewriter === 'function') globalThis.triggerModalTypewriter(dropdown);
             checkCartItemsAvailability();
             renderCartItems();
             maybePeekCartSwipe();
@@ -589,7 +589,7 @@ if (typeof window !== 'undefined') {
             const isArmed = diff > 120;
             if (isArmed !== cartSwipeArmed) {
                 cartSwipeArmed = isArmed;
-                if (isArmed && typeof triggerHaptic === 'function') triggerHaptic('light');
+                if (isArmed && typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
             }
             if (swipeBg && swipeBg.classList) {
                 swipeBg.classList.toggle('armed', isArmed);
@@ -610,7 +610,7 @@ if (typeof window !== 'undefined') {
         rowSurface.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
 
         if (diff > 120) {
-            if (typeof triggerHaptic === 'function') triggerHaptic('heavy');
+            if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('heavy');
             markCartSwipeLearned();
             rowSurface.style.transform = 'translateX(-150%)';
             rowSurface.style.opacity = '0';

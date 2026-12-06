@@ -166,8 +166,8 @@ export function getCatalog() {
 export function getHourglass(height = 14) {
     const fn = resolveAction('getWin95HourglassHtml');
     if (fn) return fn(height);
-    if (typeof getWin95HourglassHtml === 'function') {
-        return (/** @type {any} */ (getWin95HourglassHtml))(height);
+    if (typeof globalThis.getWin95HourglassHtml === 'function') {
+        return (/** @type {any} */ (globalThis.getWin95HourglassHtml))(height);
     }
     return '⌛';
 }
@@ -191,7 +191,7 @@ export function tProfile(key, fallback, vars = {}) {
  * @param {Function|null} [onClick=null]
  */
 export function notifyToast(msg, type = 'info', imgUrl = null, onClick = null) {
-    const fn = resolveAction('showToast') || (typeof showToast === 'function' ? showToast : null);
+    const fn = resolveAction('showToast') || (typeof globalThis.showToast === 'function' ? globalThis.showToast : null);
     if (!fn) return;
     if (onClick !== null) return fn(msg, type, imgUrl, onClick);
     if (imgUrl !== null) return fn(msg, type, imgUrl);

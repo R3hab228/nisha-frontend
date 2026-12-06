@@ -334,7 +334,7 @@ export function copyTTN(ttn, el) {
     const successMsg = ttnCopiedPrefix + cleanTtn;
 
     const animateCopiedIcon = () => {
-        if (typeof triggerHaptic === 'function') triggerHaptic('success');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
         if (el) {
             const icon = el.querySelector('.ttn-copy-icon');
             if (icon) {
@@ -355,7 +355,7 @@ export function copyTTN(ttn, el) {
         });
     } else if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(cleanTtn).then(() => {
-            if (typeof showToast === 'function') showToast(successMsg, 'success');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(successMsg, 'success');
             animateCopiedIcon();
         }).catch(() => {});
     }
@@ -563,7 +563,7 @@ export function renderFilteredOrders() {
             drawBarcodes();
         }).catch(err => {
             console.warn('[JsBarcode] Local load failed, falling back to CDN:', err);
-            const extScriptFn = resolveAction('loadExternalScript') || (typeof loadExternalScript === 'function' ? loadExternalScript : null);
+            const extScriptFn = resolveAction('loadExternalScript') || (typeof globalThis.loadExternalScript === 'function' ? globalThis.loadExternalScript : null);
             if (extScriptFn) {
                 extScriptFn('https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js', {
                     integrity: 'sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U',
@@ -575,8 +575,8 @@ export function renderFilteredOrders() {
 }
 
 export function openOrdersModal() {
-    if (typeof openModal === 'function') {
-        openModal('ordersModal');
+    if (typeof globalThis.openModal === 'function') {
+        globalThis.openModal('ordersModal');
     } else {
         const modal = document.getElementById('ordersModal');
         if (modal) {
@@ -587,8 +587,8 @@ export function openOrdersModal() {
             modal.style.display = 'flex';
         }
         document.body.style.overflow = 'hidden';
-        if (typeof triggerModalTypewriter === 'function') {
-            triggerModalTypewriter('ordersModal');
+        if (typeof globalThis.triggerModalTypewriter === 'function') {
+            globalThis.triggerModalTypewriter('ordersModal');
         }
     }
 

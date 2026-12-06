@@ -416,10 +416,10 @@ export function initSentryDeferred() {
     };
 
     if (typeof Sentry === 'undefined') {
-        if (typeof loadExternalScript === 'function') {
+        if (typeof globalThis.loadExternalScript === 'function') {
             // Версионированный бандл с SRI: подмена файла на CDN не исполнится.
             // (Прежний фоллбэк на cdn.jsdelivr.net/npm/@sentry/browser@8.38.0/bundle.min.js отдавал 404 — удалён.)
-            loadExternalScript('https://browser.sentry-cdn.com/11.15.0/bundle.min.js', {
+            globalThis.loadExternalScript('https://browser.sentry-cdn.com/11.15.0/bundle.min.js', {
                 integrity: 'sha384-SzpENTjXtQl/KFJppXwxLjfM8evCxeloFISBU8TIBU8gxYBPhhfDcXcj9P+wL541',
                 crossOrigin: 'anonymous'
             })

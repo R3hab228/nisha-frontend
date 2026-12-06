@@ -383,7 +383,7 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         // Duplicate without price change shows toast error
         sessionStorage.removeItem('accepted_bargain_c-1');
         await cartMod.addToCartById('c-1');
-        expect(showToast).toHaveBeenCalledWith('messages.cart_exist', 'error');
+        expect(globalThis.showToast).toHaveBeenCalledWith('messages.cart_exist', 'error');
 
         // Hacked 10% discount applies when no bargain price present
         window.isHacked = true;
@@ -622,8 +622,8 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
 
         await cartMod.openCheckoutModal();
         expect(cartMod.getActiveCart()).toEqual([]);
-        expect(openModal).not.toHaveBeenCalled();
-        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Vintage Tee'), 'error');
+        expect(globalThis.openModal).not.toHaveBeenCalled();
+        expect(globalThis.showToast).toHaveBeenCalledWith(expect.stringContaining('Vintage Tee'), 'error');
     });
 
     it('7b. openCheckoutModal: зависшая проверка наличия не держит кнопку — через 2.5 с форма открывается', async () => {
@@ -647,11 +647,11 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         const opening = cartMod.openCheckoutModal();
         await vi.advanceTimersByTimeAsync(100);
         expect(checkoutBtn.textContent).not.toBe('ОФОРМИТЬ');
-        expect(openModal).not.toHaveBeenCalled();
+        expect(globalThis.openModal).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(2500);
         await opening;
         expect(abortedSignal && abortedSignal.aborted).toBe(true);
-        expect(openModal).toHaveBeenCalledWith('checkoutModal');
+        expect(globalThis.openModal).toHaveBeenCalledWith('checkoutModal');
         expect(cartMod.getActiveCart()).toHaveLength(1);
         expect(checkoutBtn.textContent).toBe('ОФОРМИТЬ');
         expect(checkoutBtn.style.pointerEvents).toBe('auto');
@@ -668,7 +668,7 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         window._supabase = { from: () => ({ select: () => ({ in: () => Promise.reject(new TypeError('Failed to fetch')) }) }) };
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         await cartMod.openCheckoutModal();
-        expect(openModal).toHaveBeenCalledWith('checkoutModal');
+        expect(globalThis.openModal).toHaveBeenCalledWith('checkoutModal');
         expect(checkoutBtn.textContent).toBe('ОФОРМИТЬ');
         expect(warn).toHaveBeenCalledWith('[checkout] stock pre-check skipped:', 'network error');
         warn.mockRestore();
@@ -711,7 +711,7 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         window.selectedCityRef = 'city-lviv';
         window.selectedBranchRef = 'branch-5';
         window.otpVerified = true;
-        storage.set('nisha_email_preference', 'ivan@example.com');
+        globalThis.storage.set('nisha_email_preference', 'ivan@example.com');
         sessionStorage.setItem('accepted_bargain_ord-1', JSON.stringify({ acceptedPrice: 1400 }));
 
         const item = { id: 'ord-1', name: 'Archive Knit', price: 1400, status: 'available' };
@@ -746,10 +746,10 @@ describe('Modular Cart, Nova Poshta & Checkout Deep Suite (js/cart/*.js)', () =>
         expect(window.updateCardDOM).toHaveBeenCalledWith(item);
         expect(cartMod.getActiveCart()).toEqual([]);
         expect(sessionStorage.getItem('accepted_bargain_ord-1')).toBeNull();
-        expect(storage.getJSON('nisha_cached_orders', [])[0].id).toBe('ORD-777');
+        expect(globalThis.storage.getJSON('nisha_cached_orders', [])[0].id).toBe('ORD-777');
 
         vi.advanceTimersByTime(400);
-        expect(closeModal).toHaveBeenCalledWith('checkoutModal');
+        expect(globalThis.closeModal).toHaveBeenCalledWith('checkoutModal');
         expect(successOverlay.style.display).toBe('flex');
         vi.advanceTimersByTime(3600);
         expect(window.isOrderSubmitting).toBe(false);

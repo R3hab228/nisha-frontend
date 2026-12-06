@@ -139,7 +139,7 @@ export function hidePropBargainInput(silent = false) {
 
     if (wasBargain && !silent) {
         const offMsg = tSafe('propose.toast_bargain_off', 'Торг выключен');
-        if (typeof showToast === 'function') showToast(offMsg, 'info');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(offMsg, 'info');
     }
 }
 
@@ -156,24 +156,24 @@ export function confirmPropBargainInput() {
 
     const minBid = Number.parseInt(rawVal, 10);
     if (Number.isNaN(minBid) || minBid < 100) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         const minErrMsg = tSafe('propose.err_bargain_min', 'Минимальная цена торга должна быть не менее 100 грн!');
-        if (typeof showToast === 'function') showToast(minErrMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(minErrMsg, 'error');
         if (minInput) minInput.focus();
         return;
     }
 
     const desiredPrice = Number.parseInt(priceInput?.value || '', 10);
     if (!Number.isNaN(desiredPrice) && desiredPrice > 0 && minBid >= desiredPrice) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         const lessErrMsg = tSafe('propose.err_bargain_less_price', 'Минимальная цена торга должна быть меньше желаемой цены!');
-        if (typeof showToast === 'function') showToast(lessErrMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(lessErrMsg, 'error');
         if (minInput) minInput.focus();
         return;
     }
 
     window._propBargainEnabled = true;
-    if (typeof triggerHaptic === 'function') triggerHaptic('success');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
 
     returnToDesiredPriceMode(true);
 

@@ -436,7 +436,7 @@ export function handleNetworkOffline() {
             }
         }, 280);
     }
-    if (typeof triggerHaptic === 'function') triggerHaptic('error');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
 }
 
 /**
@@ -461,7 +461,7 @@ export function handleNetworkOnline() {
         msgEl.style.fontSize = '13px';
         msgEl.style.fontWeight = 'normal';
     }
-    if (typeof triggerHaptic === 'function') triggerHaptic('success');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
 
     _netOnlineOuterTimerId = setTimeout(() => {
         _netOnlineOuterTimerId = null;
@@ -477,8 +477,8 @@ export function handleNetworkOnline() {
             if (grid && typeof loadAllItemsFn === 'function') {
                 loadAllItemsFn();
             }
-            if (typeof checkSession === 'function') checkSession();
-            if (typeof updateCartUI === 'function') updateCartUI();
+            if (typeof globalThis.checkSession === 'function') globalThis.checkSession();
+            if (typeof globalThis.updateCartUI === 'function') globalThis.updateCartUI();
         }, 280);
     }, 850);
 }
@@ -569,9 +569,9 @@ export function initPwaLifecycle() {
                 }
                 const now = Date.now();
                 const sb = getRuntimeSupabase();
-                if (sb && typeof checkSession === 'function' && (now - _lastVisibilitySessionCheckAt >= 15000)) {
+                if (sb && typeof globalThis.checkSession === 'function' && (now - _lastVisibilitySessionCheckAt >= 15000)) {
                     _lastVisibilitySessionCheckAt = now;
-                    await checkSession();
+                    await globalThis.checkSession();
                 }
             }
         });

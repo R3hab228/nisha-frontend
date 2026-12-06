@@ -203,9 +203,9 @@ export function initServiceWorkerUpdates() {
                     const updTitle = (i18n && i18n.t('pwa.update_title', { defaultValue: 'SYSTEM_UPDATE.EXE' })) || 'SYSTEM_UPDATE.EXE';
                     const updText = (i18n && i18n.t('pwa.update_text', { defaultValue: 'Выпущена новая версия сайта (исправление багов, новые фичи).<br><br>Рекомендуем обновить страницу.' })) || 'Выпущена новая версия сайта (исправление багов, новые фичи).<br><br>Рекомендуем обновить страницу.';
                     const updBtn = (i18n && i18n.t('pwa.btn_update', { defaultValue: '[ ОБНОВИТЬ СЕЙЧАС ]' })) || '[ ОБНОВИТЬ СЕЙЧАС ]';
-                    if (typeof showTerminalModal !== 'function') return;
+                    if (typeof globalThis.showTerminalModal !== 'function') return;
                     invokeAction('playNotifySound', { kind: 'broadcast' });
-                    showTerminalModal(
+                    globalThis.showTerminalModal(
                         updTitle,
                         updText,
                         updBtn,

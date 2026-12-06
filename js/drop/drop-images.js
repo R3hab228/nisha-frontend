@@ -419,7 +419,7 @@ export function handleNewProposalFiles(newFiles) {
 
     if (filesList.length + validFiles.length > 5) {
         const maxFilesMsg = (typeof i18next !== 'undefined' && i18next.t('propose.err_max_files')) || 'Максимум 5 фото/видео!';
-        if (typeof showToast === 'function') showToast(maxFilesMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(maxFilesMsg, 'error');
         return;
     }
 
@@ -487,8 +487,8 @@ export async function openProposalPhotoByIndex(index, element = null) {
     }
     if (item._heicPreviewNeedsConversion || item._heicFallbackBadge || !item.url) return;
 
-    if (typeof ensurePhotoSwipe === 'function') {
-        await ensurePhotoSwipe();
+    if (typeof globalThis.ensurePhotoSwipe === 'function') {
+        await globalThis.ensurePhotoSwipe();
     }
 
     if (window.PhotoSwipeLightbox) {
@@ -546,7 +546,7 @@ export function removeProposalFile(index, element = null) {
         }
     }
     setProposalFiles(files);
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
     renderProposalPreviews();
 }
 
@@ -626,7 +626,7 @@ export function renderProposalPreviews() {
         }
 
         const initSortable = () => {
-            const SortableLib = window.Sortable || (typeof Sortable !== 'undefined' ? Sortable : null);
+            const SortableLib = window.Sortable || (typeof globalThis.Sortable !== 'undefined' ? globalThis.Sortable : null);
             const latestFiles = getProposalFiles();
             if (!SortableLib || !container || latestFiles.length <= 1) return;
             const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -644,7 +644,7 @@ export function renderProposalPreviews() {
                 preventOnFilter: false,
                 onStart: function () {
                     if (isTouchDevice) {
-                        if (typeof triggerHaptic === 'function') triggerHaptic('medium');
+                        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('medium');
                         document.body.classList.add('sort-lock');
                         const modalWin = /** @type {HTMLElement | null} */ (document.querySelector('#proposeModal .modal-window'));
                         if (modalWin) {
@@ -661,7 +661,7 @@ export function renderProposalPreviews() {
                             modalWin.style.overflow = 'auto';
                             modalWin.style.touchAction = 'auto';
                         }
-                        if (typeof triggerHaptic === 'function') triggerHaptic('light');
+                        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
                     }
 
                     const nextFiles = [...getProposalFiles()];
@@ -686,8 +686,8 @@ export function renderProposalPreviews() {
                 initSortable();
             }).catch(err => {
                 console.warn('[Sortable] Local load failed, trying CDN:', err);
-                if (typeof loadExternalScript === 'function') {
-                    loadExternalScript('https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js', { integrity: 'sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc', crossOrigin: 'anonymous' }).then(initSortable).catch(() => {});
+                if (typeof globalThis.loadExternalScript === 'function') {
+                    globalThis.loadExternalScript('https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js', { integrity: 'sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc', crossOrigin: 'anonymous' }).then(initSortable).catch(() => {});
                 }
             });
         }

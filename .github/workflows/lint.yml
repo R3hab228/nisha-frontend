@@ -53,18 +53,18 @@ jobs:
       - name: 🧹 ESLint Code Quality Check
         run: npm run lint
 
-      - name: 🎨 Prettier Check (changed files only)
+      - name: 🎨 Prettier Check (new files only)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          # Весь репозиторий пока не отформатирован: проверяем только то, что меняется,
-          # чтобы код выравнивался постепенно и не ломались тесты, сверяющие исходники строками.
+          # Весь репозиторий пока не отформатирован, а десятки тестов сверяют исходники строками:
+          # переформатирование старого файла их ломает. Поэтому проверяем только новые файлы.
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE_SHA" 2>/dev/null; then
             echo "No base commit to diff against, skipping."
             exit 0
           fi
-          git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD > /tmp/changed.txt
-          if [ ! -s /tmp/changed.txt ]; then echo "No changed files."; exit 0; fi
+          git diff --name-only --diff-filter=A "$BASE_SHA" HEAD > /tmp/changed.txt
+          if [ ! -s /tmp/changed.txt ]; then echo "No new files."; exit 0; fi
           cat /tmp/changed.txt
           xargs -a /tmp/changed.txt npx prettier --check --ignore-unknown --no-error-on-unmatched-pattern
 

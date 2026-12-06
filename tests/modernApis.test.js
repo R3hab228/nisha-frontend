@@ -3768,15 +3768,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain('window.renderPromoCodeNotice = renderPromoCodeNotice');
 
             // Evaluate renderPromoCodeNotice in sandbox
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const mockI18n = {
                 language: 'ua',
@@ -3811,15 +3810,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders fixed promo with clean order discount without duplicate lines', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const mockI18n = {
                 language: 'ua',
@@ -3853,15 +3851,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders error and warning notifications cleanly with proper [!] icons', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const renderNotice = sandboxFn(
                 { language: 'ua', t: (k, opts) => opts?.defaultValue || k },

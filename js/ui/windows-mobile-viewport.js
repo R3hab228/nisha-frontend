@@ -149,7 +149,7 @@ export function attachMobileSwipeToWindow(overlay) {
         canDrag = false;
 
         if (shouldClose) {
-            if (typeof triggerHaptic === 'function') triggerHaptic('light');
+            if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
             modalWin.style.animation = 'none';
             modalWin.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
             modalWin.style.transform = 'translate3d(0, 100%, 0)';

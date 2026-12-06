@@ -296,7 +296,7 @@ export function initPwaPullToRefresh() {
         const isReady = currentPullDistance >= THRESHOLD;
         if (isReady && !hapticDone) {
             container.classList.add('is-ready');
-            if (typeof triggerHaptic === 'function') triggerHaptic('light');
+            if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
             else if (navigator.vibrate) navigator.vibrate(12);
             hapticDone = true;
         } else if (!isReady && hapticDone) {

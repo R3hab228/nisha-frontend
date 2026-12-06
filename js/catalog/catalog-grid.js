@@ -59,7 +59,7 @@ export function updateCardDOM(item) {
     }
 
     const cards = document.querySelectorAll(`.item-card[data-id="${item.id}"]`);
-    const curr = (typeof getCurrency === 'function') ? getCurrency() : 'грн';
+    const curr = (typeof globalThis.getCurrency === 'function') ? globalThis.getCurrency() : 'грн';
     const sizePrefix = (typeof i18next !== 'undefined') ? i18next.t('grid.size_prefix', { defaultValue: 'Размер: ' }) : 'Размер: ';
 
     if (cards && cards.length > 0) {
@@ -137,7 +137,7 @@ export function updateCardDOM(item) {
                 modalCartBtn.style.display = 'none';
             } else {
                 modalCartBtn.style.display = 'block';
-                const userCart = (typeof getActiveCart === 'function') ? getActiveCart() : (window.cart || []);
+                const userCart = (typeof globalThis.getActiveCart === 'function') ? globalThis.getActiveCart() : (window.cart || []);
                 const isInCart = userCart.some(i => String(i.id) === String(item.id));
                 const inCartText = (typeof i18next !== 'undefined') ? i18next.t('product.in_cart', { defaultValue: 'В КОРЗИНЕ' }) : 'В КОРЗИНЕ';
                 const addToCartText = (typeof i18next !== 'undefined') ? i18next.t('product.add_to_cart', { defaultValue: 'В КОРЗИНУ' }) : 'В КОРЗИНУ';
@@ -511,7 +511,7 @@ export function initGridEventDelegation() {
             }
             lastClickedCard = null;
             saveCurrentFeedScrollState(itemId);
-            if (typeof openProductModalById === 'function') openProductModalById(itemId);
+            if (typeof globalThis.openProductModalById === 'function') globalThis.openProductModalById(itemId);
             return;
         }
         if (clickTimer === null || lastClickedCard !== card) {
@@ -521,7 +521,7 @@ export function initGridEventDelegation() {
                 clickTimer = null;
                 lastClickedCard = null;
                 saveCurrentFeedScrollState(itemId);
-                if (typeof openProductModalById === 'function') openProductModalById(itemId);
+                if (typeof globalThis.openProductModalById === 'function') globalThis.openProductModalById(itemId);
             }, DOUBLE_TAP_DELAY_MS);
         } else {
             clearTimeout(clickTimer);
@@ -552,7 +552,7 @@ export function updateCardDots(container, itemId) {
         const width = container.clientWidth;
         if (!width) return;
         const index = Math.round(container.scrollLeft / width);
-        if ((typeof hasOwn === 'function' ? hasOwn(_lastDotIndices, itemId) : Object.hasOwn(_lastDotIndices, itemId)) && _lastDotIndices[itemId] === index) return;
+        if ((typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(_lastDotIndices, itemId) : Object.hasOwn(_lastDotIndices, itemId)) && _lastDotIndices[itemId] === index) return;
         _lastDotIndices[itemId] = index;
 
         const dotsContainer = document.getElementById(`dots-${itemId}`);
@@ -590,7 +590,7 @@ export function preloadGridSlide(event, itemId, direction) {
     if (event) event.stopPropagation();
     const slider = document.getElementById(`slider-${itemId}`);
     if (slider) activateCardSlides(slider);
-    const catalog = typeof getCatalog === 'function' ? getCatalog() : [];
+    const catalog = typeof globalThis.getCatalog === 'function' ? globalThis.getCatalog() : [];
     const item = catalog.find(i => i.id === itemId);
     if (!item) return;
     const mediaArray = (item.thumbnails && item.thumbnails.length > 0) ? item.thumbnails : (item.images || []);
@@ -598,8 +598,8 @@ export function preloadGridSlide(event, itemId, direction) {
     if (!slider) return;
     const slideWidth = slider.offsetWidth || 1;
     const currentIdx = Math.round(slider.scrollLeft / slideWidth);
-    const targetIdx = typeof clamp === 'function'
-        ? clamp(currentIdx + direction, 0, mediaArray.length - 1)
+    const targetIdx = typeof globalThis.clamp === 'function'
+        ? globalThis.clamp(currentIdx + direction, 0, mediaArray.length - 1)
         : Math.max(0, Math.min(mediaArray.length - 1, currentIdx + direction));
     const url = toCDN(mediaArray.at(targetIdx), { isThumb: true });
     if (url && !url.endsWith('.mp4')) {
@@ -658,7 +658,7 @@ export function refreshCatalogCardPrices() {
         }
     }
 
-    const curr = (typeof getCurrency === 'function') ? getCurrency() : 'грн';
+    const curr = (typeof globalThis.getCurrency === 'function') ? globalThis.getCurrency() : 'грн';
     const cards = grid.querySelectorAll('.item-card[data-id]');
     cards.forEach((card) => {
         const id = card.getAttribute('data-id');
