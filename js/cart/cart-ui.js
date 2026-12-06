@@ -77,6 +77,8 @@ export function initCartScrollIsolation() {
 }
 
 let _lastRenderedCartSignature = '';
+/** @type {AbortController | null} */
+let _hoverSuppressCtrl = null;
 
 /** @param {any[]} items */
 function computeCartRenderSignature(items) {
@@ -427,13 +429,18 @@ export function closeCartDropdown(e, options = {}) {
             // Снимаем подавление, только когда курсор вышел за прямоугольники окна и кнопки корзины.
             const zones = [dropdown.getBoundingClientRect(), wrapper.getBoundingClientRect()];
             dropdown.classList.add('hover-suppressed');
+            // Повторное закрытие до ухода мыши не должно копить слушатели mousemove на document.
+            if (_hoverSuppressCtrl) _hoverSuppressCtrl.abort();
+            const ctrl = new AbortController();
+            _hoverSuppressCtrl = ctrl;
             const onMove = (/** @type {MouseEvent} */ ev) => {
                 const inside = zones.some((r) => ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom);
                 if (inside) return;
                 dropdown.classList.remove('hover-suppressed');
-                document.removeEventListener('mousemove', onMove);
+                ctrl.abort();
+                if (_hoverSuppressCtrl === ctrl) _hoverSuppressCtrl = null;
             };
-            document.addEventListener('mousemove', onMove, { passive: true });
+            document.addEventListener('mousemove', onMove, { passive: true, signal: ctrl.signal });
         }
     }
     if (panel) {
