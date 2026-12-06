@@ -200,7 +200,7 @@ export function renderCartItems() {
     list.innerHTML = `
         <div class="cart-warning-bar" style="padding: 10px 14px; margin-bottom: 10px; border-bottom: 1px dashed #333; background: #000; text-align: center;">
             <div style="color: var(--accent-yellow); font-size: 11px; line-height: 1.45; font-family: var(--font-main);" data-i18n="cart.warning">
-                ${tSafe('cart.warning', 'Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами 2 часа.')}
+                ${tSafe('cart.warning', 'Пока заказ не оформлен, вещь может купить кто-то другой. После оформления держим её за вами до оплаты.')}
             </div>
         </div>
     `;
