@@ -42,7 +42,7 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(html).toContain('<script defer src="https://plausible.io/js/pa-IsJtnQu_ZBbpTLtjSuhRq.js"></script>');
         expect(html).not.toContain('window.plausible=window.plausible');
         expect(html).not.toContain('<link rel=preconnect href=https://cdn.jsdelivr.net');
-        expect(html).toContain('<link rel=dns-prefetch href=https://cdn.jsdelivr.net>');
+        expect(html).not.toContain('cdn.jsdelivr.net');
         expect(html).toContain('<script src="/early-init.js"></script>');
         expect(html).not.toContain('function syncInitialLangUI()');
         expect(html).not.toContain('function togglePaymentDropdown()');

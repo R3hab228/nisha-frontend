@@ -2018,11 +2018,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(postSpy).toHaveBeenCalledTimes(1);
         });
 
-        it('loads pinned Sentry CDN bundle with SRI and no dead jsDelivr fallback', () => {
+        it('loads Sentry SDK from npm (@sentry/browser), not from any CDN', () => {
             const pwaCode = readPwaNetworkSource();
-            expect(pwaCode).toContain('https://browser.sentry-cdn.com/11.15.0/bundle.min.js');
-            expect(pwaCode).toContain("integrity: 'sha384-");
-            expect(pwaCode).not.toContain("loadExternalScript('https://cdn.jsdelivr.net/npm/@sentry/browser");
+            expect(pwaCode).toContain("import('./sentry-sdk.js')");
+            expect(pwaCode).not.toContain('browser.sentry-cdn.com');
+            expect(pwaCode).not.toContain('cdn.jsdelivr.net/npm/@sentry/browser');
         });
     });
 

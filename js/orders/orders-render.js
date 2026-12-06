@@ -562,14 +562,8 @@ export function renderFilteredOrders() {
             if (typeof window !== 'undefined') window.JsBarcode = mod.default || mod;
             drawBarcodes();
         }).catch(err => {
-            console.warn('[JsBarcode] Local load failed, falling back to CDN:', err);
-            const extScriptFn = resolveAction('loadExternalScript') || (typeof globalThis.loadExternalScript === 'function' ? globalThis.loadExternalScript : null);
-            if (extScriptFn) {
-                extScriptFn('https://cdn.jsdelivr.net/npm/jsbarcode@3.12.3/dist/JsBarcode.all.min.js', {
-                    integrity: 'sha384-vmcSy8TM1KhZWBIKMKTR8AxbrJQCuConAolGY+42odu9ZGIzw8L8xAT/u7ul4X2U',
-                    crossOrigin: 'anonymous'
-                }).then(drawBarcodes).catch(() => {});
-            }
+            // Чанк недоступен (обычно старый чанк после деплоя): vite:preloadError перезагрузит страницу.
+            console.warn('[JsBarcode] Local load failed:', err);
         });
     }
 }

@@ -353,7 +353,7 @@ export function recordEarlySentryError(evt) {
 }
 
 /**
- * Lazily loads Sentry SDK (with jsDelivr CDN fallback) and replays buffered early errors.
+ * Lazily loads the Sentry SDK chunk (@sentry/browser) and replays buffered early errors.
  */
 export function initSentryDeferred() {
     if (typeof window === 'undefined' || window._sentryActive) return;
@@ -416,16 +416,13 @@ export function initSentryDeferred() {
     };
 
     if (typeof Sentry === 'undefined') {
-        if (typeof globalThis.loadExternalScript === 'function') {
-            // Версионированный бандл с SRI: подмена файла на CDN не исполнится.
-            // (Прежний фоллбэк на cdn.jsdelivr.net/npm/@sentry/browser@8.38.0/bundle.min.js отдавал 404 — удалён.)
-            globalThis.loadExternalScript('https://browser.sentry-cdn.com/11.15.0/bundle.min.js', {
-                integrity: 'sha384-SzpENTjXtQl/KFJppXwxLjfM8evCxeloFISBU8TIBU8gxYBPhhfDcXcj9P+wL541',
-                crossOrigin: 'anonymous'
+        // SDK из npm (@sentry/browser): версию ведёт package.json/Dependabot, отдельный CDN не нужен.
+        import('./sentry-sdk.js')
+            .then(mod => {
+                /** @type {any} */ (globalThis).Sentry = mod;
+                setupSentry();
             })
-                .then(setupSentry)
-                .catch(() => {});
-        }
+            .catch(() => {});
     } else {
         setupSentry();
     }

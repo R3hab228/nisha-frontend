@@ -339,22 +339,15 @@ describe('Modular PWA, Telemetry, Lifecycle, Push & Pull-to-Refresh Deep Suite (
         expect(globalThis.apiClient.post).toHaveBeenCalledTimes(5);
         expect(globalThis.apiClient.post.mock.calls[0][1].message).toContain('[NISHA CLIENT ERROR ALERT]');
 
-        // Deferred Sentry loads the pinned sentry-cdn bundle with SRI (no dead jsDelivr fallback)
-        globalThis.Sentry = { init: vi.fn(), captureException: vi.fn(), captureMessage: vi.fn() };
-        const origSentry = globalThis.Sentry;
+        // Deferred Sentry loads @sentry/browser from npm and replays buffered early errors
+        const origSentry = { init: vi.fn(), captureException: vi.fn(), captureMessage: vi.fn() };
         delete globalThis.Sentry;
-        globalThis.loadExternalScript = vi.fn()
-            .mockImplementationOnce(async () => { globalThis.Sentry = origSentry; });
+        vi.doMock('../js/core/sentry-sdk.js', () => origSentry);
 
         telemetry.recordEarlySentryError({ error: new Error('Early boot boom'), filename: 'app.js' });
         await vi.advanceTimersByTimeAsync(20);
+        await vi.dynamicImportSettled();
 
-        expect(globalThis.loadExternalScript).toHaveBeenCalledTimes(1);
-        expect(globalThis.loadExternalScript).toHaveBeenNthCalledWith(
-            1,
-            'https://browser.sentry-cdn.com/11.15.0/bundle.min.js',
-            expect.objectContaining({ integrity: expect.stringMatching(/^sha384-/), crossOrigin: 'anonymous' })
-        );
         expect(origSentry.init).toHaveBeenCalledTimes(1);
         expect(origSentry.captureException).toHaveBeenCalledTimes(1);
     });

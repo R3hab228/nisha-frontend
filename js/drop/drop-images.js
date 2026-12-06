@@ -685,10 +685,8 @@ export function renderProposalPreviews() {
                 window.Sortable = mod.default || mod;
                 initSortable();
             }).catch(err => {
-                console.warn('[Sortable] Local load failed, trying CDN:', err);
-                if (typeof globalThis.loadExternalScript === 'function') {
-                    globalThis.loadExternalScript('https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js', { integrity: 'sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc', crossOrigin: 'anonymous' }).then(initSortable).catch(() => {});
-                }
+                // Чанк недоступен (обычно старый чанк после деплоя): vite:preloadError перезагрузит страницу.
+                console.warn('[Sortable] Local load failed:', err);
             });
         }
     } else {
