@@ -35,6 +35,11 @@ jobs:
           npm run sync:locales
           git diff --exit-code locales.json public/locales.json public/locales
 
+      - name: 🛡️ Verify CSP meta matches vercel.json
+        run: |
+          npm run sync:csp
+          git diff --exit-code index.html
+
       - name: ⚡ Verify Vite Build
         run: npm run build
 
