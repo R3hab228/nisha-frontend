@@ -535,12 +535,11 @@ export async function executeOrderFinal(emailToSave) {
             try {
                 let cached = store ? store.getJSON('nisha_cached_orders', []) : [];
                 if (!Array.isArray(cached)) cached = [];
+                // Имя и адрес в кэш браузера не пишем: список заказов их не показывает,
+                // а телефон нужен, чтобы потом найти заказ на сервере.
                 const newOrderObj = {
                     id: orderId,
-                    name: name,
                     phone: phone,
-                    city: city,
-                    branch: branch,
                     status: 'В обработке',
                     total_sum: finalTotalSum,
                     items: finalOrderItems,

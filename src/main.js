@@ -78,14 +78,6 @@ if (typeof window !== 'undefined') {
     }
 }
 
-// 9. Vercel Speed Insights (Real User Monitoring: LCP, INP, CLS, TTFB)
-import { injectSpeedInsights } from '@vercel/speed-insights';
-if (typeof window !== 'undefined' && import.meta.env.PROD) {
-    try {
-        injectSpeedInsights();
-    } catch {}
-}
-
 // 9. Пасхалка: заставка «Летающие окна» после 3 минут бездействия (только ПК с мышью; грузится в простое)
 if (typeof window !== 'undefined') {
     const loadScreensaver = () => {
