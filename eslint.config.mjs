@@ -4,16 +4,7 @@ import prettierConfig from 'eslint-config-prettier';
 
 export default [
     {
-        ignores: [
-            'dist/**',
-            'node_modules/**',
-            '.vite/**',
-            'public/**',
-            'coverage/**',
-            'scratch/**',
-            'sw.js',
-            '*.min.js'
-        ],
+        ignores: ['dist/**', 'node_modules/**', '.vite/**', 'public/**', 'coverage/**', 'scratch/**', '*.min.js'],
     },
     js.configs.recommended,
     {
@@ -43,7 +34,7 @@ export default [
                 _supabase: 'readonly',
                 createClient: 'readonly',
                 __BUILD_ID__: 'readonly',
-                __SENTRY_RELEASE__: 'readonly'
+                __SENTRY_RELEASE__: 'readonly',
             },
         },
         rules: {
@@ -55,8 +46,8 @@ export default [
                     args: 'none',
                     caughtErrors: 'none',
                     ignoreRestSiblings: true,
-                    varsIgnorePattern: '^_'
-                }
+                    varsIgnorePattern: '^_',
+                },
             ],
             'no-useless-assignment': 'off',
             'no-empty': ['warn', { allowEmptyCatch: true }],

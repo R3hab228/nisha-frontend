@@ -5,11 +5,9 @@ import { resolve } from 'node:path';
 describe('AI Discovery (llms.txt) & Universal Product Feed Routing (/feed.xml)', () => {
     const rootDir = resolve(import.meta.dirname, '..');
 
-    it('ships synced llms.txt in both root and public/ following llmstxt.org format', () => {
+    it('ships public/llms.txt following llmstxt.org format', () => {
         const publicLlms = readFileSync(resolve(rootDir, 'public/llms.txt'), 'utf8');
-        const rootLlms = readFileSync(resolve(rootDir, 'llms.txt'), 'utf8');
 
-        expect(publicLlms).toBe(rootLlms);
         expect(publicLlms.startsWith('# NISHA STORE')).toBe(true);
         expect(publicLlms).toContain('https://www.nisha-store.shop/');
         expect(publicLlms).toContain('https://www.nisha-store.shop/feed.xml');
@@ -24,8 +22,12 @@ describe('AI Discovery (llms.txt) & Universal Product Feed Routing (/feed.xml)',
 
         expect(rewrites.some(r => r.source === '/feed.xml' && r.destination.includes('/api/feed.xml'))).toBe(true);
         expect(rewrites.some(r => r.source === '/api/feed.xml' && r.destination.includes('/api/feed.xml'))).toBe(true);
-        expect(rewrites.some(r => r.source === '/shipping-payment' && r.destination === '/shipping-payment.html')).toBe(true);
-        expect(rewrites.some(r => r.source === '/privacy-policy' && r.destination === '/privacy-policy.html')).toBe(true);
+        expect(rewrites.some(r => r.source === '/shipping-payment' && r.destination === '/shipping-payment.html')).toBe(
+            true
+        );
+        expect(rewrites.some(r => r.source === '/privacy-policy' && r.destination === '/privacy-policy.html')).toBe(
+            true
+        );
         expect(headers.some(h => h.source === '/llms.txt')).toBe(true);
 
         const publicRobots = readFileSync(resolve(rootDir, 'public/robots.txt'), 'utf8');

@@ -39,8 +39,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             globalThis.window.addEventListener = vi.fn();
         }
         globalThis.document = {
-            body: { style: { overflow: '' }, classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn(), contains: vi.fn(() => false) } },
-            documentElement: { classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn(), contains: vi.fn(() => false) } },
+            body: {
+                style: { overflow: '' },
+                classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn(), contains: vi.fn(() => false) },
+            },
+            documentElement: {
+                classList: { add: vi.fn(), remove: vi.fn(), toggle: vi.fn(), contains: vi.fn(() => false) },
+            },
             getElementById: vi.fn(() => null),
             querySelector: vi.fn(() => null),
             querySelectorAll: vi.fn(() => []),
@@ -52,28 +57,28 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 classList: { add: vi.fn(), remove: vi.fn(), contains: vi.fn() },
                 setAttribute: vi.fn(),
                 appendChild: vi.fn(),
-                remove: vi.fn()
-            }))
+                remove: vi.fn(),
+            })),
         };
         globalThis.Notification = { permission: 'default', requestPermission: vi.fn(() => Promise.resolve('granted')) };
-        globalThis.window.matchMedia = vi.fn((q) => ({ matches: false }));
+        globalThis.window.matchMedia = vi.fn(q => ({ matches: false }));
         if (!globalThis.navigator) globalThis.navigator = {};
         Object.defineProperty(globalThis.navigator, 'serviceWorker', {
             value: {
                 ready: Promise.resolve({
                     pushManager: {
                         getSubscription: vi.fn(() => Promise.resolve(null)),
-                        subscribe: vi.fn(() => Promise.resolve({ endpoint: 'https://test.fcm.endpoint' }))
-                    }
-                })
+                        subscribe: vi.fn(() => Promise.resolve({ endpoint: 'https://test.fcm.endpoint' })),
+                    },
+                }),
             },
             configurable: true,
-            writable: true
+            writable: true,
         });
         Object.defineProperty(globalThis.navigator, 'standalone', {
             value: false,
             configurable: true,
-            writable: true
+            writable: true,
         });
 
         // Load helpers, store, product, orders, drop, pwa-network as ES modules
@@ -126,16 +131,17 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 { id: '2', status: 'Оплачен' },
                 { id: '3', status: 'Отправлен' },
                 { id: '4', status: 'Отменен' },
-                { id: '5', status: 'В обработке' }
+                { id: '5', status: 'В обработке' },
             ];
 
-            const grouped = (typeof Object.groupBy === 'function')
-                ? Object.groupBy(orders, window.getOrderTabBucket)
-                : orders.reduce((acc, o) => {
-                    const b = window.getOrderTabBucket(o);
-                    (acc[b] = acc[b] || []).push(o);
-                    return acc;
-                }, {});
+            const grouped =
+                typeof Object.groupBy === 'function'
+                    ? Object.groupBy(orders, window.getOrderTabBucket)
+                    : orders.reduce((acc, o) => {
+                          const b = window.getOrderTabBucket(o);
+                          (acc[b] = acc[b] || []).push(o);
+                          return acc;
+                      }, {});
 
             expect(grouped.accepted).toHaveLength(3);
             expect(grouped.shipped).toHaveLength(1);
@@ -148,16 +154,17 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 { id: 101, category: 'Худи' },
                 { id: 102, category: 'Футболки' },
                 { id: 103, category: 'Худи' },
-                { id: 104, category: null }
+                { id: 104, category: null },
             ];
 
-            const grouped = (typeof Object.groupBy === 'function')
-                ? Object.groupBy(catalog, item => item?.category || 'Без категории')
-                : catalog.reduce((acc, item) => {
-                    const c = item?.category || 'Без категории';
-                    (acc[c] = acc[c] || []).push(item);
-                    return acc;
-                }, {});
+            const grouped =
+                typeof Object.groupBy === 'function'
+                    ? Object.groupBy(catalog, item => item?.category || 'Без категории')
+                    : catalog.reduce((acc, item) => {
+                          const c = item?.category || 'Без категории';
+                          (acc[c] = acc[c] || []).push(item);
+                          return acc;
+                      }, {});
 
             expect(grouped['Худи']).toHaveLength(2);
             expect(grouped['Футболки']).toHaveLength(1);
@@ -171,7 +178,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 id: 'prod_1',
                 name: 'Vintage Jacket',
                 details: { size: 'L', color: 'Black', measurements: [52, 60, 72] },
-                tags: ['outerwear', 'archive']
+                tags: ['outerwear', 'archive'],
             };
 
             const clone = window.deepClone(original);
@@ -192,7 +199,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 id: 'item-999',
                 name: 'Cargo Pants',
                 price: 1500,
-                attributes: { color: 'Olive' }
+                attributes: { color: 'Olive' },
             };
 
             const added = globalThis.store.addToCart(sourceItem);
@@ -216,13 +223,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             mockFilesInput = { click: vi.fn(), value: '' };
             globalThis.currentProposalFiles = [
                 { file: { name: 'front.jpg', type: 'image/jpeg' }, url: 'blob:front' },
-                { file: { name: 'back.jpg', type: 'image/jpeg' }, url: 'blob:back' }
+                { file: { name: 'back.jpg', type: 'image/jpeg' }, url: 'blob:back' },
             ];
             globalThis.window.currentProposalFiles = globalThis.currentProposalFiles;
 
             globalThis.document.getElementById = vi.fn(id => {
                 if (id === 'propFiles') return mockFilesInput;
-                if (id === 'propPreviewContainer') return { replaceChildren: vi.fn(), appendChild: vi.fn(), querySelectorAll: vi.fn(() => []) };
+                if (id === 'propPreviewContainer')
+                    return { replaceChildren: vi.fn(), appendChild: vi.fn(), querySelectorAll: vi.fn(() => []) };
                 if (id === 'propPlaceholder') return { style: {} };
                 return null;
             });
@@ -230,18 +238,19 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('clicking delete-proposal-photo removes file and does NOT trigger propFiles.click', () => {
             const delTarget = {
-                getAttribute: (attr) => attr === 'data-action' ? 'delete-proposal-photo' : (attr === 'data-index' ? '0' : null),
+                getAttribute: attr =>
+                    attr === 'data-action' ? 'delete-proposal-photo' : attr === 'data-index' ? '0' : null,
                 closest: vi.fn(selector => {
                     if (selector === '[data-action]') return delTarget;
                     return null;
-                })
+                }),
             };
 
             const mockEvent = {
                 target: delTarget,
                 stopPropagation: vi.fn(),
                 stopImmediatePropagation: vi.fn(),
-                preventDefault: vi.fn()
+                preventDefault: vi.fn(),
             };
 
             window.handleDelegatedAction(mockEvent);
@@ -255,18 +264,19 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             window.openProposalPhotoByIndex = vi.fn();
 
             const imgTarget = {
-                getAttribute: (attr) => attr === 'data-action' ? 'preview-proposal-photo' : (attr === 'data-index' ? '1' : null),
+                getAttribute: attr =>
+                    attr === 'data-action' ? 'preview-proposal-photo' : attr === 'data-index' ? '1' : null,
                 closest: vi.fn(selector => {
                     if (selector === '[data-action]') return imgTarget;
                     return null;
-                })
+                }),
             };
 
             const mockEvent = {
                 target: imgTarget,
                 stopPropagation: vi.fn(),
                 stopImmediatePropagation: vi.fn(),
-                preventDefault: vi.fn()
+                preventDefault: vi.fn(),
             };
 
             window.handleDelegatedAction(mockEvent);
@@ -277,18 +287,18 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('clicking trigger-prop-files directly on dropzone triggers propFiles.click when < 5 files', () => {
             const dropzoneTarget = {
-                getAttribute: (attr) => attr === 'data-action' ? 'trigger-prop-files' : null,
+                getAttribute: attr => (attr === 'data-action' ? 'trigger-prop-files' : null),
                 closest: vi.fn(selector => {
                     if (selector === '[data-action]') return dropzoneTarget;
                     return null;
-                })
+                }),
             };
 
             const mockEvent = {
                 target: dropzoneTarget,
                 stopPropagation: vi.fn(),
                 stopImmediatePropagation: vi.fn(),
-                preventDefault: vi.fn()
+                preventDefault: vi.fn(),
             };
 
             window.handleDelegatedAction(mockEvent);
@@ -302,14 +312,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                     if (selector === '.preview-img') return {};
                     if (selector === '[data-action]') return { getAttribute: () => 'trigger-prop-files' };
                     return null;
-                })
+                }),
             };
 
             const mockEvent = {
                 target: childInsidePreview,
                 stopPropagation: vi.fn(),
                 stopImmediatePropagation: vi.fn(),
-                preventDefault: vi.fn()
+                preventDefault: vi.fn(),
             };
 
             window.handleDelegatedAction(mockEvent);
@@ -395,7 +405,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 'core/pwa-telemetry.js',
                 'core/pwa-lifecycle.js',
                 'core/pwa-push.js',
-                'core/pwa-pull-refresh.js'
+                'core/pwa-pull-refresh.js',
             ];
             for (const relPath of files) {
                 const code = readFileSync(resolve(__dirname, '../js', relPath), 'utf8');
@@ -416,8 +426,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                         else classSet.delete(token);
                         return classSet.has(token);
                     },
-                    contains(token) { return classSet.has(token); }
-                }
+                    contains(token) {
+                        return classSet.has(token);
+                    },
+                },
             };
 
             mockEl.classList.toggle('active', true);
@@ -504,7 +516,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 lat: '50.4501',
                 lon: '30.5234',
                 format: 'json',
-                'accept-language': 'uk'
+                'accept-language': 'uk',
             }).toString();
 
             expect(query).toBe('lat=50.4501&lon=30.5234&format=json&accept-language=uk');
@@ -564,7 +576,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 'profile/profile-delivery.js',
                 'profile/profile-session.js',
                 'profile/profile-auth.js',
-                'reviews/reviews.js'
+                'reviews/reviews.js',
             ];
             for (const relPath of files) {
                 const code = readFileSync(resolve(__dirname, '../js', relPath), 'utf8');
@@ -583,9 +595,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 WebApp: {
                     HapticFeedback: {
                         impactOccurred: mockImpact,
-                        notificationOccurred: mockNotification
-                    }
-                }
+                        notificationOccurred: mockNotification,
+                    },
+                },
             };
 
             window.triggerHaptic('light');
@@ -625,13 +637,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const res = await window.shareContent({
                 title: 'NISHA Store',
                 text: 'Vintage drop',
-                url: 'https://www.nisha-store.shop/share/123'
+                url: 'https://www.nisha-store.shop/share/123',
             });
 
             expect(mockShare).toHaveBeenCalledWith({
                 title: 'NISHA Store',
                 text: 'Vintage drop',
-                url: 'https://www.nisha-store.shop/share/123'
+                url: 'https://www.nisha-store.shop/share/123',
             });
             expect(res).toBe(true);
         });
@@ -642,7 +654,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             globalThis.navigator.clipboard = { writeText: mockWrite };
 
             const res = await window.shareContent({
-                url: 'https://www.nisha-store.shop/share/456'
+                url: 'https://www.nisha-store.shop/share/456',
             });
 
             expect(mockWrite).toHaveBeenCalledWith('https://www.nisha-store.shop/share/456');
@@ -656,7 +668,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 { id: 'modal-1', isVisible: false },
                 { id: 'modal-2', isVisible: true },
                 { id: 'modal-3', isVisible: true },
-                { id: 'modal-4', isVisible: false }
+                { id: 'modal-4', isVisible: false },
             ];
 
             const top = modals.findLast(m => m.isVisible);
@@ -704,7 +716,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const multiXss = '<<< "hello" & "world" & <test> >>> \'quote\' & \'quote\'';
             const escaped = window.escapeHtml(multiXss);
 
-            expect(escaped).toBe('&lt;&lt;&lt; &quot;hello&quot; &amp; &quot;world&quot; &amp; &lt;test&gt; &gt;&gt;&gt; &#39;quote&#39; &amp; &#39;quote&#39;');
+            expect(escaped).toBe(
+                '&lt;&lt;&lt; &quot;hello&quot; &amp; &quot;world&quot; &amp; &lt;test&gt; &gt;&gt;&gt; &#39;quote&#39; &amp; &#39;quote&#39;'
+            );
             expect(escaped.includes('<')).toBe(false);
             expect(escaped.includes('>')).toBe(false);
             expect(escaped.includes('"')).toBe(false);
@@ -738,7 +752,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('blurs active descendant element inside modal before applying aria-hidden to satisfy W3C specification', async () => {
             const mockCloseBtn = {
                 blur: vi.fn(),
-                focus: vi.fn()
+                focus: vi.fn(),
             };
             const modalClasses = new Set();
             const mockModal = {
@@ -747,14 +761,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 classList: {
                     contains: vi.fn(c => modalClasses.has(c)),
                     add: vi.fn(c => modalClasses.add(c)),
-                    remove: vi.fn(c => modalClasses.delete(c))
+                    remove: vi.fn(c => modalClasses.delete(c)),
                 },
                 setAttribute: vi.fn(),
                 removeAttribute: vi.fn(),
                 querySelector: vi.fn(() => null),
                 querySelectorAll: vi.fn(() => []),
                 contains: vi.fn(el => el === mockCloseBtn),
-                inert: false
+                inert: false,
             };
 
             globalThis.document.activeElement = mockCloseBtn;
@@ -780,12 +794,12 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 id: 'openTestModal',
                 style: { display: 'none', pointerEvents: '' },
                 classList: {
-                    remove: vi.fn()
+                    remove: vi.fn(),
                 },
                 setAttribute: vi.fn(),
                 removeAttribute: vi.fn(),
                 querySelector: vi.fn(() => null),
-                inert: true
+                inert: true,
             };
 
             globalThis.document.activeElement = mockReturnFocus;
@@ -817,10 +831,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const { join } = require('node:path');
 
             const jsDir = resolve(__dirname, '../js');
-            const getFiles = (dir) => {
+            const getFiles = dir => {
                 let results = [];
                 const list = readdirSync(dir);
-                list.forEach((file) => {
+                list.forEach(file => {
                     const fullPath = join(dir, file);
                     const stat = statSync(fullPath);
                     if (stat && stat.isDirectory()) {
@@ -855,23 +869,23 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const mockBgBtn = {
                 disabled: false,
                 hasAttribute: () => false,
-                getAttribute: (attr) => (attr === 'data-action' ? 'add-to-cart' : 'item-123'),
-                closest: vi.fn((sel) => {
+                getAttribute: attr => (attr === 'data-action' ? 'add-to-cart' : 'item-123'),
+                closest: vi.fn(sel => {
                     if (sel === '[data-action]') return mockBgBtn;
                     if (sel === '.modal-overlay') return null; // Outside modal!
                     return null;
-                })
+                }),
             };
 
             const mockActiveModal = {
                 classList: { contains: () => false },
                 style: { display: 'flex' },
                 addEventListener: vi.fn(),
-                querySelector: vi.fn(() => null)
+                querySelector: vi.fn(() => null),
             };
 
             const origQuerySelectorAll = globalThis.document.querySelectorAll;
-            globalThis.document.querySelectorAll = vi.fn((sel) => {
+            globalThis.document.querySelectorAll = vi.fn(sel => {
                 if (sel === '.modal-overlay') return [mockActiveModal];
                 return [];
             });
@@ -881,7 +895,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 target: mockBgBtn,
                 preventDefault: vi.fn(),
                 stopPropagation: vi.fn(),
-                stopImmediatePropagation: vi.fn()
+                stopImmediatePropagation: vi.fn(),
             };
             await import('../js/core/helpers.js');
 
@@ -899,7 +913,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const mockEvt = {
                 preventDefault: vi.fn(),
                 stopPropagation: vi.fn(),
-                stopImmediatePropagation: vi.fn()
+                stopImmediatePropagation: vi.fn(),
             };
             const mockModal = {
                 classList: { contains: () => false, add: vi.fn(), remove: vi.fn() },
@@ -908,7 +922,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 setAttribute: vi.fn(),
                 querySelectorAll: () => [],
                 querySelector: vi.fn(() => null),
-                addEventListener: vi.fn()
+                addEventListener: vi.fn(),
             };
             const origGetElementById = globalThis.document.getElementById;
             const origQuerySelectorAll = globalThis.document.querySelectorAll;
@@ -955,10 +969,18 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('gracefully falls back to in-memory map when sessionStorage throws QuotaExceededError', async () => {
             const throwingStore = {
-                getItem: () => { throw new Error('QuotaExceededError'); },
-                setItem: () => { throw new Error('QuotaExceededError'); },
-                removeItem: () => { throw new Error('QuotaExceededError'); },
-                clear: () => { throw new Error('QuotaExceededError'); }
+                getItem: () => {
+                    throw new Error('QuotaExceededError');
+                },
+                setItem: () => {
+                    throw new Error('QuotaExceededError');
+                },
+                removeItem: () => {
+                    throw new Error('QuotaExceededError');
+                },
+                clear: () => {
+                    throw new Error('QuotaExceededError');
+                },
             };
 
             const origSessionStorage = globalThis.sessionStorage;
@@ -1004,33 +1026,37 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             const mockCollapse = {
                 classList: {
-                    toggle: vi.fn((cls) => {
+                    toggle: vi.fn(cls => {
                         if (cls === 'collapsed') {
                             isCollapsed = !isCollapsed;
                             return isCollapsed;
                         }
                         return false;
-                    })
-                }
+                    }),
+                },
             };
             const mockTextSpan = {
-                set textContent(val) { text = val; },
-                get textContent() { return text; }
+                set textContent(val) {
+                    text = val;
+                },
+                get textContent() {
+                    return text;
+                },
             };
             const mockBtn = {
                 classList: {
                     toggle: vi.fn((cls, val) => {
                         if (cls === 'is-open') isOpen = Boolean(val);
-                    })
+                    }),
                 },
-                querySelector: vi.fn((sel) => {
+                querySelector: vi.fn(sel => {
                     if (sel === '.profile-delivery-btn-text') return mockTextSpan;
                     return null;
-                })
+                }),
             };
 
             const origGetElementById = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => {
+            globalThis.document.getElementById = vi.fn(id => {
                 if (id === 'profileDeliveryCollapse') return mockCollapse;
                 if (id === 'profileDeliveryToggleBtn') return mockBtn;
                 return null;
@@ -1062,11 +1088,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 modalProfileDeliveryFullName: { value: '' },
                 modalProfileDeliveryCity: { value: '' },
                 modalProfileDeliveryBranch: { value: '' },
-                modalProfileDeliveryAddress: { value: '' }
+                modalProfileDeliveryAddress: { value: '' },
             };
 
             const origGetElementById = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => elements[id] || null);
+            globalThis.document.getElementById = vi.fn(id => elements[id] || null);
             await import('../js/core/helpers.js');
             await import('../js/profile/profile.js');
 
@@ -1088,12 +1114,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const cached = window.storage.getJSON('nisha_profile_delivery');
             expect(cached).toEqual({
                 full_name: 'Іванов Петро Олексійович',
-                delivery_address: 'Київ, Відділення №25'
+                delivery_address: 'Київ, Відділення №25',
             });
 
             globalThis.document.getElementById = origGetElementById;
         });
-
 
         it('renders Nova Poshta cities and branches with icons and two-way address synchronization', async () => {
             const elements = {
@@ -1101,11 +1126,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 profileDeliveryBranch: { value: '' },
                 profileDeliveryAddress: { value: '' },
                 profileDeliveryCityDropdown: { innerHTML: '', style: { display: 'none' }, appendChild: vi.fn() },
-                profileDeliveryBranchDropdown: { innerHTML: '', style: { display: 'none' }, appendChild: vi.fn() }
+                profileDeliveryBranchDropdown: { innerHTML: '', style: { display: 'none' }, appendChild: vi.fn() },
             };
 
             const origGetElementById = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => elements[id] || null);
+            globalThis.document.getElementById = vi.fn(id => elements[id] || null);
             await import('../js/core/helpers.js');
             await import('../js/profile/profile.js');
 
@@ -1115,11 +1140,17 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                     if (body.calledMethod === 'searchSettlements') {
                         return {
                             success: true,
-                            data: [{
-                                Addresses: [
-                                    { Present: 'м. Київ', DeliveryCity: '8d5a980d-391c-11dd-90d9-001a92567626', Ref: 'ref-kyiv' }
-                                ]
-                            }]
+                            data: [
+                                {
+                                    Addresses: [
+                                        {
+                                            Present: 'м. Київ',
+                                            DeliveryCity: '8d5a980d-391c-11dd-90d9-001a92567626',
+                                            Ref: 'ref-kyiv',
+                                        },
+                                    ],
+                                },
+                            ],
                         };
                     }
                     if (body.calledMethod === 'getWarehouses') {
@@ -1127,12 +1158,16 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                             success: true,
                             data: [
                                 { Ref: 'b-1', Description: 'Відділення №45 (до 30 кг)', TypeOfWarehouse: 'regular' },
-                                { Ref: 'b-2', Description: 'Поштомат №1200', TypeOfWarehouse: 'f9316480-5f2d-425d-bc2c-ac7cd29decf0' }
-                            ]
+                                {
+                                    Ref: 'b-2',
+                                    Description: 'Поштомат №1200',
+                                    TypeOfWarehouse: 'f9316480-5f2d-425d-bc2c-ac7cd29decf0',
+                                },
+                            ],
                         };
                     }
                     return { success: false };
-                })
+                }),
             };
 
             // Test searching cities
@@ -1155,16 +1190,18 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             // Test exact numeric postomat search ('40032') ranks exact match first
             const { filterAndSortBranches } = await import('../js/cart/novaposhta-helpers.js');
-            const ranked = filterAndSortBranches([
-                { Ref: 'p-40001', Description: 'Поштомат "Нова Пошта" №40001: вул. А, 1', Number: '40001' },
-                { Ref: 'p-40010', Description: 'Поштомат "Нова Пошта" №40010: вул. Б, 2', Number: '40010' },
-                { Ref: 'p-40032', Description: 'Поштомат "Нова Пошта" №40032: вул. В, 3', Number: '40032' }
-            ], '40032');
+            const ranked = filterAndSortBranches(
+                [
+                    { Ref: 'p-40001', Description: 'Поштомат "Нова Пошта" №40001: вул. А, 1', Number: '40001' },
+                    { Ref: 'p-40010', Description: 'Поштомат "Нова Пошта" №40010: вул. Б, 2', Number: '40010' },
+                    { Ref: 'p-40032', Description: 'Поштомат "Нова Пошта" №40032: вул. В, 3', Number: '40032' },
+                ],
+                '40032'
+            );
             expect(ranked.map(b => b.Ref)).toEqual(['p-40032']);
 
             globalThis.document.getElementById = origGetElementById;
         });
-
 
         it('auto-capitalizes full name words, normalizes all-caps on blur, and shows [ СОХРАНЕНО ✓ ] on save', async () => {
             await import('../js/core/helpers.js');
@@ -1185,20 +1222,20 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 textContent: '[ СОХРАНИТЬ ]',
                 classList: {
                     add: vi.fn(),
-                    remove: vi.fn()
+                    remove: vi.fn(),
                 },
                 disabled: false,
-                style: {}
+                style: {},
             };
             const elements = {
                 profileDeliveryFullName: { value: 'Шевченко Тарас' },
                 profileDeliveryCity: { value: 'Київ' },
                 profileDeliveryBranch: { value: 'Відділення №1' },
                 profileDeliveryAddress: { value: 'Київ, Відділення №1' },
-                profileDeliverySaveBtn: mockBtn
+                profileDeliverySaveBtn: mockBtn,
             };
             const origGetElementById = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => elements[id] || null);
+            globalThis.document.getElementById = vi.fn(id => elements[id] || null);
 
             window.userProfile = {};
             await window.saveProfileDeliveryFromForm(false, mockBtn);
@@ -1248,8 +1285,12 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 attributes: {},
                 classList: {
                     _classes: new Set(),
-                    add(c) { this._classes.add(c); },
-                    remove(c) { this._classes.delete(c); },
+                    add(c) {
+                        this._classes.add(c);
+                    },
+                    remove(c) {
+                        this._classes.delete(c);
+                    },
                     toggle(c, force) {
                         if (force === undefined) {
                             if (this._classes.has(c)) this._classes.delete(c);
@@ -1260,11 +1301,17 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                             this._classes.delete(c);
                         }
                     },
-                    contains(c) { return this._classes.has(c); }
+                    contains(c) {
+                        return this._classes.has(c);
+                    },
                 },
-                setAttribute(k, v) { this.attributes[k] = v; },
-                removeAttribute(k) { delete this.attributes[k]; },
-                focus: vi.fn()
+                setAttribute(k, v) {
+                    this.attributes[k] = v;
+                },
+                removeAttribute(k) {
+                    delete this.attributes[k];
+                },
+                focus: vi.fn(),
             });
 
             const fnEl = makeMockInput('Франко Іван');
@@ -1275,8 +1322,12 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 attributes: { 'data-mode': 'save' },
                 classList: {
                     _classes: new Set(),
-                    add(c) { this._classes.add(c); },
-                    remove(c) { this._classes.delete(c); },
+                    add(c) {
+                        this._classes.add(c);
+                    },
+                    remove(c) {
+                        this._classes.delete(c);
+                    },
                     toggle(c, force) {
                         if (force === undefined) {
                             if (this._classes.has(c)) this._classes.delete(c);
@@ -1287,24 +1338,32 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                             this._classes.delete(c);
                         }
                     },
-                    contains(c) { return this._classes.has(c); }
+                    contains(c) {
+                        return this._classes.has(c);
+                    },
                 },
-                setAttribute(k, v) { this.attributes[k] = v; },
-                getAttribute(k) { return this.attributes[k]; },
-                removeAttribute(k) { delete this.attributes[k]; },
+                setAttribute(k, v) {
+                    this.attributes[k] = v;
+                },
+                getAttribute(k) {
+                    return this.attributes[k];
+                },
+                removeAttribute(k) {
+                    delete this.attributes[k];
+                },
                 disabled: false,
-                style: {}
+                style: {},
             };
 
             const mockElements = {
                 profileDeliveryFullName: fnEl,
                 profileDeliveryCity: cityEl,
                 profileDeliveryBranch: branchEl,
-                profileDeliverySaveBtn: saveBtn
+                profileDeliverySaveBtn: saveBtn,
             };
 
             const origGetElementById = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => mockElements[id] || null);
+            globalThis.document.getElementById = vi.fn(id => mockElements[id] || null);
 
             // 1. Lock the form:
             window.setProfileDeliveryLockState(true);
@@ -1345,38 +1404,38 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 src: 'https://cdn.nisha-store.shop/photo1.jpg',
                 currentSrc: 'https://cdn.nisha-store.shop/photo1.jpg',
                 naturalWidth: 1200,
-                naturalHeight: 1600
+                naturalHeight: 1600,
             };
 
             const slideA = {
                 tagName: 'A',
                 href: 'https://cdn.nisha-store.shop/photo1.jpg',
                 classList: {
-                    contains: vi.fn((cls) => cls === 'slide'),
-                    remove: vi.fn()
+                    contains: vi.fn(cls => cls === 'slide'),
+                    remove: vi.fn(),
                 },
-                getAttribute: vi.fn((attr) => {
+                getAttribute: vi.fn(attr => {
                     if (attr === 'data-pswp-width') return '1200';
                     if (attr === 'data-pswp-height') return '1600';
                     return null;
                 }),
-                querySelector: vi.fn((sel) => sel === 'img' ? slideImg : null)
+                querySelector: vi.fn(sel => (sel === 'img' ? slideImg : null)),
             };
 
             const mockWrapper = {
                 _pswpClickBound: false,
-                contains: vi.fn((el) => el === slideA),
-                querySelectorAll: vi.fn((sel) => {
+                contains: vi.fn(el => el === slideA),
+                querySelectorAll: vi.fn(sel => {
                     if (sel === 'a.slide' || sel === '.slide') return [slideA];
                     return [];
                 }),
                 addEventListener: vi.fn((evt, cb) => {
                     mockWrapper._clickCb = cb;
-                })
+                }),
             };
 
             const origGetEl = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => {
+            globalThis.document.getElementById = vi.fn(id => {
                 if (id === 'sliderWrapper') return mockWrapper;
                 return null;
             });
@@ -1384,7 +1443,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // Simulate the click binding from openProductModal
             if (!mockWrapper._pswpClickBound) {
                 mockWrapper._pswpClickBound = true;
-                mockWrapper.addEventListener('click', (e) => {
+                mockWrapper.addEventListener('click', e => {
                     const slide = e.target.closest('a.slide');
                     if (!slide || !mockWrapper.contains(slide)) return;
                     if (e.target.closest('button, [data-action], video')) return;
@@ -1406,10 +1465,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 loadAndOpen: vi.fn(),
                 destroy: vi.fn(),
                 on: vi.fn(),
-                pswp: { currIndex: 0 }
+                pswp: { currIndex: 0 },
             };
 
-            window.PhotoSwipeLightbox = vi.fn(function(cfg) {
+            window.PhotoSwipeLightbox = vi.fn(function (cfg) {
                 createdConfig = cfg;
                 return mockInstance;
             });
@@ -1418,13 +1477,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // Trigger click event on image inside a.slide
             const evt = {
                 target: {
-                    closest: vi.fn((sel) => {
+                    closest: vi.fn(sel => {
                         if (sel === 'a.slide') return slideA;
                         return null;
-                    })
+                    }),
                 },
                 preventDefault: vi.fn(),
-                stopPropagation: vi.fn()
+                stopPropagation: vi.fn(),
             };
 
             mockWrapper._clickCb(evt);
@@ -1455,11 +1514,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 contains: vi.fn(() => true),
                 addEventListener: vi.fn((evt, cb) => {
                     mockWrapper._clickCb = cb;
-                })
+                }),
             };
 
             mockWrapper._pswpClickBound = true;
-            mockWrapper.addEventListener('click', (e) => {
+            mockWrapper.addEventListener('click', e => {
                 const slide = e.target.closest('a.slide');
                 if (!slide || !mockWrapper.contains(slide)) return;
                 if (e.target.closest('button, [data-action], video')) return;
@@ -1476,14 +1535,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // Click on video sound button inside a slide
             const btnEvt = {
                 target: {
-                    closest: vi.fn((sel) => {
+                    closest: vi.fn(sel => {
                         if (sel === 'a.slide') return { tagName: 'A' };
                         if (sel === 'button, [data-action], video') return { tagName: 'BUTTON' };
                         return null;
-                    })
+                    }),
                 },
                 preventDefault: vi.fn(),
-                stopPropagation: vi.fn()
+                stopPropagation: vi.fn(),
             };
 
             mockWrapper._clickCb(btnEvt);
@@ -1494,10 +1553,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // Click outside a.slide (e.g. video slide div)
             const vidEvt = {
                 target: {
-                    closest: vi.fn(() => null)
+                    closest: vi.fn(() => null),
                 },
                 preventDefault: vi.fn(),
-                stopPropagation: vi.fn()
+                stopPropagation: vi.fn(),
             };
 
             mockWrapper._clickCb(vidEvt);
@@ -1545,7 +1604,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // PNG signature
             expect(buf[0]).toBe(0x89);
             expect(buf[1]).toBe(0x50);
-            expect(buf[2]).toBe(0x4E);
+            expect(buf[2]).toBe(0x4e);
             expect(buf[3]).toBe(0x47);
             // IHDR width and height
             const width = buf.readUInt32BE(16);
@@ -1565,13 +1624,16 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(window.setMetaTag).toHaveBeenCalledWith('og:image', 'https://www.nisha-store.shop/og-image.png');
             expect(window.setMetaTag).toHaveBeenCalledWith('og:image:width', '1200');
             expect(window.setMetaTag).toHaveBeenCalledWith('og:image:height', '630');
-            expect(window.setMetaTag).toHaveBeenCalledWith('twitter:image', 'https://www.nisha-store.shop/og-image.png');
+            expect(window.setMetaTag).toHaveBeenCalledWith(
+                'twitter:image',
+                'https://www.nisha-store.shop/og-image.png'
+            );
         });
     });
 
     describe('26. Web Push & PWA Notification Deduplication & Storage Persistence', () => {
         it('isPwaStandalone detects standalone display mode or navigator.standalone', () => {
-            window.matchMedia = vi.fn((q) => ({ matches: q.includes('standalone') }));
+            window.matchMedia = vi.fn(q => ({ matches: q.includes('standalone') }));
             expect(window.isPwaStandalone()).toBe(true);
 
             window.matchMedia = vi.fn(() => ({ matches: false }));
@@ -1622,8 +1684,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const mockRegistration = {
                 pushManager: {
                     getSubscription: vi.fn(() => Promise.resolve(mockExistingSub)),
-                    subscribe: mockSubscribe
-                }
+                    subscribe: mockSubscribe,
+                },
             };
 
             const postSpy = vi.fn(() => Promise.resolve({ success: true }));
@@ -1639,10 +1701,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         });
 
         it('subscribeUserToPush registers standalone PWA with clientType pwa and marks installation in store', async () => {
-            window.matchMedia = vi.fn((q) => ({ matches: q.includes('standalone') }));
+            window.matchMedia = vi.fn(q => ({ matches: q.includes('standalone') }));
             globalThis.Notification = {
                 permission: 'granted',
-                requestPermission: vi.fn(() => Promise.resolve('granted'))
+                requestPermission: vi.fn(() => Promise.resolve('granted')),
             };
 
             const mockSub = { endpoint: 'https://pwa.push.sub' };
@@ -1650,29 +1712,33 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const mockRegistration = {
                 pushManager: {
                     getSubscription: vi.fn(() => Promise.resolve(null)),
-                    subscribe: mockSubscribe
-                }
+                    subscribe: mockSubscribe,
+                },
             };
 
             const postSpy = vi.fn(() => Promise.resolve({ success: true }));
             window.apiClient = {
                 get: vi.fn(() => Promise.resolve({ publicKey: 'BKag93TestKeyVapid1234567890' })),
-                post: postSpy
+                post: postSpy,
             };
 
             await window.subscribeUserToPush(mockRegistration);
 
             expect(mockSubscribe).toHaveBeenCalled();
             expect(globalThis.store.get('isPwaInstalled')).toBe(true);
-            expect(postSpy).toHaveBeenCalledWith('/api/subscribe', expect.objectContaining({
-                subscription: mockSub,
-                clientType: 'pwa',
-                isPwa: true
-            }), expect.any(Object));
+            expect(postSpy).toHaveBeenCalledWith(
+                '/api/subscribe',
+                expect.objectContaining({
+                    subscription: mockSub,
+                    clientType: 'pwa',
+                    isPwa: true,
+                }),
+                expect.any(Object)
+            );
         });
 
         it('manifests specify related_applications for PWA discovery', () => {
-            const manifest = JSON.parse(readFileSync(resolve(__dirname, '../manifest.json'), 'utf8'));
+            const manifest = JSON.parse(readFileSync(resolve(__dirname, '../public/manifest.json'), 'utf8'));
             expect(manifest.related_applications).toBeDefined();
             expect(manifest.related_applications[0].platform).toBe('webapp');
             expect(manifest.related_applications[0].url).toBe('/manifest.json');
@@ -1693,7 +1759,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const origDocEl = globalThis.document.documentElement;
             globalThis.document.documentElement = mockHtml;
 
-            window.matchMedia = vi.fn((q) => ({ matches: q.includes('standalone') }));
+            window.matchMedia = vi.fn(q => ({ matches: q.includes('standalone') }));
             expect(window.isPwaStandalone()).toBe(true);
             expect(mockHtml.classList.add).toHaveBeenCalledWith('pwa-standalone');
 
@@ -1704,10 +1770,16 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const toastSpy = vi.fn();
             window.showToast = toastSpy;
 
-            const bannerEl = { classList: { add: vi.fn(), remove: vi.fn(), contains: vi.fn(() => true) }, textContent: '' };
-            const gridEl = { querySelectorAll: vi.fn(() => [{ classList: { contains: () => false } }]), classList: { add: vi.fn(), remove: vi.fn() } };
+            const bannerEl = {
+                classList: { add: vi.fn(), remove: vi.fn(), contains: vi.fn(() => true) },
+                textContent: '',
+            };
+            const gridEl = {
+                querySelectorAll: vi.fn(() => [{ classList: { contains: () => false } }]),
+                classList: { add: vi.fn(), remove: vi.fn() },
+            };
 
-            document.getElementById = vi.fn((id) => {
+            document.getElementById = vi.fn(id => {
                 if (id === 'offlineStickyBanner') return bannerEl;
                 if (id === 'itemsGrid') return gridEl;
                 return null;
@@ -1795,7 +1867,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             const refreshPromise = pullApi.triggerRefresh();
             await refreshPromise;
-            await new Promise((r) => setTimeout(r, 400));
+            await new Promise(r => setTimeout(r, 400));
 
             expect(loadMock).toHaveBeenCalled();
             expect(hapticSpy).toHaveBeenCalledWith('success');
@@ -1808,13 +1880,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             // 1. Elements inside live search dropdown
             const mockSearchItem = {
-                closest: vi.fn((sel) => sel.includes('.live-search-item') || sel.includes('#liveSearchDropdown'))
+                closest: vi.fn(sel => sel.includes('.live-search-item') || sel.includes('#liveSearchDropdown')),
             };
             expect(pullApi.isRestrictedOrScrollableTarget(mockSearchItem)).toBe(true);
 
             // 2. Elements with data-no-pull or no-pull
             const mockNoPullEl = {
-                closest: vi.fn((sel) => sel.includes('.no-pull') || sel.includes('[data-no-pull]'))
+                closest: vi.fn(sel => sel.includes('.no-pull') || sel.includes('[data-no-pull]')),
             };
             expect(pullApi.isRestrictedOrScrollableTarget(mockNoPullEl)).toBe(true);
 
@@ -1822,7 +1894,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const mockFeedEl = {
                 closest: vi.fn(() => null),
                 hasAttribute: vi.fn(() => false),
-                parentElement: null
+                parentElement: null,
             };
             expect(pullApi.isRestrictedOrScrollableTarget(mockFeedEl)).toBe(false);
         });
@@ -1836,7 +1908,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             globalThis.document.documentElement.scrollTop = 0;
 
             // When search-lock is on body
-            globalThis.document.body.classList.contains = vi.fn((cls) => cls === 'search-lock');
+            globalThis.document.body.classList.contains = vi.fn(cls => cls === 'search-lock');
             expect(pullApi.isEligibleForPull()).toBe(false);
 
             // When search-lock is off
@@ -1845,7 +1917,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             // When liveSearchDropdown is visible
             const origGetEl = globalThis.document.getElementById;
-            globalThis.document.getElementById = vi.fn((id) => {
+            globalThis.document.getElementById = vi.fn(id => {
                 if (id === 'liveSearchDropdown') return { style: { display: 'block' } };
                 return null;
             });
@@ -1874,8 +1946,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 nested: {
                     cardNumber: '4111222233334444',
                     cvv: '123',
-                    city: 'Kyiv'
-                }
+                    city: 'Kyiv',
+                },
             };
 
             const clean = telemetry.sanitizeContext(dirty);
@@ -1895,16 +1967,30 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(telemetry.isIgnoredError('Script error.')).toBe(true);
             expect(telemetry.isIgnoredError('Script error')).toBe(true);
             expect(telemetry.isIgnoredError('Error in extension', '', 'chrome-extension://abc123xyz')).toBe(true);
-            expect(telemetry.isIgnoredError("undefined is not an object (evaluating 'window._META.IABInnerFrame')")).toBe(true);
-            expect(telemetry.isIgnoredError("undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')")).toBe(true);
-            expect(telemetry.isIgnoredError("Cannot read properties of undefined (reading 'selectedAddress')")).toBe(true);
-            expect(telemetry.isIgnoredError("ethereum is not defined")).toBe(true);
-            expect(telemetry.isIgnoredError('TypeError: Cannot read properties of undefined (reading "id")', 'at renderGrid (catalog.js:2100)')).toBe(false);
+            expect(
+                telemetry.isIgnoredError("undefined is not an object (evaluating 'window._META.IABInnerFrame')")
+            ).toBe(true);
+            expect(
+                telemetry.isIgnoredError(
+                    "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')"
+                )
+            ).toBe(true);
+            expect(telemetry.isIgnoredError("Cannot read properties of undefined (reading 'selectedAddress')")).toBe(
+                true
+            );
+            expect(telemetry.isIgnoredError('ethereum is not defined')).toBe(true);
+            expect(
+                telemetry.isIgnoredError(
+                    'TypeError: Cannot read properties of undefined (reading "id")',
+                    'at renderGrid (catalog.js:2100)'
+                )
+            ).toBe(false);
         });
 
         it('cleans URL hash fragments (e.g. Telegram WebApp theme params) from location string', () => {
             const telemetry = window.__telemetry;
-            const tgUrl = 'https://nisha-store.shop/#tgWebAppData=query_id%3DAAH&tgWebAppThemeParams=%7B%22bottom_bar_bg_color%22%3A%22%23000000%22%7D';
+            const tgUrl =
+                'https://nisha-store.shop/#tgWebAppData=query_id%3DAAH&tgWebAppThemeParams=%7B%22bottom_bar_bg_color%22%3A%22%23000000%22%7D';
             const cleanLoc = telemetry.formatCleanLocation(tgUrl);
             expect(cleanLoc).toBe('/');
             expect(cleanLoc).not.toContain('bottom_bar_bg_color');
@@ -1955,39 +2041,43 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             mockToastContainer = {
                 id: 'toastContainer',
                 children: createdToasts,
-                appendChild: vi.fn((el) => {
+                appendChild: vi.fn(el => {
                     createdToasts.push(el);
                     return el;
                 }),
-                querySelectorAll: vi.fn((sel) => {
+                querySelectorAll: vi.fn(sel => {
                     if (sel.includes('.toast.toast-new-item') || sel.includes('toast')) {
                         return createdToasts;
                     }
                     return [];
-                })
+                }),
             };
 
-            globalThis.document.getElementById = vi.fn((id) => {
+            globalThis.document.getElementById = vi.fn(id => {
                 if (id === 'toastContainer') return mockToastContainer;
                 return null;
             });
 
-            globalThis.document.createElement = vi.fn((tag) => {
+            globalThis.document.createElement = vi.fn(tag => {
                 const el = {
                     tagName: tag.toUpperCase(),
                     className: '',
                     innerHTML: '',
                     style: {},
                     classList: {
-                        add: vi.fn((c) => { el.className = `${el.className} ${c}`.trim(); }),
-                        remove: vi.fn((c) => { el.className = el.className.replace(c, '').trim(); }),
-                        contains: vi.fn((c) => el.className.split(/\s+/).includes(c))
+                        add: vi.fn(c => {
+                            el.className = `${el.className} ${c}`.trim();
+                        }),
+                        remove: vi.fn(c => {
+                            el.className = el.className.replace(c, '').trim();
+                        }),
+                        contains: vi.fn(c => el.className.split(/\s+/).includes(c)),
                     },
                     remove: vi.fn(() => {
                         const idx = createdToasts.indexOf(el);
                         if (idx !== -1) createdToasts.splice(idx, 1);
                     }),
-                    querySelector: vi.fn((sel) => {
+                    querySelector: vi.fn(sel => {
                         if (sel === '.toast-item-tag') {
                             const match = el.innerHTML.match(/<div class="toast-item-tag">([^<]+)<\/div>/);
                             return match ? { textContent: match[1] } : null;
@@ -1997,7 +2087,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                             return match ? { textContent: match[1] } : null;
                         }
                         return null;
-                    })
+                    }),
                 };
                 return el;
             });
@@ -2028,9 +2118,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('batches multiple concurrent items into exactly 1 unified toast without spamming', () => {
             const items = [
-                { id: 'it-1', brand: 'Arc\'teryx', name: 'Beta LT Jacket', price: 9000 },
+                { id: 'it-1', brand: "Arc'teryx", name: 'Beta LT Jacket', price: 9000 },
                 { id: 'it-2', brand: 'Salomon', name: 'XT-6 ADV', price: 6200 },
-                { id: 'it-3', brand: 'Oakley', name: 'Software Fleece', price: 3400 }
+                { id: 'it-3', brand: 'Oakley', name: 'Software Fleece', price: 3400 },
             ];
 
             // Enqueue all items concurrently or in rapid succession
@@ -2058,7 +2148,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             const catalogCode = readCatalogSource();
             expect(catalogCode).toContain('function insertNewItemCardSmoothly');
-            expect(catalogCode).toContain('card.classList.add(\'item-card-new-arrival\')');
+            expect(catalogCode).toContain("card.classList.add('item-card-new-arrival')");
             expect(catalogCode).toContain('window.insertNewItemCardSmoothly = insertNewItemCardSmoothly');
             expect(catalogCode).toContain('enqueueNewItemToast(freshNewArrivals)');
             expect(catalogCode).toContain('window._notifiedItemIds');
@@ -2084,9 +2174,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('prevents fallback to direct Supabase RPC when server returns 400 validation error', () => {
             const cartCode = readCartSource();
-            expect(cartCode).toContain('errMsg.includes(\'отделение\')');
-            expect(cartCode).toContain('errMsg.includes(\'город\')');
-            expect(cartCode).toContain('errMsg.includes(\'проверки данных\')');
+            expect(cartCode).toContain("errMsg.includes('отделение')");
+            expect(cartCode).toContain("errMsg.includes('город')");
+            expect(cartCode).toContain("errMsg.includes('проверки данных')");
         });
 
         it('normalizes city prefixes including г./гор./город and matches MainDescription in ensureCityRef', () => {
@@ -2108,13 +2198,15 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('auto-unlocks branch input and pre-caches branches upon city detection or saved draft', () => {
             const cartCode = readCartSource();
-            expect(cartCode).toContain('window.selectedSettlementRef = cityObj.Ref || \'\'');
+            expect(cartCode).toContain("window.selectedSettlementRef = cityObj.Ref || ''");
             expect(cartCode).toContain('branchInput._unlockBound');
         });
 
         it('defaults showDropdown to false in loadNPBranches to prevent auto-opening dropdown on checkout load', () => {
             const cartCode = readCartSource();
-            expect(cartCode).toMatch(/async function loadNPBranches\(searchString\s*=\s*["']{2},\s*showDropdown\s*=\s*false\)/);
+            expect(cartCode).toMatch(
+                /async function loadNPBranches\(searchString\s*=\s*["']{2},\s*showDropdown\s*=\s*false\)/
+            );
             expect(cartCode).toMatch(/loadNPBranches\(["']{2},\s*false\)/);
 
             const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
@@ -2128,7 +2220,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const cartCode = readCartSource();
             expect(cartCode).toContain('branchInput._enterBound');
             expect(cartCode).toContain('cityInput._enterBound');
-            expect(cartCode).toContain('e.key === \'Enter\'');
+            expect(cartCode).toContain("e.key === 'Enter'");
             expect(cartCode).toContain('branchInput.blur()');
             expect(cartCode).toContain('cityInput.blur()');
         });
@@ -2199,7 +2291,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
             // Test execution of injected script assignment on stubbed environment
             const fakeWin = {};
-            const fn = new Function('window', `
+            const fn = new Function(
+                'window',
+                `
                 if (typeof window.ethereum === 'undefined') {
                     var _ethTarget = {};
                     window.ethereum = typeof Proxy === 'function' ? new Proxy(_ethTarget, {
@@ -2207,7 +2301,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                         set: function(t, p, v){ t[p] = v; return true; }
                     }) : _ethTarget;
                 }
-            `);
+            `
+            );
             fn(fakeWin);
 
             expect(fakeWin.ethereum).toBeDefined();
@@ -2230,8 +2325,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('routes review submissions strictly via apiClient.post(/api/reviews) without direct client Supabase insert', () => {
             const reviewsCode = readFileSync(resolve(__dirname, '../js/reviews/reviews.js'), 'utf8');
             expect(reviewsCode).toContain("window.apiClient.post('/api/reviews', payload");
-            expect(reviewsCode).toContain("window.sendReviewPayload = sendReviewPayload;");
-            expect(reviewsCode).toContain("sendReviewPayload(payload)");
+            expect(reviewsCode).toContain('window.sendReviewPayload = sendReviewPayload;');
+            expect(reviewsCode).toContain('sendReviewPayload(payload)');
             expect(reviewsCode).toContain("window.apiClient.get('/api/reviews'");
             expect(reviewsCode).not.toContain("sb.from('reviews').insert");
         });
@@ -2263,7 +2358,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const dropCode = readDropSource();
             expect(dropCode).toContain('function sanitizeProposalNameField');
             expect(dropCode).toContain('queueMicrotask(sanitizeProposalNameField)');
-            expect(dropCode).toContain('[150, 400, 900, 1800].forEach(ms => setTimeout(sanitizeProposalNameField, ms))');
+            expect(dropCode).toContain(
+                '[150, 400, 900, 1800].forEach(ms => setTimeout(sanitizeProposalNameField, ms))'
+            );
             expect(dropCode).toContain("dataset.userTyped = '1'");
         });
 
@@ -2329,7 +2426,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // Product card feed virtualization
             expect(css).toMatch(/\.item-card\s*\{[^}]*content-visibility:\s*auto/);
             expect(css).toMatch(/\.item-card\s*\{[^}]*contain-intrinsic-size:\s*auto\s*380px/);
-            expect(css).toMatch(/@media\s*\(max-width:\s*768px\)[\s\S]*?\.item-card[\s\S]*?contain-intrinsic-size:\s*auto\s*280px/);
+            expect(css).toMatch(
+                /@media\s*\(max-width:\s*768px\)[\s\S]*?\.item-card[\s\S]*?contain-intrinsic-size:\s*auto\s*280px/
+            );
 
             // Orders list virtualization
             expect(css).toMatch(/\.order-card\s*\{[^}]*content-visibility:\s*auto/);
@@ -2369,12 +2468,32 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // 2. Filtering and ranking: ignores "(до 30 кг)" when searching "30" and puts exact № first
             const sampleBranches = [
                 { Ref: '1', Description: 'Відділення №1: вул. Пирогівський шлях, 135', TypeOfWarehouse: 'regular' },
-                { Ref: '3', Description: 'Відділення №3 (до 30 кг на одне місце): вул. Слобожанська, 13', TypeOfWarehouse: 'regular' },
-                { Ref: '250', Description: 'Відділення №250 (до 10 кг): вул. Чикаленка, 45', TypeOfWarehouse: 'regular' },
+                {
+                    Ref: '3',
+                    Description: 'Відділення №3 (до 30 кг на одне місце): вул. Слобожанська, 13',
+                    TypeOfWarehouse: 'regular',
+                },
+                {
+                    Ref: '250',
+                    Description: 'Відділення №250 (до 10 кг): вул. Чикаленка, 45',
+                    TypeOfWarehouse: 'regular',
+                },
                 { Ref: '25-street', Description: 'Відділення №19: вул. Райдужна, 25Б', TypeOfWarehouse: 'regular' },
-                { Ref: '25-exact', Description: "Відділення №25 (до 30 кг): вул. Левка Лук'яненка, 9", TypeOfWarehouse: 'regular' },
-                { Ref: '30-exact', Description: 'Відділення №30 (до 30 кг): просп. Берестейський, 20', TypeOfWarehouse: 'regular' },
-                { Ref: '6745-post', Description: 'Поштомат "Нова Пошта" №6745: вул. Євгена Сверстюка, 2а', TypeOfWarehouse: 'f9316480-5f2d-425d-bc2c-ac7cd29decf0' }
+                {
+                    Ref: '25-exact',
+                    Description: "Відділення №25 (до 30 кг): вул. Левка Лук'яненка, 9",
+                    TypeOfWarehouse: 'regular',
+                },
+                {
+                    Ref: '30-exact',
+                    Description: 'Відділення №30 (до 30 кг): просп. Берестейський, 20',
+                    TypeOfWarehouse: 'regular',
+                },
+                {
+                    Ref: '6745-post',
+                    Description: 'Поштомат "Нова Пошта" №6745: вул. Євгена Сверстюка, 2а',
+                    TypeOfWarehouse: 'f9316480-5f2d-425d-bc2c-ac7cd29decf0',
+                },
             ];
 
             const res6745 = window.filterAndSortBranches(sampleBranches, '6745');
@@ -2428,7 +2547,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const publicUa = JSON.parse(readFileSync(resolve(__dirname, '../public/locales/ua.json'), 'utf8'));
             const publicEn = JSON.parse(readFileSync(resolve(__dirname, '../public/locales/en.json'), 'utf8'));
 
-            const getNP = (json) => (json.translation && json.translation.np) || json.np;
+            const getNP = json => (json.translation && json.translation.np) || json.np;
 
             expect(getNP(ruJson).branch_empty).toBe('Не найдено');
             expect(getNP(ruJson).brauch_empty).toBe('Не найдено');
@@ -2516,8 +2635,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // 3. live-search.js must filter out sold items and attach yellow reserved badge
             expect(liveSearchCode).toContain("if (!item || item.status === 'sold') return;");
             expect(liveSearchCode).toContain("const isReserved = item.status === 'reserved';");
-            expect(liveSearchCode).toContain('const reservedBadgeHtml = isReserved ? \'<div class="live-search-reserved-badge">RESERVED</div>\' : \'\';');
-            expect(liveSearchCode).toContain('class="live-search-item ${isReserved ? \'reserved-item\' : \'\'}"');
+            expect(liveSearchCode).toContain(
+                "const reservedBadgeHtml = isReserved ? '<div class=\"live-search-reserved-badge\">RESERVED</div>' : '';"
+            );
+            expect(liveSearchCode).toContain("class=\"live-search-item ${isReserved ? 'reserved-item' : ''}\"");
 
             // 4. CSS must define the yellow RESERVED badge with matching brand styling
             expect(css).toContain('.live-search-reserved-badge');
@@ -2657,7 +2778,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain('data-i18n="grid.size_prefix"');
 
             // 5. style.css .cart-dropdown on PC has 100% width matching cart-info so it ends at the last letter 'н' of 'грн'
-            expect(cssCode).toContain('.cart-dropdown { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; min-width: 100%; box-sizing: border-box;');
+            expect(cssCode).toContain(
+                '.cart-dropdown { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; min-width: 100%; box-sizing: border-box;'
+            );
         });
 
         it('40. Customer support and site-wide UI strings localized across RU, UA, EN with dynamic i18n placeholders and toasts', () => {
@@ -2690,37 +2813,39 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             // 3. Reviews modal localized
             expect(ruJson.translation.reviews_modal.already_left).toBe('Отзыв по этому заказу уже оставлен.');
             expect(uaJson.translation.reviews_modal.already_left).toBe('Відгук по цьому замовленню вже залишено.');
-            expect(enJson.translation.reviews_modal.already_left).toBe('A review for this order has already been left.');
-            expect(reviewsCode).toContain("reviews_modal.already_left");
-            expect(reviewsCode).toContain("reviews_modal.success");
+            expect(enJson.translation.reviews_modal.already_left).toBe(
+                'A review for this order has already been left.'
+            );
+            expect(reviewsCode).toContain('reviews_modal.already_left');
+            expect(reviewsCode).toContain('reviews_modal.success');
 
             // 4. Orders modal localized
             expect(ruJson.translation.orders_modal.err_phone).toBe('Введите корректный номер телефона!');
             expect(uaJson.translation.orders_modal.err_phone).toBe('Введіть коректний номер телефону!');
             expect(enJson.translation.orders_modal.err_phone).toBe('Please enter a valid phone number!');
-            expect(ordersCode).toContain("orders_modal.guest_desc");
-            expect(ordersCode).toContain("orders_modal.leave_review");
+            expect(ordersCode).toContain('orders_modal.guest_desc');
+            expect(ordersCode).toContain('orders_modal.leave_review');
 
             // 5. Profile auth & delivery localized
             expect(ruJson.translation.messages.enter_email_pass).toBe('Введите Email и пароль!');
             expect(uaJson.translation.messages.enter_email_pass).toBe('Введіть Email та пароль!');
             expect(enJson.translation.messages.enter_email_pass).toBe('Enter Email and password!');
-            expect(profileCode).toContain("messages.enter_email_pass");
-            expect(profileCode).toContain("messages.need_nickname");
+            expect(profileCode).toContain('messages.enter_email_pass');
+            expect(profileCode).toContain('messages.need_nickname');
 
             // 6. Realtime catalog notifications
             expect(ruJson.translation.messages.new_items_toast).toBe('Новые Вещи!!!');
             expect(uaJson.translation.messages.new_items_toast).toBe('Нові Речі!!!');
             expect(enJson.translation.messages.new_items_toast).toBe('New Items!!!');
-            expect(catalogCode).toContain("messages.new_items_toast");
-            expect(catalogCode).toContain("messages.sale_prefix");
+            expect(catalogCode).toContain('messages.new_items_toast');
+            expect(catalogCode).toContain('messages.sale_prefix');
 
             // 7. Checkout localized
             expect(ruJson.translation.checkout.choose_city_first).toBe('Сначала выберите город');
             expect(uaJson.translation.checkout.choose_city_first).toBe('Спочатку оберіть місто');
             expect(enJson.translation.checkout.choose_city_first).toBe('Choose a city first');
-            expect(cartCode).toContain("checkout.choose_city_first");
-            expect(cartCode).toContain("checkout.calc_pending");
+            expect(cartCode).toContain('checkout.choose_city_first');
+            expect(cartCode).toContain('checkout.calc_pending');
 
             // 8. HTML placeholder dynamic attributes & i18n title/aria support
             expect(html).toContain('data-i18n-ph="search.placeholder"');
@@ -2734,21 +2859,25 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(i18nCode).toContain('data-i18n-title');
             expect(i18nCode).toContain('data-i18n-aria');
         });
-    })
+    });
     describe('49. PC Measurements Tooltip Hiding on Cart Button Hover', () => {
         it('suppresses and hides measurements tooltip when hovering or moving over the cart button', () => {
             const catalogCode = readCatalogSource();
             const cssCode = readProjectCss();
 
             // 1. Verify CSS :has rule exists and hides tooltip with maximum priority
-            expect(cssCode).toContain('body:has(.grid-cart-btn:hover, [data-action="add-to-cart"]:hover) .measurements-tooltip');
+            expect(cssCode).toContain(
+                'body:has(.grid-cart-btn:hover, [data-action="add-to-cart"]:hover) .measurements-tooltip'
+            );
             expect(cssCode).toContain('display: none !important');
             expect(cssCode).toContain('opacity: 0 !important');
             expect(cssCode).toContain('visibility: hidden !important');
             expect(cssCode).toContain('pointer-events: none !important');
 
             // 2. Verify JS delegation logic in catalog.js
-            expect(catalogCode).toContain("e.target.closest('.grid-cart-btn, [data-action=\"add-to-cart\"], .card-slider-wrapper')");
+            expect(catalogCode).toContain(
+                'e.target.closest(\'.grid-cart-btn, [data-action="add-to-cart"], .card-slider-wrapper\')'
+            );
             expect(catalogCode).toContain('window.isItemMeasurementsTooltipVisible');
             expect(catalogCode).toContain('window.hideItemMeasurementsTooltip');
 
@@ -2760,20 +2889,21 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const cartBtn = {
                 tagName: 'BUTTON',
                 className: 'grid-cart-btn',
-                getAttribute: (attr) => (attr === 'data-action' ? 'add-to-cart' : null),
-                closest: vi.fn((sel) => {
+                getAttribute: attr => (attr === 'data-action' ? 'add-to-cart' : null),
+                closest: vi.fn(sel => {
                     if (sel.includes('.grid-cart-btn') || sel.includes('add-to-cart')) return cartBtn;
                     return null;
-                })
+                }),
             };
 
             const otherEl = {
                 tagName: 'DIV',
                 className: 'item-info',
-                closest: vi.fn(() => null)
+                closest: vi.fn(() => null),
             };
 
-            const isCartBtn = (el) => !!(el && typeof el.closest === 'function' && el.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
+            const isCartBtn = el =>
+                !!(el && typeof el.closest === 'function' && el.closest('.grid-cart-btn, [data-action="add-to-cart"]'));
             expect(isCartBtn(cartBtn)).toBe(true);
             expect(isCartBtn(otherEl)).toBe(false);
         });
@@ -2859,10 +2989,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 finished: Promise.resolve('finished'),
                 ready: Promise.resolve('ready'),
                 updateCallbackDone: Promise.resolve('done'),
-                skipTransition: vi.fn()
+                skipTransition: vi.fn(),
             };
 
-            document.startViewTransition = vi.fn((cb) => {
+            document.startViewTransition = vi.fn(cb => {
                 svtCalled = true;
                 cb();
                 return mockTransition;
@@ -2883,13 +3013,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('bypasses document.startViewTransition when user prefers reduced motion', async () => {
             let svtCalled = false;
             let callbackExecuted = false;
-            document.startViewTransition = vi.fn((cb) => {
+            document.startViewTransition = vi.fn(cb => {
                 svtCalled = true;
                 cb();
                 return {};
             });
-            window.matchMedia = vi.fn((query) => ({
-                matches: query.includes('prefers-reduced-motion')
+            window.matchMedia = vi.fn(query => ({
+                matches: query.includes('prefers-reduced-motion'),
             }));
 
             const res = window.safeViewTransition(() => {
@@ -2936,7 +3066,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cssCode).toContain('::view-transition-old(catalog-grid)');
             expect(cssCode).toContain('::view-transition-new(catalog-grid)');
         });
-    
+
         it('suppresses and absorbs mobile viewport aborts on ready and finished promises without unhandled rejection', async () => {
             const abortError = new Error('Transition was aborted because of invalid state. Viewport size changed');
             abortError.name = 'InvalidStateError';
@@ -2945,10 +3075,10 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 ready: Promise.reject(abortError),
                 finished: Promise.reject(abortError),
                 updateCallbackDone: Promise.resolve(),
-                skipTransition: vi.fn()
+                skipTransition: vi.fn(),
             };
 
-            document.startViewTransition = vi.fn((cb) => {
+            document.startViewTransition = vi.fn(cb => {
                 cb();
                 return rawMock;
             });
@@ -2992,7 +3122,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('provides triggerFilterTransition and assigns view-transition-name to catalog item cards', () => {
             const catalogCode = readCatalogSource();
             expect(catalogCode).toContain('function triggerFilterTransition()');
-            expect(catalogCode).toContain('card.style.setProperty(\'view-transition-name\', \'item-\' + safeId)');
+            expect(catalogCode).toContain("card.style.setProperty('view-transition-name', 'item-' + safeId)");
 
             const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
             const helpersCode = readHelpersSource();
@@ -3042,29 +3172,31 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                     name: 'Vintage Alpha MA-1 Bomber',
                     brand: 'Alpha Industries',
                     images: ['https://example.com/bomber_full.jpg'],
-                    thumbnails: ['https://example.com/bomber_thumb.jpg']
-                }
+                    thumbnails: ['https://example.com/bomber_thumb.jpg'],
+                },
             ];
 
             const mockSelect = vi.fn().mockReturnThis();
             const mockEq = vi.fn().mockReturnThis();
             const mockLimit = vi.fn().mockResolvedValue({
-                data: [{
-                    id: 'warm_item_1',
-                    name: 'Vintage Alpha MA-1 Bomber',
-                    brand: 'Alpha Industries',
-                    description: 'Full spec measurements: Pit to pit 62cm, Length 68cm.',
-                    size: 'L'
-                }],
-                error: null
+                data: [
+                    {
+                        id: 'warm_item_1',
+                        name: 'Vintage Alpha MA-1 Bomber',
+                        brand: 'Alpha Industries',
+                        description: 'Full spec measurements: Pit to pit 62cm, Length 68cm.',
+                        size: 'L',
+                    },
+                ],
+                error: null,
             });
 
             window.supabaseClient = {
                 from: vi.fn(() => ({
                     select: mockSelect,
                     eq: mockEq,
-                    limit: mockLimit
-                }))
+                    limit: mockLimit,
+                })),
             };
 
             const mod = await import('../src/modules/product.js');
@@ -3148,7 +3280,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 10/10 💀 for checkout, payment, and order creation failures', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'Error: submitOrder failed to reserve item oversell',
-                location: '/assets/orders.js:150'
+                location: '/assets/orders.js:150',
             });
             expect(res.score).toBe(10);
             expect(res.level).toBe('Критическая');
@@ -3158,7 +3290,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 9/10 💀 for database deadlocks and cart checkout corruptions', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'PostgREST deadlock in cart checkout saveCart',
-                location: '/assets/app-cart.js:300'
+                location: '/assets/app-cart.js:300',
             });
             expect(res.score).toBe(9);
             expect(res.level).toBe('Критическая');
@@ -3168,7 +3300,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 8/10 🔴 for authentication and registration failures (e.g. isRegMode, OTP)', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'ReferenceError: isRegMode is not defined',
-                location: '/assets/app-profile-D0ix5DAz.js:18'
+                location: '/assets/app-profile-D0ix5DAz.js:18',
             });
             expect(res.score).toBe(8);
             expect(res.level).toBe('Высокая');
@@ -3179,7 +3311,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 7/10 🟠 for catalog storefront and product modal loading failures', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'Cannot read properties of undefined in loadAllItems',
-                location: '/assets/app-catalog.js:80'
+                location: '/assets/app-catalog.js:80',
             });
             expect(res.score).toBe(7);
             expect(res.level).toBe('Повышенная');
@@ -3189,7 +3321,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 6/10 🟠 for Nova Poshta branches and seller drop submission failures', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'NovaPoshta API network fail in loadNPBranches',
-                location: '/assets/app-cart.js:740'
+                location: '/assets/app-cart.js:740',
             });
             expect(res.score).toBe(6);
             expect(res.level).toBe('Повышенная');
@@ -3199,7 +3331,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 5/10 🟡 for secondary user actions: favorites and reviews', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'Error in toggleFav: failed to sync',
-                location: '/assets/reviews.js:110'
+                location: '/assets/reviews.js:110',
             });
             expect(res.score).toBe(5);
             expect(res.level).toBe('Средняя');
@@ -3209,7 +3341,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 4/10 🟡 for local UI glitches, PhotoSwipe, and modal transitions', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'PhotoSwipe is not defined',
-                location: '/assets/windows.js:200'
+                location: '/assets/windows.js:200',
             });
             expect(res.score).toBe(4);
             expect(res.level).toBe('Средняя');
@@ -3219,7 +3351,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 3/10 🟡 for retryable network timeouts and HTTP 502/503 errors', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'Failed to fetch (timeout after 8000ms)',
-                location: '/assets/apiClient.js:40'
+                location: '/assets/apiClient.js:40',
             });
             expect(res.score).toBe(3);
             expect(res.level).toBe('Умеренная');
@@ -3229,7 +3361,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 2/10 🟢 for non-blocking cosmetics: audio context and animations', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'AudioContext was not allowed to start',
-                location: '/assets/app-core.js:80'
+                location: '/assets/app-core.js:80',
             });
             expect(res.score).toBe(2);
             expect(res.level).toBe('Низкая');
@@ -3239,7 +3371,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
         it('assigns 1/10 ⚪ for background tracking, clarity, ttq, and AbortErrors', () => {
             const res = window.evaluateClientErrorSeverity({
                 message: 'The user aborted a request.',
-                location: '/assets/pwa-network.js:50'
+                location: '/assets/pwa-network.js:50',
             });
             expect(res.score).toBe(1);
             expect(res.level).toBe('Инфо');
@@ -3302,12 +3434,15 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 if (activeEl.tagName === 'TEXTAREA') {
                     if (!e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
                         const now = Date.now();
-                        if (activeEl === lastTextareaTarget && (now - lastTextareaEnterTime) < 450) {
+                        if (activeEl === lastTextareaTarget && now - lastTextareaEnterTime < 450) {
                             e.preventDefault();
                             lastTextareaEnterTime = 0;
                             lastTextareaTarget = null;
 
-                            const pos = typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : activeEl.value.length;
+                            const pos =
+                                typeof activeEl.selectionStart === 'number'
+                                    ? activeEl.selectionStart
+                                    : activeEl.value.length;
                             const val = activeEl.value;
                             if (pos > 0 && val.charAt(pos - 1) === '\n') {
                                 activeEl.value = val.slice(0, pos - 1) + val.slice(pos);
@@ -3336,7 +3471,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 tagName: 'TEXTAREA',
                 value: 'Great item\n',
                 selectionStart: 11,
-                setSelectionRange: vi.fn()
+                setSelectionRange: vi.fn(),
             };
             const focusables = [textarea, nextField];
 
@@ -3448,7 +3583,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 { id: '2', name: 'Carhartt Jacket', price: 1800, status: 'available' },
                 { id: '3', name: 'Stussy Tee', price: 800, status: 'available' },
                 { id: '4', name: 'Sold Hoodie', price: 800, status: 'sold' },
-                { id: '5', name: 'Adidas Pants', price: 1200, status: 'available' }
+                { id: '5', name: 'Adidas Pants', price: 1200, status: 'available' },
             ];
 
             const q800 = parsePriceSearchQuery('800грн');
@@ -3494,7 +3629,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 { id: 1, created_at: '2026-01-01T10:00:00.000Z' },
                 { id: 2, created_at: '2026-03-15T12:00:00.000Z' },
                 { id: 3, created_at: null },
-                { id: 4, created_at: '2026-02-20T08:00:00.000Z' }
+                { id: 4, created_at: '2026-02-20T08:00:00.000Z' },
             ];
 
             const sorted = [...items].sort(sortDateDesc);
@@ -3506,7 +3641,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const futureIso = new Date(nowTs + 3600000).toISOString();
             const pastIso = new Date(nowTs - 3600000).toISOString();
 
-            const isTopNow = (it) => !!(it && it.is_top === true && it.top_until && Date.parse(it.top_until) > nowTs);
+            const isTopNow = it => !!(it && it.is_top === true && it.top_until && Date.parse(it.top_until) > nowTs);
 
             expect(isTopNow({ is_top: true, top_until: futureIso })).toBe(true);
             expect(isTopNow({ is_top: true, top_until: pastIso })).toBe(false);
@@ -3582,45 +3717,48 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 const el = {
                     disabled: false,
                     hasAttribute: () => false,
-                    getAttribute: (k) => k === 'data-action' ? action : attrs[k] || null
+                    getAttribute: k => (k === 'data-action' ? action : attrs[k] || null),
                 };
-                el.closest = (sel) => sel === '[data-action]' ? el : null;
+                el.closest = sel => (sel === '[data-action]' ? el : null);
                 return el;
             };
 
             // 1. reset-to-main
             globalThis.window.handleDelegatedAction({
-                target: createMockEl('reset-to-main')
+                target: createMockEl('reset-to-main'),
             });
             expect(resetSpy).toHaveBeenCalledTimes(1);
 
             // 2. filter-favorites
             globalThis.window.handleDelegatedAction({
-                target: createMockEl('filter-favorites')
+                target: createMockEl('filter-favorites'),
             });
             expect(favSpy).toHaveBeenCalledTimes(1);
 
             // 3. sort-items
             globalThis.window.handleDelegatedAction({
-                target: createMockEl('sort-items', { 'data-sort': 'cheap' })
+                target: createMockEl('sort-items', { 'data-sort': 'cheap' }),
             });
             expect(sortSpy).toHaveBeenCalledWith('cheap');
 
             // 4. set-category-filter
             const catEl = createMockEl('set-category-filter', { 'data-category': 'Обувь' });
             globalThis.window.handleDelegatedAction({
-                target: catEl
+                target: catEl,
             });
             expect(catSpy).toHaveBeenCalledWith('Обувь', catEl);
         });
     });
 
     describe('34. Minimalist Promo Code Notifications & Dynamic Percentage Savings', () => {
-        const extractRenderPromoNotice = (cartCode) => {
+        const extractRenderPromoNotice = cartCode => {
             const start = cartCode.indexOf('export function renderPromoCodeNotice');
             const fnStart = start !== -1 ? start : cartCode.indexOf('function renderPromoCodeNotice');
             const fnEnd = cartCode.indexOf('export function clearDropdownInlineStyles', fnStart);
-            const rawSlice = (fnEnd !== -1 ? cartCode.slice(fnStart, fnEnd) : cartCode.slice(fnStart)).replace(/^export\s+/gm, '');
+            const rawSlice = (fnEnd !== -1 ? cartCode.slice(fnStart, fnEnd) : cartCode.slice(fnStart)).replace(
+                /^export\s+/gm,
+                ''
+            );
             return rawSlice;
         };
 
@@ -3630,28 +3768,37 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain('window.renderPromoCodeNotice = renderPromoCodeNotice');
 
             // Evaluate renderPromoCodeNotice in sandbox
-            const sandboxFn = new Function('i18next', 'formatPrice', 'getCurrency', `
+            const sandboxFn = new Function(
+                'i18next',
+                'formatPrice',
+                'getCurrency',
+                `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
-            `);
+            `
+            );
 
             const mockI18n = {
                 language: 'ua',
                 t: (k, opts) => {
                     const dict = {
                         'checkout.promo_applied': 'Код активовано',
-                        'checkout.promo_order_discount': 'Знижка на замовлення:'
+                        'checkout.promo_order_discount': 'Знижка на замовлення:',
                     };
                     return dict[k] || opts?.defaultValue || k;
-                }
+                },
             };
-            const renderNotice = sandboxFn(mockI18n, (p) => p + ' грн', () => 'грн');
+            const renderNotice = sandboxFn(
+                mockI18n,
+                p => p + ' грн',
+                () => 'грн'
+            );
 
             const html = renderNotice({
                 promoCode: 'TEST10',
                 percent: 10,
                 savedMoney: 150,
-                isFixed: false
+                isFixed: false,
             });
 
             expect(html).toContain('promo-notice-success');
@@ -3664,27 +3811,36 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders fixed promo with clean order discount without duplicate lines', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function('i18next', 'formatPrice', 'getCurrency', `
+            const sandboxFn = new Function(
+                'i18next',
+                'formatPrice',
+                'getCurrency',
+                `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
-            `);
+            `
+            );
 
             const mockI18n = {
                 language: 'ua',
                 t: (k, opts) => {
                     const dict = {
                         'checkout.promo_applied': 'Код активовано',
-                        'checkout.promo_order_discount': 'Знижка на замовлення:'
+                        'checkout.promo_order_discount': 'Знижка на замовлення:',
                     };
                     return dict[k] || opts?.defaultValue || k;
-                }
+                },
             };
-            const renderNotice = sandboxFn(mockI18n, (p) => p + ' грн', () => 'грн');
+            const renderNotice = sandboxFn(
+                mockI18n,
+                p => p + ' грн',
+                () => 'грн'
+            );
 
             const html = renderNotice({
                 promoCode: 'FIXED200',
                 savedMoney: 200,
-                isFixed: true
+                isFixed: true,
             });
 
             expect(html).toContain('promo-notice-success');
@@ -3697,12 +3853,21 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders error and warning notifications cleanly with proper [!] icons', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function('i18next', 'formatPrice', 'getCurrency', `
+            const sandboxFn = new Function(
+                'i18next',
+                'formatPrice',
+                'getCurrency',
+                `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
-            `);
+            `
+            );
 
-            const renderNotice = sandboxFn({ language: 'ua', t: (k, opts) => opts?.defaultValue || k }, null, () => 'грн');
+            const renderNotice = sandboxFn(
+                { language: 'ua', t: (k, opts) => opts?.defaultValue || k },
+                null,
+                () => 'грн'
+            );
 
             const errHtml = renderNotice({ isError: true, message: 'Невірний промокод' });
             expect(errHtml).toContain('promo-notice-error');
@@ -3767,8 +3932,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(chatCode).toContain("offerPriceBtn.style.pointerEvents = 'none'");
             expect(chatCode).toContain("offerPriceBtn.style.borderColor = 'var(--accent-red, #ff3333)'");
             expect(productCode).toContain("offerPriceBtn.style.pointerEvents = 'none'");
-            expect(productCode).toContain("isDeclinedBargain");
-            expect(productCode).toContain("var(--accent-red, #ff3333)");
+            expect(productCode).toContain('isDeclinedBargain');
+            expect(productCode).toContain('var(--accent-red, #ff3333)');
 
             // 5. Cart dropdown styling on PC: rounded top corners, raised offset, hidden when empty
             expect(cssCode).toContain('border-radius: 18px 18px 0 0');
@@ -3801,7 +3966,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(enJson.translation.search.clear_history).toBe('CLEAR');
 
             // 4. CSS flex layout pushes clear button to the right
-            expect(cssCode).toContain('.search-history-title { display: flex; justify-content: space-between; align-items: center; width: 100%;');
+            expect(cssCode).toContain(
+                '.search-history-title { display: flex; justify-content: space-between; align-items: center; width: 100%;'
+            );
             expect(cssCode).toContain('.search-history-clear { margin-left: auto;');
 
             // 5. Bargain accepted & declined notifications check isUserInProductFeed
@@ -3856,9 +4023,15 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(productCode).toContain('fallbackBargainText');
 
             // 4b. Public locales are in sync with root locales
-            const pubRuJson = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public/locales/ru.json'), 'utf8'));
-            const pubUaJson = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public/locales/ua.json'), 'utf8'));
-            const pubEnJson = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public/locales/en.json'), 'utf8'));
+            const pubRuJson = JSON.parse(
+                readFileSync(resolve(import.meta.dirname, '../public/locales/ru.json'), 'utf8')
+            );
+            const pubUaJson = JSON.parse(
+                readFileSync(resolve(import.meta.dirname, '../public/locales/ua.json'), 'utf8')
+            );
+            const pubEnJson = JSON.parse(
+                readFileSync(resolve(import.meta.dirname, '../public/locales/en.json'), 'utf8')
+            );
             expect(pubRuJson.translation.product.badge_bargain).toBe('ЕСТЬ ТОРГ');
             expect(pubUaJson.translation.product.badge_bargain).toBe('Є ТОРГ');
             expect(pubEnJson.translation.product.badge_bargain).toBe('BARGAIN');
@@ -3995,7 +4168,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain('pending_bargain_');
 
             // 4. Cart availability check only marks item as unavailable when found in DB with sold/reserved status (never when !dbItem)
-            expect(cartCode).toContain("const isUnavailable = Boolean(dbItem && (dbItem.status === 'sold' || dbItem.status === 'reserved'))");
+            expect(cartCode).toContain(
+                "const isUnavailable = Boolean(dbItem && (dbItem.status === 'sold' || dbItem.status === 'reserved'))"
+            );
             expect(cartCode).not.toContain("const isSold = !dbItem || dbItem.status === 'sold'");
         });
 
@@ -4011,7 +4186,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain("el.style.removeProperty('pointer-events')");
 
             // 2. updateCartUI and removeFromCart do not set sticky inline opacity/visibility/display: none
-            expect(cartCode).not.toContain("dropdown.style.display = 'none';\n            dropdown.style.opacity = '0';");
+            expect(cartCode).not.toContain(
+                "dropdown.style.display = 'none';\n            dropdown.style.opacity = '0';"
+            );
             expect(cartCode).toContain('clearDropdownInlineStyles(dropdown)');
 
             // 3. Desktop hover refresh listener initCartHoverDesktop is defined and auto-bound
@@ -4040,11 +4217,13 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(sysCode).toContain("invokeAction('confirmPropBargainInput')");
             expect(sysCode).toContain("activeEl.id === 'inlineBargainPriceInput'");
             expect(sysCode).toContain("invokeAction('submitInlineBargainOffer')");
-            expect(sysCode).toContain("el.closest('[style*=\"display:none\"]')");
+            expect(sysCode).toContain('el.closest(\'[style*="display:none"]\')');
 
             // 2. Proposal form gracefully switches back to desired price mode if submitted while in bargain mode without desired price
             expect(dropCode).toContain('if ((Number.isNaN(price) || price <= 0) && window._propBargainMode)');
-            expect(dropCode).toContain('if (!window._propBargainMode && typeof openPropBargainInput === \'function\') openPropBargainInput()');
+            expect(dropCode).toContain(
+                "if (!window._propBargainMode && typeof openPropBargainInput === 'function') openPropBargainInput()"
+            );
 
             // 3. Product modal strips [ТОРГ: ...] in both openProductModal and openProductModalById, and preserves disabled pointerEvents
             expect(productCode).toContain('renderModalDescriptionContent(mergedItem, qaPart)');
@@ -4141,7 +4320,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 yield: () => {
                     nativeSchedulerYieldCalled = true;
                     return Promise.resolve();
-                }
+                },
             };
             expect(isSchedulerYieldSupported()).toBe(true);
             await yieldToMain();
@@ -4159,7 +4338,9 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             const cartCode = readCartSource();
 
             // 1. Stable responsive catalog grid without subgrid distortion
-            expect(cssCode).toContain('.items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }');
+            expect(cssCode).toContain(
+                '.items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }'
+            );
             expect(cssCode).not.toContain('grid-template-rows: subgrid');
 
             // 2. Compression Streams API facade exports
@@ -4174,7 +4355,8 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(coreHelpersCode).toContain('window.decompressJSON = decompressJSON;');
 
             // 3. Compression / Decompression roundtrip test
-            const { isCompressionStreamSupported, compressJSON, decompressJSON } = await import('../src/modules/helpers.js');
+            const { isCompressionStreamSupported, compressJSON, decompressJSON } =
+                await import('../src/modules/helpers.js');
             expect(typeof isCompressionStreamSupported).toBe('function');
             expect(isCompressionStreamSupported()).toBe(true);
 
@@ -4182,7 +4364,7 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
                 id: `branch_${i}`,
                 name: `Отделение №${i} (до 30 кг): ул. Крещатик, ${i + 1}`,
                 ref: `ref_guid_${i}_${Date.now()}`,
-                settlement: 'Киев'
+                settlement: 'Киев',
             }));
 
             const rawJson = JSON.stringify(testData);

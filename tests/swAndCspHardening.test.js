@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
 
 describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
     it('1. sw.js uses per-cache trim timers, trims API_CACHE, uses 1400ms network timeout, and drops ignoreSearch on general match', () => {
-        const sw = readFileSync(resolve(__dirname, '../sw.js'), 'utf8');
+        const sw = readFileSync(resolve(__dirname, '../public/sw.js'), 'utf8');
         const publicSw = readFileSync(resolve(__dirname, '../public/sw.js'), 'utf8');
 
         expect(sw).toBe(publicSw);
@@ -71,10 +71,14 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         const css = readProjectCss();
         const catalog = readCatalogSource();
 
-        expect(css).toContain('.card-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }');
+        expect(css).toContain(
+            '.card-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }'
+        );
         expect(css).not.toContain('will-change: max-height, opacity;');
         expect(css).not.toContain('will-change: opacity, backdrop-filter;');
-        expect(catalog).not.toContain('style="width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity 0.2s ease; pointer-events:none;"');
+        expect(catalog).not.toContain(
+            'style="width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity 0.2s ease; pointer-events:none;"'
+        );
     });
 
     it('6. catalog.js deduplicates foreground sync events with cooldown and uses 25s polling; product.js uses async image decoding', () => {
@@ -108,8 +112,12 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(helpers).toContain("className: `toast-fav-item${isAdded ? '' : ' toast-fav-removed'}`");
         expect(profile).toContain('favToastDelFn(itemObj, false, imgUrl)');
         expect(profile).toContain('favToastAddFn(itemObj, true, imgUrl)');
-        expect(style).toContain('.toast.toast-new-item,\n.toast.toast-fav-item,\n.toast.toast-lang-item,\n.toast.toast-cart-item,\n.toast.toast-sale-item,\n.toast.toast-review-item');
-        expect(style).toContain('.toast.toast-new-item,\n    .toast.toast-fav-item,\n    .toast.toast-lang-item,\n    .toast.toast-cart-item,\n    .toast.toast-sale-item,\n    .toast.toast-review-item');
+        expect(style).toContain(
+            '.toast.toast-new-item,\n.toast.toast-fav-item,\n.toast.toast-lang-item,\n.toast.toast-cart-item,\n.toast.toast-sale-item,\n.toast.toast-review-item'
+        );
+        expect(style).toContain(
+            '.toast.toast-new-item,\n    .toast.toast-fav-item,\n    .toast.toast-lang-item,\n    .toast.toast-cart-item,\n    .toast.toast-sale-item,\n    .toast.toast-review-item'
+        );
     });
 
     it('9. language change toast uses compact toast-lang-item sizing and catalog double-tap uses 200ms window', () => {
@@ -145,9 +153,13 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         const helpers = readHelpersSource();
         const style = readProjectCss().replace(/\r\n/g, '\n');
 
-        expect(style).toContain('.toast { background: rgba(10, 10, 10, 0.96); border: 1px solid var(--accent-green); color: #fff; padding: 8px 12px;');
+        expect(style).toContain(
+            '.toast { background: rgba(10, 10, 10, 0.96); border: 1px solid var(--accent-green); color: #fff; padding: 8px 12px;'
+        );
         expect(style).toContain('min-height: 46px; height: auto;');
-        expect(style).toContain('.toast { max-width: min(270px, calc(100vw - 30px)); width: auto; min-height: 40px; height: auto; padding: 7px 10px; gap: 6px; font-size: 10.5px; }');
+        expect(style).toContain(
+            '.toast { max-width: min(270px, calc(100vw - 30px)); width: auto; min-height: 40px; height: auto; padding: 7px 10px; gap: 6px; font-size: 10.5px; }'
+        );
         expect(helpers).toContain('class="toast-item-thumb"');
     });
 
@@ -184,14 +196,20 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         const helpers = readHelpersSource();
 
         expect(html).toContain('id=toastContainer aria-live=polite aria-atomic=false');
-        expect(style).toContain('.toast:hover::after,\n.toast.toast-paused::after { animation-play-state: paused !important; }');
+        expect(style).toContain(
+            '.toast:hover::after,\n.toast.toast-paused::after { animation-play-state: paused !important; }'
+        );
         expect(style).toMatch(/\.modal-overlay\s*\{[^}]*overscroll-behavior:\s*contain;/);
-        expect(style).toMatch(/\.sidebar\.active-mobile\s*\{[^}]*overscroll-behavior:\s*auto;\s*touch-action:\s*pan-y;/);
+        expect(style).toMatch(
+            /\.sidebar\.active-mobile\s*\{[^}]*overscroll-behavior:\s*auto;\s*touch-action:\s*pan-y;/
+        );
         expect(helpers).toContain("toast.setAttribute('role', isAlert ? 'alert' : 'status');");
         expect(helpers).toContain('function attachToastLifecycle(');
         expect(helpers).toContain('const pauseDismiss = () => {');
         expect(helpers).toContain('const resumeDismiss = () => {');
-        expect(style).toContain('.toast.toast-leaving { animation: slideOutRightSmooth 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }');
+        expect(style).toContain(
+            '.toast.toast-leaving { animation: slideOutRightSmooth 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }'
+        );
     });
 
     it('14. mobile touchstart prioritizes 2nd slide image fetchPriority in catalog cards', () => {
@@ -220,7 +238,7 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(helpers).toContain('async function withButtonBusy(');
         expect(style).toContain('button.is-loading, .is-loading[disabled]');
         expect(product).toContain("invokeAction('withButtonBusy', '[data-action=\"submit-question\"]'");
-        expect(reviews).toContain("busyFn('[data-action=\"submit-auto-review\"]'");
+        expect(reviews).toContain('busyFn(\'[data-action="submit-auto-review"]\'');
         expect(reviews).toContain("busyFn('#writeReviewModal .cart-checkout-btn'");
     });
 
@@ -230,7 +248,9 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
 
         expect(windowsJs).toContain('modal._returnFocusElement.focus({ preventScroll: true });');
         expect(windowsJs).toContain('window._preModalScrollY = null;');
-        expect(windowsJs).toContain("if (document.documentElement && document.documentElement.style) document.documentElement.style.overflow = '';");
+        expect(windowsJs).toContain(
+            "if (document.documentElement && document.documentElement.style) document.documentElement.style.overflow = '';"
+        );
         expect(style).toContain('body:has(.modal-overlay[style*="display: flex"]:not(.closing)) #itemsGrid');
     });
 
@@ -242,7 +262,7 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(productJs).toContain('if (typeof img.decode === "function") img.decode().catch(() => {});');
         expect(productJs).toContain("url('${safeThumbBg}') center/contain no-repeat");
         expect(productJs).toContain('setTimeout(() => {');
-        expect(productJs).toContain('if (typeof ensurePhotoSwipe === \'function\') ensurePhotoSwipe();');
+        expect(productJs).toContain("if (typeof ensurePhotoSwipe === 'function') ensurePhotoSwipe();");
         expect(productJs).toContain('queueMicrotask(() => addToHistory(item));');
         expect(catalogJs).toContain("grid.addEventListener('pointerdown'");
         expect(catalogJs).toContain('const DOUBLE_TAP_DELAY_MS = 200;');
@@ -289,6 +309,6 @@ describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
         expect(galleryJs).toContain('target="_blank" rel="noopener noreferrer"');
         expect(galleryJs).toContain('function escapeCssUrl(');
         expect(appJs).not.toContain('${err.message}');
-        expect(appJs).toContain('errBox.textContent = `[ СИСТЕМНАЯ ОШИБКА: ${err?.message || \'Unknown error\'} ]`;');
+        expect(appJs).toContain("errBox.textContent = `[ СИСТЕМНАЯ ОШИБКА: ${err?.message || 'Unknown error'} ]`;");
     });
 });

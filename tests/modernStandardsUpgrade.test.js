@@ -100,7 +100,7 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
             try {
                 Object.defineProperty(navigator, 'locks', {
                     value: { request: mockRequest },
-                    configurable: true
+                    configurable: true,
                 });
 
                 const res = await helpers.withWebLock('test_lock', async () => 'locked_result');
@@ -109,7 +109,7 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
             } finally {
                 Object.defineProperty(navigator, 'locks', {
                     value: origLocks,
-                    configurable: true
+                    configurable: true,
                 });
             }
         });
@@ -120,7 +120,7 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
             try {
                 Object.defineProperty(navigator, 'locks', {
                     value: { request: mockRequest },
-                    configurable: true
+                    configurable: true,
                 });
 
                 const res = await helpers.withWebLock('fallback_lock', async () => 'fallback_ok');
@@ -128,7 +128,7 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
             } finally {
                 Object.defineProperty(navigator, 'locks', {
                     value: origLocks,
-                    configurable: true
+                    configurable: true,
                 });
             }
         });
@@ -150,7 +150,10 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
         });
 
         it('prioritizes user_metadata.display_name when profile username is empty', () => {
-            const user = { email: 'alex@example.com', user_metadata: { display_name: 'AlexVibe', full_name: 'Alex Full' } };
+            const user = {
+                email: 'alex@example.com',
+                user_metadata: { display_name: 'AlexVibe', full_name: 'Alex Full' },
+            };
             const profile = { username: '' };
             expect(helpers.getUserDisplayName(user, profile)).toBe('AlexVibe');
         });
@@ -196,7 +199,7 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
         });
 
         it('sw.js and catalog.js utilize URL.canParse safely', () => {
-            const swCode = fs.readFileSync(path.resolve(__dirname, '../sw.js'), 'utf8');
+            const swCode = fs.readFileSync(path.resolve(__dirname, '../public/sw.js'), 'utf8');
             expect(swCode).toContain('URL.canParse');
 
             const publicSwCode = fs.readFileSync(path.resolve(__dirname, '../public/sw.js'), 'utf8');
@@ -440,5 +443,4 @@ describe('Modern Standards Upgrade (Intl, ES2023 Arrays, Object.hasOwn, Web Lock
             expect(ordersMod).toContain('safeEncodeURIComponent(cleanTtn)');
         });
     });
-
 });
