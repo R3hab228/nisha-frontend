@@ -338,7 +338,7 @@ export async function npFetchPage(props) {
             return await npProxyRequest(props, 'getWarehouses');
         } catch (e) {
             lastErr = e;
-            await sleep(e && (/** @type {any} */ (e)).status === 429 ? 1500 : 800);
+            await globalThis.sleep(e && (/** @type {any} */ (e)).status === 429 ? 1500 : 800);
         }
     }
     throw lastErr;
@@ -396,8 +396,8 @@ export async function calculateDeliveryCost() {
             const uahText = (typeof i18next !== 'undefined' && i18next.language === 'en') ? 'UAH' : 'грн';
             if (costVal) {
                 if (costVal.dataset) costVal.dataset.costUah = String(data.cost);
-                costVal.textContent = (typeof formatPrice === 'function')
-                    ? formatPrice(data.cost)
+                costVal.textContent = (typeof globalThis.formatPrice === 'function')
+                    ? globalThis.formatPrice(data.cost)
                     : (data.cost + ' ' + uahText);
             }
         } else {

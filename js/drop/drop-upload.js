@@ -158,9 +158,9 @@ export function enqueueProposalUpload(formData) {
         .then(() => sendProposalFormDataWithRetry(formData, 3))
         .catch((err) => {
             console.error('[PROPOSAL BACKGROUND UPLOAD FAILED]', err);
-            if (typeof showToast === 'function') {
+            if (typeof globalThis.showToast === 'function') {
                 const errMsg = tSafe('propose.err_network', 'Ошибка отправки вещи на сервер. Проверьте интернет и попробуйте еще раз.');
-                showToast(errMsg, 'error');
+                globalThis.showToast(errMsg, 'error');
             }
         })
         .finally(() => {

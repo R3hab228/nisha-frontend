@@ -139,7 +139,7 @@ export function getSupabaseClient() {
  * @returns {any[]}
  */
 export function getCatalogItems() {
-    if (typeof getCatalog === 'function') return getCatalog();
+    if (typeof globalThis.getCatalog === 'function') return globalThis.getCatalog();
     if (hasAction('getCatalog')) return invokeAction('getCatalog');
     return (typeof window !== 'undefined' && window.allItems) || [];
 }
@@ -160,8 +160,8 @@ export function getActiveCartSafe() {
     if (hasAction('getActiveCart')) {
         return invokeAction('getActiveCart');
     }
-    if (typeof getActiveCart === 'function') {
-        return getActiveCart();
+    if (typeof globalThis.getActiveCart === 'function') {
+        return globalThis.getActiveCart();
     }
     if (typeof window !== 'undefined' && window.store && typeof window.store.get === 'function') {
         return window.store.get('cart') || [];
@@ -569,7 +569,7 @@ export function updateProductSeoAndOg(item, cleanDesc) {
 
     const statusPrefix = item.status === 'sold' ? '🔴 SOLD | ' : (item.status === 'reserved' ? '🟡 RESERVED | ' : '🟢 ');
     const ogTitle = `${statusPrefix}NISHA: ${item.brand} - ${item.name}`;
-    const formattedOgPrice = (typeof formatPrice === 'function') ? formatPrice(item.price) : `${item.price} грн.`;
+    const formattedOgPrice = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(item.price) : `${item.price} грн.`;
     const truncatedDesc = cleanDesc
         ? (hasAction('safeTruncateText') ? invokeAction('safeTruncateText', cleanDesc, 150) : cleanDesc.slice(0, 150))
         : '';

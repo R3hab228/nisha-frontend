@@ -96,7 +96,7 @@ export function prefetchItemImages(id, immediate = false) {
     const runPrefetch = () => {
         if (_prefetchedItems.has(id)) return;
         _prefetchedItems.add(id);
-        const catalog = typeof getCatalog === 'function' ? getCatalog() : (window.allItems || []);
+        const catalog = typeof globalThis.getCatalog === 'function' ? globalThis.getCatalog() : (window.allItems || []);
         const item = catalog.find(i => String(i.id) === String(id));
         if (item) {
             // Предзагрузка миниатюр карточки для мгновенного свайпа в сетке
@@ -164,8 +164,8 @@ export function sanitizeHtmlMediaUrl(rawUrl) {
         const trimmed = String(cleaned || '').trim();
         if (!trimmed) return null;
         const base = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://www.nisha-store.shop';
-        if (typeof canParseURL === 'function') {
-            if (!canParseURL(trimmed, base)) return null;
+        if (typeof globalThis.canParseURL === 'function') {
+            if (!globalThis.canParseURL(trimmed, base)) return null;
         } else if (typeof URL !== 'undefined' && typeof URL.canParse === 'function') {
             if (!URL.canParse(trimmed, base)) return null;
         }

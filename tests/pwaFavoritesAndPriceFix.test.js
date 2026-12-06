@@ -57,7 +57,7 @@ describe('PWA Quick Action Favorites, Mobile Price Layout & Modal Scrollbar Fixe
 
         it('loadFavorites in profile.js saves to nisha_cached_favorites and triggers applyFilters if showingOnlyFavs', () => {
             expect(profileJs).toMatch(/loadFavorites[\s\S]*?nisha_cached_favorites/);
-            expect(profileJs).toMatch(/loadFavorites[\s\S]*?if\s*\(window\.showingOnlyFavs\s*&&\s*typeof applyFilters === 'function'\)\s*\{\s*applyFilters\(\);/);
+            expect(profileJs).toMatch(/loadFavorites[\s\S]*?if\s*\(window\.showingOnlyFavs\s*&&\s*typeof globalThis\.applyFilters === 'function'\)\s*\{\s*globalThis\.applyFilters\(\);/);
         });
 
         it('applyFilters in catalog.js falls back to cached favorites if window.favorites is not yet loaded', () => {

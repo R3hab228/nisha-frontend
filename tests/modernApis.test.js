@@ -2018,11 +2018,11 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(postSpy).toHaveBeenCalledTimes(1);
         });
 
-        it('loads pinned Sentry CDN bundle with SRI and no dead jsDelivr fallback', () => {
+        it('loads Sentry SDK from npm (@sentry/browser), not from any CDN', () => {
             const pwaCode = readPwaNetworkSource();
-            expect(pwaCode).toContain('https://browser.sentry-cdn.com/11.15.0/bundle.min.js');
-            expect(pwaCode).toContain("integrity: 'sha384-");
-            expect(pwaCode).not.toContain("loadExternalScript('https://cdn.jsdelivr.net/npm/@sentry/browser");
+            expect(pwaCode).toContain("import('./sentry-sdk.js')");
+            expect(pwaCode).not.toContain('browser.sentry-cdn.com');
+            expect(pwaCode).not.toContain('cdn.jsdelivr.net/npm/@sentry/browser');
         });
     });
 
@@ -3768,15 +3768,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
             expect(cartCode).toContain('window.renderPromoCodeNotice = renderPromoCodeNotice');
 
             // Evaluate renderPromoCodeNotice in sandbox
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const mockI18n = {
                 language: 'ua',
@@ -3811,15 +3810,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders fixed promo with clean order discount without duplicate lines', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const mockI18n = {
                 language: 'ua',
@@ -3853,15 +3851,14 @@ describe('Modern JS APIs (crypto.randomUUID, Object.groupBy, structuredClone)', 
 
         it('renders error and warning notifications cleanly with proper [!] icons', () => {
             const cartCode = readCartSource();
-            const sandboxFn = new Function(
+            const sandboxFn = (i18next, formatPrice, getCurrency) => new Function(
                 'i18next',
-                'formatPrice',
-                'getCurrency',
+                'globalThis',
                 `
                 ${extractRenderPromoNotice(cartCode)}
                 return renderPromoCodeNotice;
             `
-            );
+            )(i18next, { formatPrice, getCurrency });
 
             const renderNotice = sandboxFn(
                 { language: 'ua', t: (k, opts) => opts?.defaultValue || k },

@@ -625,7 +625,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
         expect(window.allItems[0].images).toEqual(['https://cdn.nisha-store.shop/orig.jpg']);
         expect(window.allItems[0].description).toBe('Full original description');
         expect(window.cart).toEqual([]);
-        expect(showToast).toHaveBeenCalled();
+        expect(globalThis.showToast).toHaveBeenCalled();
 
         // 2. INSERT new unseen item triggers notification & inserts into allItems
         catalogMod.handleRealtimeCatalogEvent({
@@ -642,7 +642,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
         }, false);
 
         expect(window.allItems.some(i => i.id === 'item-2')).toBe(true);
-        expect(enqueueNewItemToast).toHaveBeenCalledTimes(1);
+        expect(globalThis.enqueueNewItemToast).toHaveBeenCalledTimes(1);
 
         // 3. DELETE removes item smoothly without wiping #itemsGrid, closes active modal if open, and compensates scroll anchor
         const feedGrid = createFakeEl('div');
@@ -673,7 +673,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
             old: { id: 'item-2' }
         }, false);
         expect(window.allItems.some(i => i.id === 'item-2')).toBe(false);
-        expect(closeModal).toHaveBeenCalledWith('productModal');
+        expect(globalThis.closeModal).toHaveBeenCalledWith('productModal');
         expect(delFeedCard.remove).toHaveBeenCalledTimes(1);
         expect(feedGrid.innerHTML).toBe('PRESERVED_FEED');
         expect(window.renderedCount).toBe(1);
@@ -689,7 +689,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
         };
 
         catalogMod.showBadgeInfo('bargain');
-        expect(showTerminalModal).toHaveBeenCalledWith(
+        expect(globalThis.showTerminalModal).toHaveBeenCalledWith(
             'BARGAIN_AVAILABLE.SYS',
             expect.stringContaining('750 грн'),
             '[ ПОНЯТНО ]',
@@ -697,7 +697,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
         );
 
         catalogMod.showBadgeInfo('secure');
-        expect(showTerminalModal).toHaveBeenLastCalledWith(
+        expect(globalThis.showTerminalModal).toHaveBeenLastCalledWith(
             'SECURE_PAYMENT.EXE',
             expect.stringContaining('14 дней'),
             '[ ПОНЯТНО ]',
@@ -706,7 +706,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
 
         window.currentOpenedItem.is_drop = true;
         catalogMod.showBadgeInfo('drop');
-        expect(showTerminalModal).toHaveBeenLastCalledWith(
+        expect(globalThis.showTerminalModal).toHaveBeenLastCalledWith(
             'WARNING: DROP_ITEM',
             'badge_info.drop_desc',
             '[ ПОНЯТНО ]',
@@ -720,7 +720,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
             return opts.defaultValue || key;
         };
         catalogMod.showBadgeInfo('drop');
-        expect(showTerminalModal).toHaveBeenLastCalledWith(
+        expect(globalThis.showTerminalModal).toHaveBeenLastCalledWith(
             'WARNING: DROP_ITEM',
             expect.stringContaining('стороннего продавца'),
             '[ ПОНЯТНО ]',
@@ -734,7 +734,7 @@ describe('Modular Catalog Runtime & Behavioral Deep Suite (js/catalog/*.js)', ()
         catalogMod.flushPendingBroadcast();
         expect(window.pendingBroadcastHtml).toBeNull();
         vi.advanceTimersByTime(3000);
-        expect(tryShowBroadcast).toHaveBeenCalledWith(
+        expect(globalThis.tryShowBroadcast).toHaveBeenCalledWith(
             'SYSTEM_BROADCAST.MSG',
             '<b>Promo Drop!</b>',
             'propose.btn_close',

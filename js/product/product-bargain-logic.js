@@ -247,7 +247,7 @@ export function buildBargainPayload(activeItem, offeredPrice, contact) {
     const fingerprint = getFingerprint();
     const firstImg = (Array.isArray(activeItem.images) && activeItem.images[0]) ||
                      (Array.isArray(activeItem.thumbnails) && activeItem.thumbnails[0]) ||
-                     (typeof getOptimizedImg === 'function' ? getOptimizedImg(activeItem) : '') || '';
+                     (typeof globalThis.getOptimizedImg === 'function' ? globalThis.getOptimizedImg(activeItem) : '') || '';
     const currentUid = (typeof window !== 'undefined' && window.currentUser && window.currentUser.id)
         ? String(window.currentUser.id)
         : null;

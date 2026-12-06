@@ -18,7 +18,7 @@ import { getRuntimeOpenedItem, tSafe } from '../core/runtime-env.js';
  * @param {boolean} oldIsSale
  */
 export function notifyItemStatusTransition(item, oldStatus, oldPrice, oldIsSale) {
-    if (hasAction('showSaleToast') || typeof showToast === 'function') {
+    if (hasAction('showSaleToast') || typeof globalThis.showToast === 'function') {
         const numOldPrice = Number(oldPrice) || 0;
         const numNewPrice = Number(item.price) || 0;
         if ((!oldIsSale && item.is_sale) || (numOldPrice > 0 && numNewPrice > 0 && numOldPrice > numNewPrice)) {
@@ -27,7 +27,7 @@ export function notifyItemStatusTransition(item, oldStatus, oldPrice, oldIsSale)
                     invokeAction('showSaleToast', item);
                 } else {
                     const salePref = tSafe('messages.sale_prefix', '🔥 СКИДКА: ');
-                    showToast(`${salePref}${item.name}`, 'success');
+                    globalThis.showToast(`${salePref}${item.name}`, 'success');
                 }
             }
         }
@@ -36,7 +36,7 @@ export function notifyItemStatusTransition(item, oldStatus, oldPrice, oldIsSale)
         } else if (oldStatus === 'reserved' && item.status === 'available') {
             const expPref = tSafe('messages.reservation_expired', 'Бронь истекла: ');
             const backInStock = tSafe('messages.back_in_stock', ' снова в наличии!');
-            showToast(`${expPref}${item.name}${backInStock}`, 'info');
+            globalThis.showToast(`${expPref}${item.name}${backInStock}`, 'info');
         }
     }
 }
@@ -90,7 +90,7 @@ export async function safelySaveCatalogToStorage(items) {
 export function removeSoldItemFromCart(itemId, itemName) {
     const currentCart = hasAction('getActiveCart')
         ? invokeAction('getActiveCart')
-        : ((typeof getActiveCart === 'function') ? getActiveCart() : (window.cart || []));
+        : ((typeof globalThis.getActiveCart === 'function') ? globalThis.getActiveCart() : (window.cart || []));
     const cartIdx = currentCart.findIndex((/** @type {any} */ c) => c && String(c.id) === String(itemId));
     if (cartIdx !== -1) {
         currentCart.splice(cartIdx, 1);
@@ -104,15 +104,15 @@ export function removeSoldItemFromCart(itemId, itemName) {
             if (store) store.setJSON('nisha_cart', currentCart);
             window.cart = currentCart;
         }
-        if (typeof syncCartToServer === 'function') syncCartToServer();
-        if (typeof updateCartUI === 'function') updateCartUI();
-        if (typeof showToast === 'function') {
+        if (typeof globalThis.syncCartToServer === 'function') globalThis.syncCartToServer();
+        if (typeof globalThis.updateCartUI === 'function') globalThis.updateCartUI();
+        if (typeof globalThis.showToast === 'function') {
             const itemSoldRemovedMsg = tSafe(
                 'messages.item_sold_removed',
                 `Товар ${itemName || ''} уже купили, он удален из корзины.`,
                 { name: itemName || '' }
             );
-            showToast(itemSoldRemovedMsg, 'error');
+            globalThis.showToast(itemSoldRemovedMsg, 'error');
         }
     }
 }
@@ -241,7 +241,7 @@ function scheduleRealtimePostSync(flags) {
 
         const flushWork = () => {
             if (runCounters) updateSidebarCounters();
-            if (runHistory && typeof renderHistory === 'function') renderHistory();
+            if (runHistory && typeof globalThis.renderHistory === 'function') globalThis.renderHistory();
             if (runFuse && hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
             if (runStorage && Array.isArray(window.allItems)) {
                 safelySaveCatalogToStorage(window.allItems);
@@ -289,8 +289,8 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
         }
 
         const activeModal = getRuntimeOpenedItem();
-        if (activeModal && String(activeModal.id) === String(delId) && typeof closeModal === 'function') {
-            closeModal('productModal');
+        if (activeModal && String(activeModal.id) === String(delId) && typeof globalThis.closeModal === 'function') {
+            globalThis.closeModal('productModal');
         }
 
         scheduleRealtimePostSync({ counters: true, history: true, fuse: true, storage: true, fromBroadcast });
@@ -327,10 +327,10 @@ export function handleRealtimeCatalogEvent(payload, fromBroadcast = false) {
             : (window.allItems.toSorted ? window.allItems.toSorted(sortDateDesc) : [...window.allItems].sort(sortDateDesc));
 
         if (!fromBroadcast && isNewUnseen) {
-            if (typeof enqueueNewItemToast === 'function') {
-                enqueueNewItemToast(fresh);
-            } else if (typeof showToast === 'function') {
-                showToast(tSafe('messages.new_items_toast', 'Новые Вещи!!!'), 'success');
+            if (typeof globalThis.enqueueNewItemToast === 'function') {
+                globalThis.enqueueNewItemToast(fresh);
+            } else if (typeof globalThis.showToast === 'function') {
+                globalThis.showToast(tSafe('messages.new_items_toast', 'Новые Вещи!!!'), 'success');
             }
         }
 

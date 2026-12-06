@@ -235,12 +235,12 @@ function handleLiveSearch() {
             if (searchWorker && typeof searchWorker.searchLive === 'function') {
                 results = await searchWorker.searchLive(cleanSearchTerm, 8);
             } else {
-                const priceQuery = (typeof parsePriceSearchQuery === 'function')
-                    ? parsePriceSearchQuery(cleanSearchTerm)
+                const priceQuery = (typeof globalThis.parsePriceSearchQuery === 'function')
+                    ? globalThis.parsePriceSearchQuery(cleanSearchTerm)
                     : (hasAction('parsePriceSearchQuery') ? invokeAction('parsePriceSearchQuery', cleanSearchTerm) : null);
-                const canCheckPrice = typeof itemMatchesPrice === 'function' || hasAction('itemMatchesPrice');
-                const checkPriceFn = (/** @type {any} */ itm, /** @type {any} */ pq) => (typeof itemMatchesPrice === 'function'
-                    ? itemMatchesPrice(itm, pq)
+                const canCheckPrice = typeof globalThis.itemMatchesPrice === 'function' || hasAction('itemMatchesPrice');
+                const checkPriceFn = (/** @type {any} */ itm, /** @type {any} */ pq) => (typeof globalThis.itemMatchesPrice === 'function'
+                    ? globalThis.itemMatchesPrice(itm, pq)
                     : invokeAction('itemMatchesPrice', itm, pq));
 
                 const collected = [];
@@ -263,8 +263,8 @@ function handleLiveSearch() {
 
                 const fuse = getLiveSearchFuse();
                 if (fuse && collected.length < 8) {
-                    const queryVariants = (typeof expandSearchQuery === 'function') 
-                        ? expandSearchQuery(cleanSearchTerm) 
+                    const queryVariants = (typeof globalThis.expandSearchQuery === 'function') 
+                        ? globalThis.expandSearchQuery(cleanSearchTerm) 
                         : [cleanSearchTerm];
                     
                     for (const variant of queryVariants) {
@@ -343,12 +343,12 @@ function handleLiveSearch() {
                     priceHtml = `<span style="color:#666; text-decoration:line-through; font-size:10px; margin-right:4px;">${formattedOld}</span>${formattedSearchPrice}`;
                 }
 
-                const priceQuery = (typeof parsePriceSearchQuery === 'function')
-                    ? parsePriceSearchQuery(cleanSearchTerm)
+                const priceQuery = (typeof globalThis.parsePriceSearchQuery === 'function')
+                    ? globalThis.parsePriceSearchQuery(cleanSearchTerm)
                     : (hasAction('parsePriceSearchQuery') ? invokeAction('parsePriceSearchQuery', cleanSearchTerm) : null);
-                const canCheckPrice = typeof itemMatchesPrice === 'function' || hasAction('itemMatchesPrice');
-                const checkPriceFn = (/** @type {any} */ itm, /** @type {any} */ pq) => (typeof itemMatchesPrice === 'function'
-                    ? itemMatchesPrice(itm, pq)
+                const canCheckPrice = typeof globalThis.itemMatchesPrice === 'function' || hasAction('itemMatchesPrice');
+                const checkPriceFn = (/** @type {any} */ itm, /** @type {any} */ pq) => (typeof globalThis.itemMatchesPrice === 'function'
+                    ? globalThis.itemMatchesPrice(itm, pq)
                     : invokeAction('itemMatchesPrice', itm, pq));
                 if (priceQuery && canCheckPrice && checkPriceFn(item, priceQuery)) {
                     priceHtml = `<span style="color: var(--accent-green); text-shadow: 0 0 6px rgba(0,255,0,0.5); font-weight: bold;">★ ${priceHtml}</span>`;

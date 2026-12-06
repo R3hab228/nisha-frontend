@@ -126,7 +126,7 @@ export async function openCheckoutModal() {
                     const dbItem = dbItems.find((/** @type {any} */ i) => String(i.id).trim() === cId);
                     if (dbItem && dbItem.status === 'sold') {
                         const itemBoughtMsg = tSafe('checkout.item_bought_toast', `Товар "${cartItem.name}" уже кто-то купил! 😢`, { name: cartItem.name });
-                        showToast(itemBoughtMsg, 'error');
+                        globalThis.showToast(itemBoughtMsg, 'error');
                         hasSoldItems = true;
                         return false;
                     }
@@ -157,8 +157,8 @@ export async function openCheckoutModal() {
             if (activeLenis) activeLenis.stop();
         }
 
-        if (typeof openModal === 'function') {
-            openModal('checkoutModal');
+        if (typeof globalThis.openModal === 'function') {
+            globalThis.openModal('checkoutModal');
         } else {
             const checkoutModal = document.getElementById('checkoutModal');
             if (checkoutModal) {
@@ -168,14 +168,14 @@ export async function openCheckoutModal() {
                 checkoutModal.style.display = 'flex';
             }
             document.body.style.overflow = 'hidden';
-            if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter('checkoutModal');
+            if (typeof globalThis.triggerModalTypewriter === 'function') globalThis.triggerModalTypewriter('checkoutModal');
         }
         if (typeof window !== 'undefined' && window.analytics && typeof window.analytics.trackCheckoutStart === 'function') {
             window.analytics.trackCheckoutStart(currentCart);
         }
         if (hasAction('warmupBackendServer')) invokeAction('warmupBackendServer', true);
-        if (typeof updateProposeAndCheckoutFields === 'function') updateProposeAndCheckoutFields();
-        if (typeof initTurnstileWidgets === 'function') setTimeout(initTurnstileWidgets, 100);
+        if (typeof globalThis.updateProposeAndCheckoutFields === 'function') globalThis.updateProposeAndCheckoutFields();
+        if (typeof globalThis.initTurnstileWidgets === 'function') setTimeout(globalThis.initTurnstileWidgets, 100);
 
         const orderNameEl = /** @type {(HTMLInputElement & Record<string, any>) | null} */ (document.getElementById('orderName'));
         if (orderNameEl) {
@@ -262,8 +262,8 @@ export async function openCheckoutModal() {
         const profCityVal = (profCityEl?.value || '').trim();
         const profBranchVal = (profBranchEl?.value || activeProfile?.delivery_branch || cachedDelivery?.delivery_branch || '').trim();
 
-        const parsed = (typeof parseDeliveryAddress === 'function')
-            ? parseDeliveryAddress(profileAddress)
+        const parsed = (typeof globalThis.parseDeliveryAddress === 'function')
+            ? globalThis.parseDeliveryAddress(profileAddress)
             : (hasAction('parseDeliveryAddress') ? invokeAction('parseDeliveryAddress', profileAddress) : null);
         const pCity = (parsed && parsed.city) ? parsed.city : (profCityVal || profileAddress);
         const pBranch = (parsed && parsed.branch) ? parsed.branch : profBranchVal;
@@ -282,10 +282,10 @@ export async function openCheckoutModal() {
             if (branchInput) branchInput.readOnly = false;
             if (nameInput && !nameInput.value.trim() && profileFullName) nameInput.value = profileFullName;
             if (phoneInput && !phoneInput.value.trim() && profilePhone) {
-                if (typeof formatPhoneInput === 'function') formatPhoneInput(phoneInput, profilePhone);
+                if (typeof globalThis.formatPhoneInput === 'function') globalThis.formatPhoneInput(phoneInput, profilePhone);
                 else phoneInput.value = profilePhone;
-            } else if (phoneInput && phoneInput.value.trim() && typeof formatPhoneInput === 'function') {
-                formatPhoneInput(phoneInput);
+            } else if (phoneInput && phoneInput.value.trim() && typeof globalThis.formatPhoneInput === 'function') {
+                globalThis.formatPhoneInput(phoneInput);
             }
         } else {
             restoreCheckoutDraft();
@@ -296,10 +296,10 @@ export async function openCheckoutModal() {
             }
 
             if (phoneInput && !phoneInput.value.trim() && profilePhone) {
-                if (typeof formatPhoneInput === 'function') formatPhoneInput(phoneInput, profilePhone);
+                if (typeof globalThis.formatPhoneInput === 'function') globalThis.formatPhoneInput(phoneInput, profilePhone);
                 else phoneInput.value = profilePhone;
-            } else if (phoneInput && phoneInput.value.trim() && typeof formatPhoneInput === 'function') {
-                formatPhoneInput(phoneInput);
+            } else if (phoneInput && phoneInput.value.trim() && typeof globalThis.formatPhoneInput === 'function') {
+                globalThis.formatPhoneInput(phoneInput);
             }
 
             if (cityInput && !cityInput.value.trim()) {
@@ -400,7 +400,7 @@ export async function openCheckoutModal() {
                 const cVal = (/** @type {HTMLInputElement | null} */ (document.getElementById('orderCity')))?.value.trim();
                 if (cVal && cVal.length >= 2) {
                     branchInput.readOnly = false;
-                    scrollNPFieldIntoModalView(branchInput);
+                    globalThis.scrollNPFieldIntoModalView(branchInput);
                     const bd = document.getElementById('branchDropdown');
                     if (!bd || bd.style.display !== 'block') {
                         loadNPBranches('', true);
@@ -414,7 +414,7 @@ export async function openCheckoutModal() {
         if (cityInput && !cityInput._scrollBound) {
             cityInput._scrollBound = true;
             cityInput.addEventListener('focus', () => {
-                scrollNPFieldIntoModalView(cityInput);
+                globalThis.scrollNPFieldIntoModalView(cityInput);
             });
         }
 
@@ -468,8 +468,8 @@ export async function openCheckoutModal() {
             saveWrap.style.display = isAuth ? 'flex' : 'none';
         }
 
-        if ((/** @type {HTMLInputElement | null} */ (document.getElementById('orderPhone')))?.value && typeof checkPhoneAuth === 'function') {
-            checkPhoneAuth();
+        if ((/** @type {HTMLInputElement | null} */ (document.getElementById('orderPhone')))?.value && typeof globalThis.checkPhoneAuth === 'function') {
+            globalThis.checkPhoneAuth();
         }
 
         if (cartState.selectedCityRef && cartState.selectedBranchRef && getActiveCart().length > 0) {

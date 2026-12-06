@@ -223,7 +223,7 @@ export const showItemMeasurementsTooltip = function(itemOrId, e) {
     }
 
     const currentLang = getCurrentSiteLang();
-    const measures = (item._measCache && (typeof hasOwn === 'function' ? hasOwn(item._measCache, currentLang) : Object.hasOwn(item._measCache, currentLang)))
+    const measures = (item._measCache && (typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(item._measCache, currentLang) : Object.hasOwn(item._measCache, currentLang)))
         ? item._measCache[currentLang]
         : extractItemMeasurements(item, currentLang);
     if (!measures || measures.length === 0) return;

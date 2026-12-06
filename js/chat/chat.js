@@ -120,7 +120,7 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
     }
 
     const checkFeed = () => {
-        if (typeof isUserInProductFeed === 'function') return isUserInProductFeed();
+        if (typeof globalThis.isUserInProductFeed === 'function') return globalThis.isUserInProductFeed();
         const feedFn = resolveAction('isUserInProductFeed'); if (feedFn) return feedFn();
         return true;
     };
@@ -149,7 +149,7 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
     const titleText = t('product.offer_accepted_title', 'ВАША ЦІНА ПРИЙНЯТА!');
     const descText = t('product.offer_accepted_text', 'Ваша пропозиція прийнята на суму');
     const buyBtnText = t('product.offer_buy_btn', 'В КОШИК');
-    const currencyText = (typeof getCurrency === 'function' ? getCurrency() : tSafe('currency', 'грн')).trim();
+    const currencyText = (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : tSafe('currency', 'грн')).trim();
 
     // 1. Сохраняем состояние принятого торга для текущего товара
     if (bargainData.itemId !== undefined && bargainData.itemId !== null) {
@@ -172,11 +172,11 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
         }
         const priceEl = document.getElementById('modalItemPrice') || document.getElementById('modalPrice');
         if (priceEl) {
-            const origFmt = (typeof formatPrice === 'function')
-                ? escHtml(formatPrice(bargainData.originalPrice || activeItem.price))
+            const origFmt = (typeof globalThis.formatPrice === 'function')
+                ? escHtml(globalThis.formatPrice(bargainData.originalPrice || activeItem.price))
                 : `${escHtml(bargainData.originalPrice || activeItem.price)} ${escHtml(currencyText)}`;
-            const accFmt = (typeof formatPrice === 'function')
-                ? escHtml(formatPrice(bargainData.acceptedPrice))
+            const accFmt = (typeof globalThis.formatPrice === 'function')
+                ? escHtml(globalThis.formatPrice(bargainData.acceptedPrice))
                 : `${escHtml(bargainData.acceptedPrice)} ${escHtml(currencyText)}`;
             priceEl.innerHTML = `<span style="text-decoration: line-through; color: #777; font-size: 0.75em; margin-right: 8px;">${origFmt}</span><span style="color: var(--accent-yellow, #ffd700); font-weight: bold;">${accFmt}</span>`;
         }
@@ -209,8 +209,8 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
 
     const safeName = escHtml(bargainData.itemName || 'Товар');
     const safeImg = bargainData.itemImage ? safeUrl(bargainData.itemImage) : '';
-    const formattedBargainPrice = (typeof formatPrice === 'function' && bargainData.acceptedPrice)
-        ? escHtml(formatPrice(bargainData.acceptedPrice))
+    const formattedBargainPrice = (typeof globalThis.formatPrice === 'function' && bargainData.acceptedPrice)
+        ? escHtml(globalThis.formatPrice(bargainData.acceptedPrice))
         : `${escHtml(bargainData.acceptedPrice || '')} ${escHtml(currencyText)}`;
 
     overlay.innerHTML = `
@@ -239,7 +239,7 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
     `;
 
     document.body.appendChild(overlay);
-    if (typeof triggerHaptic === 'function') triggerHaptic('success');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
 
     const modalCtrl = new AbortController();
     const closeOverlay = () => {
@@ -308,7 +308,7 @@ function showBargainAcceptedModal(bargainData, onDismiss) {
                 added = await addToCartFn(bargainData.itemId, bargainData.acceptedPrice);
             }
             if (added !== false) {
-                if (typeof triggerHaptic === 'function') triggerHaptic('success');
+                if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
                 invokeAction('openCart');
             }
             closeOverlay();
@@ -411,7 +411,7 @@ function checkPendingBargainNotification() {
     }
 
     const checkFeed = () => {
-        if (typeof isUserInProductFeed === 'function') return isUserInProductFeed();
+        if (typeof globalThis.isUserInProductFeed === 'function') return globalThis.isUserInProductFeed();
         const feedFn = resolveAction('isUserInProductFeed'); if (feedFn) return feedFn();
         return true;
     };
@@ -436,7 +436,7 @@ function checkPendingBargainNotification() {
     } else if (notif.type === 'BARGAIN_DECLINED') {
         const t = (/** @type {string} */ k, /** @type {any} */ def) => tSafe(k, def);
         const declMsg = t('product.offer_declined_toast', 'Продавець відхилив пропозицію ціни на товар.');
-        if (typeof showToast === 'function') showToast(declMsg, 'info');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(declMsg, 'info');
         if (typeof notif.markAsRead === 'function') notif.markAsRead();
         if (window.pendingBargainNotifications.length > 0) {
             setTimeout(checkPendingBargainNotification, 200);
@@ -484,12 +484,12 @@ function handleIncomingSupportReply(r, sbClient) {
             }
             const priceEl = document.getElementById('modalItemPrice') || document.getElementById('modalPrice');
             if (priceEl) {
-                const curr = (typeof getCurrency === 'function' ? getCurrency() : tSafe('currency', 'грн')).trim();
-                const origFmt = (typeof formatPrice === 'function')
-                    ? escapeHtmlSafe(formatPrice(parsed.originalPrice || activeItem.price))
+                const curr = (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : tSafe('currency', 'грн')).trim();
+                const origFmt = (typeof globalThis.formatPrice === 'function')
+                    ? escapeHtmlSafe(globalThis.formatPrice(parsed.originalPrice || activeItem.price))
                     : `${escapeHtmlSafe(parsed.originalPrice || activeItem.price)} ${escapeHtmlSafe(curr)}`;
-                const accFmt = (typeof formatPrice === 'function')
-                    ? escapeHtmlSafe(formatPrice(parsed.acceptedPrice))
+                const accFmt = (typeof globalThis.formatPrice === 'function')
+                    ? escapeHtmlSafe(globalThis.formatPrice(parsed.acceptedPrice))
                     : `${escapeHtmlSafe(parsed.acceptedPrice)} ${escapeHtmlSafe(curr)}`;
                 priceEl.innerHTML = `<span style="text-decoration: line-through; color: #777; font-size: 0.75em; margin-right: 8px;">${origFmt}</span><span style="color: var(--accent-yellow, #ffd700); font-weight: bold;">${accFmt}</span>`;
             }
@@ -503,7 +503,7 @@ function handleIncomingSupportReply(r, sbClient) {
         }
 
         try {
-            const getCartFn = resolveAction('getActiveCart') || (typeof getActiveCart === 'function' ? getActiveCart : null);
+            const getCartFn = resolveAction('getActiveCart') || (typeof globalThis.getActiveCart === 'function' ? globalThis.getActiveCart : null);
             const activeCart = getCartFn ? getCartFn() : null;
             if (Array.isArray(activeCart)) {
                 const cartItem = activeCart.find(ci => ci && String(ci.id) === String(parsed.itemId));
@@ -514,7 +514,7 @@ function handleIncomingSupportReply(r, sbClient) {
                     const globalSetCart = /** @type {any} */ (globalThis).setActiveCart;
                     const setCartFn = resolveAction('setActiveCart') || (typeof globalSetCart === 'function' ? globalSetCart : null);
                     if (setCartFn) setCartFn(activeCart);
-                    const updCartFn = resolveAction('updateCartUI') || (typeof updateCartUI === 'function' ? updateCartUI : null);
+                    const updCartFn = resolveAction('updateCartUI') || (typeof globalThis.updateCartUI === 'function' ? globalThis.updateCartUI : null);
                     if (updCartFn) updCartFn();
                 }
             }
@@ -527,7 +527,7 @@ function handleIncomingSupportReply(r, sbClient) {
         }
 
         const checkFeed = () => {
-            if (typeof isUserInProductFeed === 'function') return isUserInProductFeed();
+            if (typeof globalThis.isUserInProductFeed === 'function') return globalThis.isUserInProductFeed();
             const feedFn = resolveAction('isUserInProductFeed'); if (feedFn) return feedFn();
             return true;
         };
@@ -561,14 +561,14 @@ function handleIncomingSupportReply(r, sbClient) {
         }
 
         const checkFeed = () => {
-            if (typeof isUserInProductFeed === 'function') return isUserInProductFeed();
+            if (typeof globalThis.isUserInProductFeed === 'function') return globalThis.isUserInProductFeed();
             const feedFn = resolveAction('isUserInProductFeed'); if (feedFn) return feedFn();
             return true;
         };
 
         if (checkFeed()) {
             const declMsg = t('product.offer_declined_toast', 'Продавець відхилив пропозицію ціни на товар.');
-            if (typeof showToast === 'function') showToast(declMsg, 'info');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(declMsg, 'info');
             markAsRead();
         } else {
             queueBargainNotification('BARGAIN_DECLINED', parsed, markAsRead);
@@ -584,7 +584,7 @@ function handleIncomingSupportReply(r, sbClient) {
     const replyTitle = tSafe('support.reply_title', 'Ответ от Поддержки:');
     const replyReadBtn = tSafe('support.reply_btn_read', '[ ПРОЧИТАНО ]');
     invokeAction('playSound', 'balloon', { kind: 'broadcast' });
-    showTerminalModal('INCOMING_MESSAGE.SYS', `<b>${replyTitle}</b><br><br>${safeAnswer}`, replyReadBtn, markAsRead);
+    globalThis.showTerminalModal('INCOMING_MESSAGE.SYS', `<b>${replyTitle}</b><br><br>${safeAnswer}`, replyReadBtn, markAsRead);
 }
 
 // ==========================================
@@ -601,8 +601,8 @@ async function submitSupportTicket() {
 
     if (message.length < 5) {
         const minLenMsg = tSafe('support.min_len', 'Опиши проблему подробнее (минимум 5 символов)');
-        showToast(minLenMsg, 'error');
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        globalThis.showToast(minLenMsg, 'error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         return;
     }
     if (message.length > SUPPORT_MAX_LENGTH) {
@@ -635,14 +635,14 @@ async function submitSupportTicket() {
     }, { timeout: 10000, retries: 2 }).catch((/** @type {any} */ e) => console.warn('[SUPPORT] Фоновая отправка не удалась:', e));
 
     // Моментальный отклик интерфейса
-    if (typeof triggerHaptic === 'function') triggerHaptic('success');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
     const successMsg = tSafe('support.success_sent', 'Сообщение успешно доставлено админу!');
-    showToast(successMsg, 'success');
+    globalThis.showToast(successMsg, 'success');
     
-    if (typeof closeModal === 'function') {
-        closeModal('supportModal');
-    } else if (typeof executeCloseModal === 'function') {
-        executeCloseModal('supportModal');
+    if (typeof globalThis.closeModal === 'function') {
+        globalThis.closeModal('supportModal');
+    } else if (typeof globalThis.executeCloseModal === 'function') {
+        globalThis.executeCloseModal('supportModal');
     }
 
     // Возвращаем кнопку в исходное состояние

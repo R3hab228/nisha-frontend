@@ -111,14 +111,14 @@ export function renderActiveFilterChips() {
                 ? window.getActiveCurrencyCode()
                 : 'UAH';
             const isForeignCurrency = activeCode && activeCode !== 'UAH';
-            const displayMin = (isForeignCurrency && typeof formatPrice === 'function')
-                ? formatPrice(minVal, { numberOnly: true })
+            const displayMin = (isForeignCurrency && typeof globalThis.formatPrice === 'function')
+                ? globalThis.formatPrice(minVal, { numberOnly: true })
                 : String(minVal);
-            const displayMax = (isForeignCurrency && typeof formatPrice === 'function')
-                ? formatPrice(maxVal, { numberOnly: true })
+            const displayMax = (isForeignCurrency && typeof globalThis.formatPrice === 'function')
+                ? globalThis.formatPrice(maxVal, { numberOnly: true })
                 : String(maxVal);
             const currUnit = isForeignCurrency
-                ? (typeof getCurrency === 'function' ? getCurrency() : activeCode)
+                ? (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : activeCode)
                 : tSafe('sidebar.uah', 'грн');
             const fromWord = tSafe('sidebar.from', 'ОТ').toLowerCase();
             const toWord = tSafe('sidebar.to', 'ДО').toLowerCase();
@@ -202,9 +202,9 @@ function resetPriceSlidersDom() {
     const activeCode = (typeof window !== 'undefined' && typeof window.getActiveCurrencyCode === 'function')
         ? window.getActiveCurrencyCode()
         : 'UAH';
-    if (activeCode && activeCode !== 'UAH' && typeof formatPrice === 'function') {
-        if (minLabel) minLabel.textContent = formatPrice(minDefault, { numberOnly: true });
-        if (maxLabel) maxLabel.textContent = formatPrice(maxDefault, { numberOnly: true });
+    if (activeCode && activeCode !== 'UAH' && typeof globalThis.formatPrice === 'function') {
+        if (minLabel) minLabel.textContent = globalThis.formatPrice(minDefault, { numberOnly: true });
+        if (maxLabel) maxLabel.textContent = globalThis.formatPrice(maxDefault, { numberOnly: true });
     } else {
         if (minLabel) minLabel.textContent = String(minDefault);
         if (maxLabel) maxLabel.textContent = String(maxDefault);
@@ -223,7 +223,7 @@ function resetPriceSlidersDom() {
  */
 export function removeActiveFilterChip(type, value = '') {
     if (!type || typeof document === 'undefined') return;
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
 
     switch (type) {
         case 'category':

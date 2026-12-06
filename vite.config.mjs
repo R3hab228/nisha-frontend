@@ -249,10 +249,14 @@ export default defineConfig({
                         if (id.includes('fuse.js')) return 'feature-fuse';
                         if (id.includes('imask')) return 'feature-imask';
                         if (id.includes('heic-to')) return 'feature-heic';
+                        if (id.includes('@sentry')) return 'feature-sentry';
                         if (id.includes('@floating-ui')) return 'feature-floating-ui';
                         if (id.includes('web-vitals')) return 'app-analytics';
                         if (id.includes('dompurify')) return 'vendor-dompurify';
                         return 'vendor';
+                    }
+                    if (id.includes('/js/core/sentry-sdk') || id.includes('\\js\\core\\sentry-sdk')) {
+                        return 'feature-sentry';
                     }
                     if (id.includes('/js/core/sound-effects') || id.includes('\\js\\core\\sound-effects')) {
                         return 'app-sound';

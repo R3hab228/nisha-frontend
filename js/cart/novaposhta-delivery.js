@@ -30,6 +30,7 @@ import {
 } from './novaposhta-city-detect.js';
 import { invokeAction, registerActions } from '../core/action-registry.js';
 import { tSafe } from '../core/runtime-env.js';
+import { reportSilentError } from '../core/report-error.js';
 
 export {
     clearNPCityInput,
@@ -186,7 +187,9 @@ export async function ensureBranchRef(branchText) {
     if (!cityRef) {
         try {
             cityRef = await ensureCityRef();
-        } catch {}
+        } catch (npErr) {
+            reportSilentError(npErr, { action: 'np_branch_city_ref' });
+        }
     }
     if (!cityRef) return '';
 

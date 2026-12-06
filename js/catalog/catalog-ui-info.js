@@ -56,8 +56,8 @@ export function showBadgeInfo(type) {
     }
 
     const btnText = tSafe('badge_info.btn_understood', { defaultValue: '[ ПОНЯТНО ]' });
-    if (typeof showTerminalModal === 'function') {
-        showTerminalModal(title, text, btnText, null);
+    if (typeof globalThis.showTerminalModal === 'function') {
+        globalThis.showTerminalModal(title, text, btnText, null);
     }
 }
 
@@ -122,16 +122,8 @@ export async function startOnboardingTour() {
             window.driver = { js: { driver: driverFn } };
             startOnboardingTour();
         } catch (err) {
-            console.warn('[Driver.js] Local load failed, falling back to CDN:', err);
-            if (hasAction('loadExternalStyle')) invokeAction('loadExternalStyle', 'https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.css');
-            if (typeof loadExternalScript === 'function') {
-                loadExternalScript('https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.js.iife.js', {
-                    integrity: 'sha384-0fSBYDd+zN+yo/szH/rAT0tN30dPGCDcfyS9XXEQtz/tXLMqBh/ewu0KDMlZQKjQ',
-                    crossOrigin: 'anonymous'
-                }).then(() => {
-                    startOnboardingTour();
-                }).catch(() => {});
-            }
+            // Чанк недоступен (обычно старый чанк после деплоя): vite:preloadError перезагрузит страницу.
+            console.warn('[Driver.js] Local load failed:', err);
         }
         return;
     }

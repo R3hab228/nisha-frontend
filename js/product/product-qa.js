@@ -39,8 +39,8 @@ export async function submitQuestion(itemId) {
     const currentUser = getUser();
     if (!currentUser) {
         const authMsg = tSafe('product.qa_err_auth', 'Для отправки вопроса нужно войти в аккаунт!');
-        showToast(authMsg, 'error');
-        if (typeof openProfileModal === 'function') openProfileModal();
+        globalThis.showToast(authMsg, 'error');
+        if (typeof globalThis.openProfileModal === 'function') globalThis.openProfileModal();
         return;
     }
 
@@ -49,7 +49,7 @@ export async function submitQuestion(itemId) {
     let text = input.value.trim();
     if (text.length < 5) {
         const shortMsg = tSafe('product.qa_err_short', 'Вопрос слишком короткий!');
-        showToast(shortMsg, 'error');
+        globalThis.showToast(shortMsg, 'error');
         return;
     }
     if (text.length > 100) {
@@ -64,9 +64,9 @@ export async function submitQuestion(itemId) {
 
     if (questionData.date !== today) questionData = { date: today, count: 0 };
     if (questionData.count >= 2) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         const limitMsg = tSafe('product.qa_err_limit', 'Лимит: 2 вопроса в день.');
-        return showToast(limitMsg, 'error');
+        return globalThis.showToast(limitMsg, 'error');
     }
 
     let itemName = 'Товар';
@@ -98,14 +98,14 @@ export async function submitQuestion(itemId) {
                 input.value = '';
                 toggleQuestionForm();
                 const sentMsg = tSafe('product.qa_success', 'Вопрос отправлен!');
-                showToast(sentMsg, 'success');
+                globalThis.showToast(sentMsg, 'success');
             } else {
                 const sendErrMsg = tSafe('product.qa_err_send', 'Ошибка при отправке вопроса.');
-                showToast(sendErrMsg, 'error');
+                globalThis.showToast(sendErrMsg, 'error');
             }
         } catch (err) {
             const connErrMsg = tSafe('propose.err_network', 'Ошибка соединения с сервером.');
-            showToast(connErrMsg, 'error');
+            globalThis.showToast(connErrMsg, 'error');
         }
     };
 

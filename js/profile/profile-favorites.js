@@ -172,8 +172,8 @@ export async function loadFavorites() {
         persistFavoritesCache(nextFavs);
         flushPendingFavorites();
 
-        if (window.showingOnlyFavs && typeof applyFilters === 'function') {
-            applyFilters();
+        if (window.showingOnlyFavs && typeof globalThis.applyFilters === 'function') {
+            globalThis.applyFilters();
         } else if (window.showingOnlyFavs) {
             getGlobalFn('applyFilters')?.();
         }

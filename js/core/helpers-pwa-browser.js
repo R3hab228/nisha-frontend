@@ -95,7 +95,7 @@ export async function updateAppBadge(count) {
     if (typeof badgeCount !== 'number') {
         const cartList = (typeof window !== 'undefined' && window.cart)
             ? window.cart
-            : (typeof cart !== 'undefined' ? cart : []);
+            : (typeof globalThis.cart !== 'undefined' ? globalThis.cart : []);
         badgeCount = Array.isArray(cartList) ? cartList.length : 0;
     }
     badgeCount = Math.max(0, Math.floor(Number(badgeCount) || 0));

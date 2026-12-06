@@ -139,7 +139,7 @@ export function getSeenItemsSet() {
 export function buildCardDOM(item, idx = 0) {
     if (!item || !item.id || typeof document === 'undefined') return null;
     const itemIdStr = String(item.id);
-    const curr = (typeof getCurrency === 'function') ? getCurrency() : 'грн';
+    const curr = (typeof globalThis.getCurrency === 'function') ? globalThis.getCurrency() : 'грн';
     const sizePrefix = (typeof i18next !== 'undefined') ? i18next.t('grid.size_prefix', { defaultValue: 'Размер: ' }) : 'Размер: ';
     const addToCartText = (typeof i18next !== 'undefined') ? i18next.t('product.add_to_cart', { defaultValue: 'В КОРЗИНУ' }) : 'В КОРЗИНУ';
 

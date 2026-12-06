@@ -55,7 +55,6 @@ export default [
             'no-debugger': 'warn',
             'no-prototype-builtins': 'off',
             'no-useless-escape': 'off',
-            'no-undef': 'off', // Multi-module script architecture shares helpers globally
         },
     },
     {
@@ -86,7 +85,16 @@ export default [
         },
     },
     {
-        files: ['vite.config.mjs', 'eslint.config.mjs', 'scripts/**/*.mjs'],
+        files: ['.github/scripts/**/*.js', 'api/**/*.js'],
+        languageOptions: {
+            sourceType: 'commonjs',
+            globals: {
+                ...globals.node,
+            },
+        },
+    },
+    {
+        files: ['vite.config.mjs', 'eslint.config.mjs', 'playwright.config.mjs', 'scripts/**/*.mjs'],
         languageOptions: {
             globals: {
                 ...globals.node,
