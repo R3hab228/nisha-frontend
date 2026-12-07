@@ -1,0 +1,28 @@
+/*
+ * Подключается к каждому скриншоту (expect.toHaveScreenshot.stylePath в playwright.config.mjs).
+ * Бесконечные CSS-анимации и каретку Playwright и так ставит на паузу (animations: 'disabled', caret: 'hide').
+ * Здесь глушим то, что всё равно может сдвинуться между запусками: бегущую строку и плавные переходы.
+ */
+.marquee-track,
+.marquee-content {
+    animation: none !important;
+    transform: none !important;
+}
+
+*,
+*::before,
+*::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+/* Плейсхолдер поиска печатается JS-«машинкой» и меняется каждые ~100 мс. */
+#mainSearch::placeholder {
+    color: transparent !important;
+}
+
+/* Всплывашки «добавлено в корзину» и т.п. живут по таймеру: в момент снимка их может быть видно, а может и нет. */
+#toastContainer {
+    visibility: hidden !important;
+}
