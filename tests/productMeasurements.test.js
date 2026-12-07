@@ -79,4 +79,34 @@ describe('Product & Catalog Measurements — Chest/Waist/Hips Circumference & Cl
             'Chest circumference 90 cm'
         ]);
     });
+
+    it('parses zip length, sleeve from collar, «дожвина» typo and «груди повністю» as full chest circumference', () => {
+        const desc = [
+            'helly hansen zip hoodie ',
+            'стан 8/10 є пару плям і маленька дирка на рукаві ',
+            'розмір: М',
+            'заміри:',
+            'дожвина 59.5',
+            'довжина замка 51',
+            'довжина рукава від воротника 78',
+            'полуобхват грудей 47 ',
+            'груди повністю 94',
+            'талія 42'
+        ].join('\r\n');
+        const { measurements, cleanText } = parseItemMeasurements(desc);
+
+        expect(measurements).toEqual([
+            { key: 'length', qualifier: null, value: '59.5' },
+            { key: 'zip_length', qualifier: null, value: '51' },
+            { key: 'sleeve', qualifier: 'from_neck', value: '78' },
+            { key: 'chest', qualifier: null, value: '47' },
+            { key: 'chest_circumference', qualifier: null, value: '94' },
+            { key: 'waist', qualifier: null, value: '42' }
+        ]);
+        expect(cleanText).not.toMatch(/замка|воротника|повністю|59\.5/);
+
+        const html = renderMeasurementsTableHtml(measurements, (s) => s);
+        expect(html).toContain('data-i18n="product.meas_zip_length"');
+        expect(html).toContain('Длина замка');
+    });
 });
