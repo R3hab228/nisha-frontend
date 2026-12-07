@@ -718,10 +718,10 @@ function initReviewsRealtime(sb) {
                         const origin = (typeof window !== 'undefined' && window.location && window.location.origin)
                             ? window.location.origin
                             : 'https://www.nisha-store.shop';
-                        const notifBadge = `${origin}/badge.png?v=11`;
+                        const notifBadge = `${origin}/badge.png?v=12`;
                         const notifIcon = (rev.item_image && rev.item_image.trim())
                             ? toCDN(rev.item_image)
-                            : `${origin}/icon-192.png?v=11`;
+                            : `${origin}/icon-192.png?v=12`;
 
                         const notifTitle = tSafe('reviews_modal.new_review_notif', { defaultValue: 'NISHA STORE | Новый отзыв ⭐' });
                         reg.showNotification(notifTitle, /** @type {NotificationOptions} */ ({

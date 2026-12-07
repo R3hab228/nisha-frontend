@@ -64,11 +64,11 @@ describe('Service Worker & PWA Cache Automation', () => {
         expect(content).not.toContain('throw err;');
     });
 
-    it('sw.js ensures push notifications use square v11 icons and safely rewrite any HTTP(S) target onto PROD_ORIGIN while rejecting non-HTTP schemes', () => {
+    it('sw.js ensures push notifications use square v12 icons and badge and safely rewrite any HTTP(S) target onto PROD_ORIGIN while rejecting non-HTTP schemes', () => {
         const content = readFileSync(publicSwPath, 'utf8');
 
-        expect(content).toContain('/icon-192.png?v=11');
-        expect(content).toContain('/badge.png?v=11');
+        expect(content).toContain('/icon-192.png?v=12');
+        expect(content).toContain('/badge.png?v=12');
         expect(content).toContain("parsed.protocol === 'https:' || parsed.protocol === 'http:'");
         expect(content).toContain('new URL(parsed.pathname + parsed.search + parsed.hash, PROD_ORIGIN).href');
     });
