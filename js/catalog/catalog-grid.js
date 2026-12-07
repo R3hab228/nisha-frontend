@@ -554,6 +554,9 @@ export function updateCardDots(container, itemId) {
         const index = Math.round(container.scrollLeft / width);
         if ((typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(_lastDotIndices, itemId) : Object.hasOwn(_lastDotIndices, itemId)) && _lastDotIndices[itemId] === index) return;
         _lastDotIndices[itemId] = index;
+        // Пользователь листает слайдер вручную — прячем hover-фото, чтобы не перекрывало текущий слайд.
+        const wrapper = container.parentElement;
+        if (wrapper) wrapper.classList.toggle('is-slid', index > 0);
 
         const dotsContainer = document.getElementById(`dots-${itemId}`);
         if (dotsContainer) {

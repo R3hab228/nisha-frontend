@@ -216,6 +216,19 @@ export function buildCardDOM(item, idx = 0) {
     const priceHTML = buildCardPriceHtml(item, curr);
     const safeItemIdAttr = escCardAttr(item.id);
 
+    // Второе фото при наведении (только ПК: CSS показывает его при hover + pointer:fine).
+    // Грузится лениво при первом наведении через data-src, чтобы не тратить трафик на мобильных.
+    let hoverImgHTML = '';
+    const secondThumb = thumbsArray.length > 1 ? thumbsArray[1] : null;
+    const secondRaw = (item.images && item.images[1]) ? item.images[1] : secondThumb;
+    const secondIsVideo = typeof secondRaw === 'string' && (secondRaw.endsWith('.mp4') || secondRaw.endsWith('.webm'));
+    if (typeof secondThumb === 'string' && secondThumb && !secondIsVideo) {
+        const hoverSrc = toCDN(secondThumb, { isThumb: true, width: 480, quality: 82 });
+        const hoverSrcSet = buildCardSrcSet(secondThumb);
+        const hoverSrcSetAttr = hoverSrcSet ? ` data-srcset="${escCardAttr(hoverSrcSet)}" sizes="(max-width: 900px) 46vw, 260px"` : '';
+        hoverImgHTML = `<img class="card-hover-img" data-src="${escCardAttr(hoverSrc)}"${hoverSrcSetAttr} alt="" aria-hidden="true" decoding="async">`;
+    }
+
     let controlsHTML = '';
     if (thumbsArray.length > 1) {
         controlsHTML = `
@@ -232,6 +245,7 @@ export function buildCardDOM(item, idx = 0) {
             <div class="card-slider-container" id="slider-${safeItemIdAttr}" data-item-id="${safeItemIdAttr}">
                 ${slidesStr}
             </div>
+            ${hoverImgHTML}
             ${controlsHTML}
         </div>
         <div class="item-info">
