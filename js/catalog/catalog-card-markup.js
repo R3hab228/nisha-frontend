@@ -9,6 +9,7 @@ import { decodeThumbHashToDataUrl } from './thumbhash-preview.js';
 import { hasAction, invokeAction, resolveAction } from '../core/action-registry.js';
 import { getRuntimeFavorites } from '../core/runtime-env.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
+import { registerCardHover } from './card-hover.js';
 
 /** @param {any} str */
 function fallbackEscHtml(str) {
@@ -257,5 +258,6 @@ export function buildCardDOM(item, idx = 0) {
         <button class="grid-cart-btn${item.status === 'sold' ? ' grid-cart-btn--hidden' : ''}" data-i18n="product.add_to_cart" data-action="add-to-cart" data-id="${safeItemIdAttr}">${escCardHtml(addToCartText)}</button>
     `;
 
+    if (hoverImgHTML) registerCardHover(card);
     return card;
 }

@@ -676,8 +676,6 @@ export function initActionDelegation() {
             const id = trigger.getAttribute('data-id');
             if (id) invokeAction('prewarmProductModal', id);
         }
-        const cardWrapper = t.closest('.card-slider-wrapper');
-        if (cardWrapper) loadCardHoverImage(cardWrapper);
         const hoverEl = /** @type {HTMLElement | null} */ (t.closest('[data-hover-action]'));
         if (!hoverEl) return;
         if (e.relatedTarget && typeof hoverEl.contains === 'function' && hoverEl.contains(/** @type {Node} */ (e.relatedTarget))) return;
@@ -808,34 +806,3 @@ registerActions({
     initActionDelegation,
     bindFormAndFilterListeners
 });
-
-/** @type {MediaQueryList | null} */
-let _finePointerMq = null;
-/** @type {Promise<unknown> | null} */
-let _cardHoverCssPromise = null;
-
-/**
- * Лениво подставляет src второго фото карточки при первом наведении мышью (только устройства с hover).
- * @param {Element} wrapper
- */
-function loadCardHoverImage(wrapper) {
-    if (typeof window.matchMedia !== 'function') return;
-    if (!_finePointerMq) _finePointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!_finePointerMq.matches) return;
-    const img = /** @type {HTMLImageElement | null} */ (wrapper.querySelector('img.card-hover-img[data-src]'));
-    if (!img) return;
-    const src = img.getAttribute('data-src');
-    const srcset = img.getAttribute('data-srcset');
-    img.removeAttribute('data-src');
-    img.removeAttribute('data-srcset');
-    if (!src) return;
-    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
-    img.addEventListener('error', () => img.remove(), { once: true });
-    // Стили грузим лениво (основной CSS не растёт); src ставим только после них,
-    // чтобы фото без позиционирования не мелькнуло в разметке.
-    if (!_cardHoverCssPromise) _cardHoverCssPromise = import('../../css/lazy-card-hover.css').catch(() => {});
-    _cardHoverCssPromise.then(() => {
-        if (srcset) img.srcset = srcset;
-        img.src = src;
-    });
-}
