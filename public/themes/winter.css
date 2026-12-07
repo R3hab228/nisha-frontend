@@ -108,12 +108,6 @@ html[data-theme="winter"] .catalog-empty-bar {
     border-bottom-color: #1b1d22;
 }
 html[data-theme="winter"] .catalog-empty-hint { color: #8b919a; }
-html[data-theme="winter"] .catalog-empty-ctl {
-    background: #f5ecdc;
-    color: #2b2118;
-    border-color: #fffaf0 #5e5444 #5e5444 #fffaf0;
-    box-shadow: inset -1px -1px 0 #8b7d66;
-}
 html[data-theme="winter"] .catalog-empty-reset-btn {
     background: #f5ecdc;
     color: #2b2118;

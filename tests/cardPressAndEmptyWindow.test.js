@@ -48,12 +48,10 @@ describe('Пустой каталог / избранное — окно Win95', 
         expect(filters).toMatch(/class="catalog-empty-bar" aria-hidden="true"/);
         expect(filters).toMatch(/emptyBar\('ITEM_NOT_FOUND\.EXE'\)/);
         expect(filters).toMatch(/emptyBar\('FAVORITES\.EXE'\)/);
-        // кнопки заголовка — объёмные квадраты Win95 с пиксельными глифами, а не текст «_ □ ×» (разная высота символов)
-        expect(filters).toMatch(/catalog-empty-ctl is-min"><\/span><span class="catalog-empty-ctl is-max"><\/span><span class="catalog-empty-ctl is-close"><\/span>/);
-        expect(filters).not.toMatch(/_ □ ×/);
-        expect(css).toMatch(/\.catalog-empty-ctl \{[^}]*width: 16px;[^}]*height: 14px;[^}]*border-color: #ffffff #404040 #404040 #ffffff/);
-        expect(css).toMatch(/\.catalog-empty-ctls \{[^}]*pointer-events: none/);
-        expect(winter).toMatch(/html\[data-theme="winter"\] \.catalog-empty-ctl \{[^}]*#f5ecdc/);
+        // у полосы заголовка нет кнопок «_ □ ×» (они были декоративными и выглядели нажимаемыми)
+        expect(filters).not.toMatch(/catalog-empty-ctl/);
+        expect(css).not.toMatch(/catalog-empty-ctl/);
+        expect(winter).not.toMatch(/catalog-empty-ctl/);
         expect(filters).toMatch(/catalog-empty-reset-btn btn-target" data-action="reset-to-main"/);
     });
 

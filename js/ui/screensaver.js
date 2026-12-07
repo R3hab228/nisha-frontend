@@ -25,7 +25,7 @@ const WAKE_GRACE_MS = 500;
 /**
  * @typedef {{
  *   bg: string, star: string[], body: string, bevelLight: string, bevelDark: string,
- *   title: string[], titleText: string, ctl: string, ctlGlyph: string, ctlLight: string, ctlDark: string,
+ *   title: string[], titleText: string,
  *   lines: string[], accent: string, flakes: boolean
  * }} ScreensaverPalette
  */
@@ -39,10 +39,6 @@ const CLASSIC = {
     bevelDark: '#1f1f1f',
     title: ['#002244', '#002244'],
     titleText: '#ffffff',
-    ctl: '#c0c0c0',
-    ctlGlyph: '#000000',
-    ctlLight: '#ffffff',
-    ctlDark: '#404040',
     lines: ['#00ff00', '#00ff00', '#888888', '#ffcc00'],
     accent: '#ffcc00',
     flakes: false
@@ -57,10 +53,6 @@ const WINTER = {
     bevelDark: '#1b1d22',
     title: ['#3a2347', '#1d1325'],
     titleText: '#e4ecf3',
-    ctl: '#f5ecdc',
-    ctlGlyph: '#2b2118',
-    ctlLight: '#fffaf0',
-    ctlDark: '#5e5444',
     lines: ['#2fd59a', '#a99cf5', '#8b919a', '#e4ecf3'],
     accent: '#2fd59a',
     flakes: true
@@ -200,47 +192,6 @@ function drawWindow(ctx, o, cx, cy, w, pal, font) {
         ctx.fillStyle = g;
     }
     ctx.fillRect(tbX, tbY, tbW, tbH);
-
-    // Кнопки «свернуть / развернуть / закрыть»
-    if (w > 34) {
-        const cs = Math.max(3, Math.round(tbH * 0.66));
-        const gap = Math.max(1, Math.round(cs * 0.12));
-        const cyBtn = tbY + Math.round((tbH - cs) / 2);
-        for (let i = 0; i < 3; i++) {
-            const bx = tbX + tbW - (3 - i) * cs - (2 - i) * gap - Math.round(tbH * 0.25) - (i === 2 ? 0 : gap);
-            ctx.fillStyle = pal.ctl;
-            ctx.fillRect(bx, cyBtn, cs, cs);
-            if (cs >= 8) {
-                const e = Math.max(1, Math.round(cs / 14));
-                ctx.fillStyle = pal.ctlLight;
-                ctx.fillRect(bx, cyBtn, cs, e);
-                ctx.fillRect(bx, cyBtn, e, cs);
-                ctx.fillStyle = pal.ctlDark;
-                ctx.fillRect(bx, cyBtn + cs - e, cs, e);
-                ctx.fillRect(bx + cs - e, cyBtn, e, cs);
-                // Глифы
-                ctx.fillStyle = pal.ctlGlyph;
-                const p = Math.max(1, Math.round(cs / 7));
-                if (i === 0) {
-                    ctx.fillRect(bx + p * 2, cyBtn + cs - p * 3, cs - p * 4, p);
-                } else if (i === 1) {
-                    ctx.fillRect(bx + p * 2, cyBtn + p * 2, cs - p * 4, p);
-                    ctx.strokeStyle = pal.ctlGlyph;
-                    ctx.lineWidth = Math.max(1, p * 0.6);
-                    ctx.strokeRect(bx + p * 2 + 0.5, cyBtn + p * 2 + 0.5, cs - p * 4 - 1, cs - p * 4 - 1);
-                } else {
-                    ctx.strokeStyle = pal.ctlGlyph;
-                    ctx.lineWidth = Math.max(1, p * 0.9);
-                    ctx.beginPath();
-                    ctx.moveTo(bx + p * 2, cyBtn + p * 2);
-                    ctx.lineTo(bx + cs - p * 2, cyBtn + cs - p * 2);
-                    ctx.moveTo(bx + cs - p * 2, cyBtn + p * 2);
-                    ctx.lineTo(bx + p * 2, cyBtn + cs - p * 2);
-                    ctx.stroke();
-                }
-            }
-        }
-    }
 
     // Название окна — только когда оно достаточно близко, чтобы читаться
     if (w > 160) {
