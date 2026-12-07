@@ -700,6 +700,9 @@ describe('Modular Product, Gallery, History, Q&A & Bargain Deep Suite (js/produc
         querySelectors.set('#productModal .modal-window', modalWin);
 
         const rpcSpy = vi.fn(async () => ({ data: 42, error: null }));
+        window.apiClient.post.mockImplementation(async (/** @type {string} */ url) => (
+            url === '/api/item-view' ? { success: true, views: 42 } : { success: true }
+        ));
         window.supabaseClient = {
             rpc: rpcSpy,
             from: () => ({ select: () => ({ eq: () => ({ order: async () => ({ data: [] }) }) }) })
@@ -744,9 +747,9 @@ describe('Modular Product, Gallery, History, Q&A & Bargain Deep Suite (js/produc
         expect(window.location.search).toBe('');
 
         // Wait microtasks for RPC views increment + prewarm merge
-        await Promise.resolve();
-        await Promise.resolve();
-        expect(rpcSpy).toHaveBeenCalledWith('increment_item_views', expect.objectContaining({ p_item_uuid: 'p-99' }));
+        await vi.waitFor(() => expect(viewsEl.textContent).toBe(42));
+        expect(window.apiClient.post).toHaveBeenCalledWith('/api/item-view', expect.objectContaining({ itemId: 'p-99' }), expect.any(Object));
+        expect(rpcSpy).not.toHaveBeenCalledWith('increment_item_views', expect.anything());
         expect(viewsEl.textContent).toBe(42);
         expect(descBlock.innerHTML).toContain('Full detailed');
         expect(descBlock.innerHTML).toContain('product-measurements-box');

@@ -27,6 +27,7 @@ import { loadItemQuestions } from './product-qa.js';
 import { parseItemMeasurements, renderMeasurementsTableHtml } from './product-measurements.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getLenisInstance, isSiteHackedMode, tSafe } from '../core/runtime-env.js';
+import { recordItemView } from '../core/client-rpc.js';
 
 function closeSecondaryOverlays() {
     const closeModalFn = /** @type {any} */ (globalThis).closeModal;
@@ -493,11 +494,8 @@ export function openProductModal(item) {
                 const viewerId = currentUser ? currentUser.id : visitorId;
 
                 const prevViewsCount = Number(item.views_count || 0);
-                Promise.resolve(sb.rpc('increment_item_views', {
-                    p_item_uuid: item.id,
-                    p_viewer_id: viewerId
-                })).then((/** @type {{ data?: any, error?: any }} */ { data, error }) => {
-                    if (!error && data !== null) {
+                recordItemView(item.id, viewerId).then((/** @type {number | null} */ data) => {
+                    if (data !== null) {
                         const stillOpened = getActiveOpenedItem();
                         if (stillOpened && String(stillOpened.id) === String(item.id)) {
                             /** @type {{ textContent: string | number }} */ (/** @type {unknown} */ (viewCount)).textContent = data;
