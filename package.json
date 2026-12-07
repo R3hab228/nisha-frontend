@@ -17,6 +17,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "knip": "knip",
+    "analyze": "node scripts/bundle-report.mjs",
     "typecheck": "tsc -p jsconfig.json --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

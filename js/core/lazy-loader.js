@@ -7,7 +7,7 @@
 
 import { trackBusy } from './busy-cursor.js';
 import { invokeAction, registerAction, resolveAction } from './action-registry.js';
-import { tSafe } from './runtime-env.js';
+import { getRuntimeStorage, tSafe } from './runtime-env.js';
 
 const CHUNK_RELOAD_STORAGE_KEY = 'nisha_chunk_reload_at';
 const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
@@ -319,6 +319,111 @@ const loadProfileModalModule = registerLazyModuleBridge(
     ]
 );
 
+// ==========================================
+// КОРЗИНА И ПРОФИЛЬ ВНЕ КРИТИЧЕСКОГО ПУТИ
+// Сразу грузятся только маленькие cart-state.js и profile-state.js (синхронное состояние).
+// UI шторки корзины и операции add/remove (app-cart), а также сессия, вход и избранное (app-profile)
+// подтягиваются по первому действию, при наведении/касании или в простое браузера.
+// ==========================================
+
+const loadCartModule = registerLazyModuleBridge(
+    () => import('../cart/cart-core.js'),
+    [
+        'toggleCartDropdown',
+        'openCart',
+        'addToCartById',
+        'addToCartWithAnimation',
+        'addToCartFromModal',
+        'removeFromCart',
+        'syncCartToServer'
+    ]
+);
+
+let _cartModuleReady = false;
+/** @returns {Promise<any>} */
+function ensureCartModule() {
+    return loadCartModule().then((mod) => {
+        _cartModuleReady = true;
+        return mod;
+    });
+}
+
+/** @returns {any[]} */
+function getStartupCartLite() {
+    const win = /** @type {any} */ (typeof window !== 'undefined' ? window : null);
+    if (!win) return [];
+    if (win.store && typeof win.store.get === 'function') {
+        const fromStore = win.store.get('cart');
+        if (Array.isArray(fromStore)) return fromStore;
+    }
+    return Array.isArray(win.cart) ? win.cart : [];
+}
+
+/**
+ * Пока корзина пуста и её модуль не загружен, перерисовывать нечего: шторка скрыта.
+ * Так обновление языка или бейджа на старте не качает app-cart.
+ * @param {string} fnName
+ */
+function registerCartRenderStub(fnName) {
+    /**
+     * @this {any}
+     * @param {...any} args
+     */
+    const stub = async function (...args) {
+        if (!_cartModuleReady && getStartupCartLite().length === 0) {
+            if (fnName === 'updateCartUI') {
+                const analyticsApi = typeof window !== 'undefined' ? /** @type {any} */ (window).analytics : null;
+                if (analyticsApi && typeof analyticsApi.syncFreeShippingUI === 'function') {
+                    analyticsApi.syncFreeShippingUI(0);
+                }
+            }
+            return undefined;
+        }
+        const mod = await trackBusy(ensureCartModule());
+        const realFn = mod && typeof mod[fnName] === 'function' ? mod[fnName] : resolveAction(fnName);
+        if (typeof realFn === 'function' && realFn !== stub) {
+            return Reflect.apply(realFn, this, args);
+        }
+        return undefined;
+    };
+    stub._isNishaLazyStub = true;
+    registerAction(fnName, stub, { compatName: fnName, isLazyStub: true });
+    if (typeof window !== 'undefined' && typeof window[fnName] !== 'function') {
+        window[fnName] = stub;
+    }
+}
+
+['updateCartUI', 'renderCartItems', 'closeCartDropdown', 'checkCartItemsAvailability'].forEach(registerCartRenderStub);
+
+// Синхронная проверка «корзину меняли без сети» (нужна профилю до загрузки app-cart).
+// Тот же ключ, что CART_DIRTY_KEY в cart-operations.js; настоящая функция заменит эту после загрузки.
+const isCartSyncPendingLite = () => {
+    const storage = getRuntimeStorage();
+    return Boolean(storage && typeof storage.getJSON === 'function' && storage.getJSON('nisha_cart_dirty', false));
+};
+registerAction('isCartSyncPending', isCartSyncPendingLite, { compatName: 'isCartSyncPending', isLazyStub: true });
+
+const loadProfileCoreModule = registerLazyModuleBridge(
+    () => import('../profile/profile-core.js'),
+    [
+        'checkSession',
+        'initAuthListener',
+        ['openProfileModal', 'open-profile'],
+        'toggleRegMode',
+        ['handleAuth', 'handle-auth'],
+        'handleForgotPassword',
+        'logout',
+        ['loginWithGoogle', 'login-with-google'],
+        'togglePasswordVisibility',
+        'showPasswordRecoveryModal',
+        ['toggleFav', 'toggle-fav'],
+        ['filterFavorites', 'filter-favorites'],
+        'loadFavorites',
+        'updateFavBadge',
+        'flushPendingFavorites'
+    ]
+);
+
 function isSoundEnabledLite() {
     try {
         if (typeof localStorage !== 'undefined') {
@@ -498,6 +603,44 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
     document.addEventListener('focusin', warmModalOnIntent, { capture: true, passive: true });
 }
 
+// Intent-прогрев корзины, оформления заказа и профиля: при наведении, касании или фокусе
+// на кнопке чанк начинает качаться заранее, поэтому к моменту клика он уже готов.
+// Слушатели снимаются, когда прогреты все три группы.
+const CART_INTENT_SELECTOR = '[data-action="add-to-cart"], [data-action="add-to-cart-from-modal"], #cartPanel, #cartInfoWrapper';
+const CHECKOUT_INTENT_SELECTOR = '[data-action="open-checkout"]';
+const PROFILE_INTENT_SELECTOR = '[data-action="open-profile"], [data-action="login-with-google"], [data-action="handle-auth"], [data-action="toggle-fav"]';
+let _cartIntentWarmed = false;
+let _checkoutIntentWarmed = false;
+let _profileIntentWarmed = false;
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    /** @param {Event} e */
+    const warmCommerceOnIntent = (e) => {
+        const target = /** @type {Element | null} */ (e.target);
+        if (!target || typeof target.closest !== 'function') return;
+        if (!_cartIntentWarmed && target.closest(CART_INTENT_SELECTOR)) {
+            _cartIntentWarmed = true;
+            ensureCartModule().catch(() => {});
+        }
+        if (!_checkoutIntentWarmed && target.closest(CHECKOUT_INTENT_SELECTOR)) {
+            _checkoutIntentWarmed = true;
+            loadCheckoutModule().catch(() => {});
+        }
+        if (!_profileIntentWarmed && target.closest(PROFILE_INTENT_SELECTOR)) {
+            _profileIntentWarmed = true;
+            loadProfileCoreModule().catch(() => {});
+        }
+        if (_cartIntentWarmed && _checkoutIntentWarmed && _profileIntentWarmed) {
+            document.removeEventListener('pointerenter', warmCommerceOnIntent, true);
+            document.removeEventListener('touchstart', warmCommerceOnIntent, true);
+            document.removeEventListener('focusin', warmCommerceOnIntent, true);
+        }
+    };
+    document.addEventListener('pointerenter', warmCommerceOnIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', warmCommerceOnIntent, { capture: true, passive: true });
+    document.addEventListener('focusin', warmCommerceOnIntent, { capture: true, passive: true });
+}
+
 // Умная двухволновая фоновая предзагрузка в простой браузера:
 // - на Save-Data / медленном мобильном интернете (2G/3G) ничего лишнего не качаем (работает только intent-прогрев выше);
 // - на быстром соединении:
@@ -511,6 +654,8 @@ const preloadSecondaryModules = () => {
 
     loadProductModule();
     loadLiveSearchModule();
+    // Корзина маленькая и нужна почти всем: прогреваем её сразу в первой волне.
+    ensureCartModule().catch(() => {});
 
     const preloadWave2 = () => {
         // Не грузим волну 2 прямо во время активного скролла ленты
@@ -523,6 +668,10 @@ const preloadSecondaryModules = () => {
         if (_detachIntentWarmers) _detachIntentWarmers();
         loadOrdersModule();
         loadDropModule();
+        // Оформление заказа нужно только тому, у кого уже есть вещи в корзине.
+        if (getStartupCartLite().length > 0) {
+            loadCheckoutModule().catch(() => {});
+        }
     };
     setTimeout(() => {
         if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {

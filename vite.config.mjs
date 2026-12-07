@@ -179,6 +179,195 @@ function syncLocalesPlugin() {
     };
 }
 
+// Имя чанка для модуля (раньше это была функция output.manualChunks).
+// В Vite 8 (Rolldown) manualChunks превращается в ОДНУ группу, которая забирает модуль вместе со всеми
+// его зависимостями, даже если им назначен другой чанк. Из-за этого ленивый app-checkout забирал общие
+// хелперы, и чанки оформления заказа, корзины и профиля попадали в modulepreload первой загрузки.
+// Теперь каждое имя — отдельная группа с приоритетом из CHUNK_GROUP_ORDER (см. build.rollupOptions.output).
+function chunkNameFor(id) {
+    if (id.includes('node_modules')) {
+        if (id.includes('@supabase')) return 'vendor-supabase';
+        if (id.includes('i18next')) return 'vendor-i18n';
+        if (id.includes('photoswipe')) return 'feature-photoswipe';
+        if (id.includes('driver.js')) return 'feature-driver';
+        if (id.includes('sortablejs')) return 'feature-sortable';
+        if (id.includes('jsbarcode')) return 'feature-jsbarcode';
+        if (id.includes('lenis')) return 'feature-lenis';
+        if (id.includes('fuse.js')) return 'feature-fuse';
+        if (id.includes('imask')) return 'feature-imask';
+        if (id.includes('heic-to')) return 'feature-heic';
+        // Replay (rrweb) идёт отдельным ленивым чанком, чтобы не утяжелять основной Sentry.
+        if (id.includes('@sentry/replay') || id.includes('@sentry-internal/replay')) {
+            return 'feature-sentry-replay';
+        }
+        if (id.includes('@sentry')) return 'feature-sentry';
+        if (id.includes('@floating-ui')) return 'feature-floating-ui';
+        // web-vitals нужен и RUM-аналитике, и Sentry: отдельный маленький чанк, чтобы одно не тянуло другое.
+        if (id.includes('web-vitals')) return 'feature-web-vitals';
+        if (id.includes('dompurify')) return 'vendor-dompurify';
+        return 'vendor';
+    }
+    if (id.includes('/js/core/sentry-replay.js') || id.includes('\\js\\core\\sentry-replay.js')) {
+        return 'feature-sentry-replay';
+    }
+    if (id.includes('/js/core/sentry-replay-config') || id.includes('\\js\\core\\sentry-replay-config')) {
+        return 'app-pwa';
+    }
+    if (id.includes('/js/core/sentry-sdk') || id.includes('\\js\\core\\sentry-sdk')) {
+        return 'feature-sentry';
+    }
+    if (id.includes('/js/core/sound-effects') || id.includes('\\js\\core\\sound-effects')) {
+        return 'app-sound';
+    }
+    if (
+        id.includes('/js/core/measurements-core') ||
+        id.includes('\\js\\core\\measurements-core') ||
+        id.includes('/js/catalog/measurements') ||
+        id.includes('\\js\\catalog\\measurements')
+    ) {
+        return 'app-measurements';
+    }
+    if (
+        id.includes('/js/core/analytics') ||
+        id.includes('\\js\\core\\analytics') ||
+        id.includes('/js/core/rum') ||
+        id.includes('\\js\\core\\rum')
+    ) {
+        return 'app-analytics';
+    }
+    // Общие хелперы нужны на старте: отдельный чанк, чтобы app-core оставался в бюджете,
+    // а хелперы не «приклеивались» к ленивому оформлению заказа.
+    if (
+        id.includes('/js/core/helpers-') ||
+        id.includes('\\js\\core\\helpers-') ||
+        id.includes('/js/core/currency') ||
+        id.includes('\\js\\core\\currency') ||
+        id.includes('/src/modules/') ||
+        id.includes('\\src\\modules\\')
+    ) {
+        return 'app-helpers';
+    }
+    // Маленькое состояние корзины/профиля и auth.js (Turnstile, OTP-флаги) читаются синхронно
+    // с первого кадра, поэтому грузятся сразу. Тяжёлые UI корзины, профиля и чекаута ленивые.
+    if (
+        id.includes('/js/cart/cart-state') ||
+        id.includes('\\js\\cart\\cart-state') ||
+        id.includes('/js/cart/checkout-phone-gate') ||
+        id.includes('\\js\\cart\\checkout-phone-gate') ||
+        id.includes('/js/profile/profile-state') ||
+        id.includes('\\js\\profile\\profile-state') ||
+        id.includes('/js/auth/auth.js') ||
+        id.includes('\\js\\auth\\auth.js')
+    ) {
+        return 'app-session';
+    }
+    if (id.includes('/js/core/pwa-') || id.includes('\\js\\core\\pwa-')) {
+        return 'app-pwa';
+    }
+    if (id.includes('/js/core/') || id.includes('\\js\\core\\')) {
+        return 'app-core';
+    }
+    if (id.includes('/js/catalog/live-search') || id.includes('\\js\\catalog\\live-search')) {
+        return 'app-search';
+    }
+    if (id.includes('/js/catalog/catalog-ui-info') || id.includes('\\js\\catalog\\catalog-ui-info')) {
+        return 'app-catalog-info';
+    }
+    if (id.includes('/js/catalog/') || id.includes('\\js\\catalog\\')) {
+        return 'app-catalog';
+    }
+    // Хелперы Новой Почты нужны и чекауту, и модалке профиля: свой чанк, чтобы профиль не тянул весь чекаут.
+    if (id.includes('/js/cart/novaposhta-helpers') || id.includes('\\js\\cart\\novaposhta-helpers')) {
+        return 'app-novaposhta';
+    }
+    if (
+        id.includes('/js/cart/checkout-') ||
+        id.includes('\\js\\cart\\checkout-') ||
+        id.includes('/js/cart/novaposhta-delivery') ||
+        id.includes('\\js\\cart\\novaposhta-delivery') ||
+        id.includes('/js/cart/novaposhta-city-detect') ||
+        id.includes('\\js\\cart\\novaposhta-city-detect') ||
+        id.includes('/js/cart/npCacheStorage') ||
+        id.includes('\\js\\cart\\npCacheStorage') ||
+        id.includes('/js/auth/auth-otp-flow') ||
+        id.includes('\\js\\auth\\auth-otp-flow')
+    ) {
+        return 'app-checkout';
+    }
+    if (id.includes('/js/cart/') || id.includes('\\js\\cart\\')) {
+        return 'app-cart';
+    }
+    if (id.includes('/js/product/') || id.includes('\\js\\product\\')) {
+        return 'app-product';
+    }
+    if (
+        id.includes('/js/profile/profile-modal-bundle') ||
+        id.includes('\\js\\profile\\profile-modal-bundle') ||
+        id.includes('/js/profile/profile-contacts') ||
+        id.includes('\\js\\profile\\profile-contacts') ||
+        id.includes('/js/profile/profile-delivery') ||
+        id.includes('\\js\\profile\\profile-delivery') ||
+        id.includes('/js/profile/profile-np-delivery') ||
+        id.includes('\\js\\profile\\profile-np-delivery')
+    ) {
+        return 'app-profile-modal';
+    }
+    if (
+        id.includes('/js/profile/') ||
+        id.includes('\\js\\profile\\') ||
+        id.includes('/js/auth/') ||
+        id.includes('\\js\\auth\\')
+    ) {
+        return 'app-profile';
+    }
+    if (id.includes('/js/ui/') || id.includes('\\js\\ui\\')) {
+        return 'app-ui';
+    }
+}
+
+// Порядок захвата модулей: группа выше по списку забирает модули первой (вместе с их зависимостями).
+// Сначала библиотеки, потом то, что нужно на старте, и только потом ленивые чанки. Так ленивый чанк
+// не может забрать общий модуль и стать обязательным для первой загрузки, а граф чанков остаётся без циклов
+// (порядок выполнения модулей как в исходниках). Новое имя из chunkNameFor нужно добавить и сюда.
+const CHUNK_GROUP_ORDER = [
+    // Библиотеки
+    'vendor-supabase',
+    'vendor-i18n',
+    'vendor-dompurify',
+    'feature-photoswipe',
+    'feature-driver',
+    'feature-sortable',
+    'feature-jsbarcode',
+    'feature-lenis',
+    'feature-fuse',
+    'feature-imask',
+    'feature-heic',
+    'feature-floating-ui',
+    'feature-web-vitals',
+    'vendor',
+    // Первая загрузка
+    'app-helpers',
+    'app-core',
+    'app-session',
+    'app-ui',
+    'app-catalog',
+    // Ленивые чанки
+    'app-pwa',
+    'feature-sentry',
+    'feature-sentry-replay',
+    'app-analytics',
+    'app-sound',
+    'app-measurements',
+    'app-search',
+    'app-catalog-info',
+    'app-novaposhta',
+    'app-cart',
+    'app-product',
+    'app-checkout',
+    'app-profile',
+    'app-profile-modal',
+];
+
 export default defineConfig({
     publicDir: 'public',
     resolve: {
@@ -237,114 +426,12 @@ export default defineConfig({
                 notFound: resolve(import.meta.dirname, '404.html'),
             },
             output: {
-                manualChunks(id) {
-                    if (id.includes('node_modules')) {
-                        if (id.includes('@supabase')) return 'vendor-supabase';
-                        if (id.includes('i18next')) return 'vendor-i18n';
-                        if (id.includes('photoswipe')) return 'feature-photoswipe';
-                        if (id.includes('driver.js')) return 'feature-driver';
-                        if (id.includes('sortablejs')) return 'feature-sortable';
-                        if (id.includes('jsbarcode')) return 'feature-jsbarcode';
-                        if (id.includes('lenis')) return 'feature-lenis';
-                        if (id.includes('fuse.js')) return 'feature-fuse';
-                        if (id.includes('imask')) return 'feature-imask';
-                        if (id.includes('heic-to')) return 'feature-heic';
-                        // Replay (rrweb) идёт отдельным ленивым чанком, чтобы не утяжелять основной Sentry.
-                        if (id.includes('@sentry/replay') || id.includes('@sentry-internal/replay')) {
-                            return 'feature-sentry-replay';
-                        }
-                        if (id.includes('@sentry')) return 'feature-sentry';
-                        if (id.includes('@floating-ui')) return 'feature-floating-ui';
-                        if (id.includes('web-vitals')) return 'app-analytics';
-                        if (id.includes('dompurify')) return 'vendor-dompurify';
-                        return 'vendor';
-                    }
-                    if (id.includes('/js/core/sentry-replay.js') || id.includes('\\js\\core\\sentry-replay.js')) {
-                        return 'feature-sentry-replay';
-                    }
-                    if (id.includes('/js/core/sentry-replay-config') || id.includes('\\js\\core\\sentry-replay-config')) {
-                        return 'app-pwa';
-                    }
-                    if (id.includes('/js/core/sentry-sdk') || id.includes('\\js\\core\\sentry-sdk')) {
-                        return 'feature-sentry';
-                    }
-                    if (id.includes('/js/core/sound-effects') || id.includes('\\js\\core\\sound-effects')) {
-                        return 'app-sound';
-                    }
-                    if (
-                        id.includes('/js/core/measurements-core') ||
-                        id.includes('\\js\\core\\measurements-core') ||
-                        id.includes('/js/catalog/measurements') ||
-                        id.includes('\\js\\catalog\\measurements')
-                    ) {
-                        return 'app-measurements';
-                    }
-                    if (
-                        id.includes('/js/core/analytics') ||
-                        id.includes('\\js\\core\\analytics') ||
-                        id.includes('/js/core/rum') ||
-                        id.includes('\\js\\core\\rum')
-                    ) {
-                        return 'app-analytics';
-                    }
-                    if (id.includes('/js/core/pwa-') || id.includes('\\js\\core\\pwa-')) {
-                        return 'app-pwa';
-                    }
-                    if (id.includes('/js/core/') || id.includes('\\js\\core\\')) {
-                        return 'app-core';
-                    }
-                    if (id.includes('/js/catalog/live-search') || id.includes('\\js\\catalog\\live-search')) {
-                        return 'app-search';
-                    }
-                    if (id.includes('/js/catalog/catalog-ui-info') || id.includes('\\js\\catalog\\catalog-ui-info')) {
-                        return 'app-catalog-info';
-                    }
-                    if (id.includes('/js/catalog/') || id.includes('\\js\\catalog\\')) {
-                        return 'app-catalog';
-                    }
-                    if (
-                        id.includes('/js/cart/checkout-') ||
-                        id.includes('\\js\\cart\\checkout-') ||
-                        id.includes('/js/cart/novaposhta-delivery') ||
-                        id.includes('\\js\\cart\\novaposhta-delivery') ||
-                        id.includes('/js/cart/novaposhta-city-detect') ||
-                        id.includes('\\js\\cart\\novaposhta-city-detect') ||
-                        id.includes('/js/cart/npCacheStorage') ||
-                        id.includes('\\js\\cart\\npCacheStorage') ||
-                        id.includes('/js/auth/auth-otp-flow') ||
-                        id.includes('\\js\\auth\\auth-otp-flow')
-                    ) {
-                        return 'app-checkout';
-                    }
-                    if (id.includes('/js/cart/') || id.includes('\\js\\cart\\')) {
-                        return 'app-cart';
-                    }
-                    if (id.includes('/js/product/') || id.includes('\\js\\product\\')) {
-                        return 'app-product';
-                    }
-                    if (
-                        id.includes('/js/profile/profile-modal-bundle') ||
-                        id.includes('\\js\\profile\\profile-modal-bundle') ||
-                        id.includes('/js/profile/profile-contacts') ||
-                        id.includes('\\js\\profile\\profile-contacts') ||
-                        id.includes('/js/profile/profile-delivery') ||
-                        id.includes('\\js\\profile\\profile-delivery') ||
-                        id.includes('/js/profile/profile-np-delivery') ||
-                        id.includes('\\js\\profile\\profile-np-delivery')
-                    ) {
-                        return 'app-profile-modal';
-                    }
-                    if (
-                        id.includes('/js/profile/') ||
-                        id.includes('\\js\\profile\\') ||
-                        id.includes('/js/auth/') ||
-                        id.includes('\\js\\auth\\')
-                    ) {
-                        return 'app-profile';
-                    }
-                    if (id.includes('/js/ui/') || id.includes('\\js\\ui\\')) {
-                        return 'app-ui';
-                    }
+                codeSplitting: {
+                    groups: CHUNK_GROUP_ORDER.map((name, index) => ({
+                        name,
+                        test: id => chunkNameFor(id) === name,
+                        priority: CHUNK_GROUP_ORDER.length - index,
+                    })),
                 },
             },
         },
