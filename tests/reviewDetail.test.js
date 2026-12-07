@@ -7,7 +7,7 @@ const view = {
     textHtml: 'Отличная футболка, быстрая доставка',
     imgSrc: 'https://cdn.example.com/a.jpg',
     zoomTitle: 'Zoom',
-    closeLabel: 'Закрити'
+    closeLabel: 'Закрити',
 };
 
 describe('review detail window markup', () => {

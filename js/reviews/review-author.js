@@ -24,13 +24,16 @@ export function formatReviewAuthor(raw) {
     if (!clean || /^user$/i.test(clean)) return '';
 
     const words = clean.split(' ');
-    const allNameWords = words.every((w) => NAME_WORD_RE.test(w));
+    const allNameWords = words.every(w => NAME_WORD_RE.test(w));
 
     // Несколько слов из букв — имя и фамилия
     if (words.length > 1 && allNameWords) {
         const first = words[0];
         const last = words[words.length - 1];
-        const initial = last.replace(/^[^\p{L}]+/u, '').charAt(0).toLocaleUpperCase();
+        const initial = last
+            .replace(/^[^\p{L}]+/u, '')
+            .charAt(0)
+            .toLocaleUpperCase();
         return initial ? `${first} ${initial}.` : first;
     }
 
