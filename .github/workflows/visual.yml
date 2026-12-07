@@ -1,0 +1,75 @@
+name: Visual Screenshots (Playwright)
+
+# Скриншот-тесты Win95-вёрстки: главная, фильтр, пустой поиск, карточка, корзина, оформление (ПК и телефон).
+# Сеть в тестах замокана, поэтому они не зависят от товаров в базе и от Cloudflare.
+# Запускаются в Docker-образе Playwright той же версии, что в package.json (scripts/visual-docker.mjs).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'Перезаписать базовые снимки и закоммитить их в эту ветку (после намеренной правки вёрстки)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Win95 screenshot diff
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # Нужен только чтобы scripts/visual-docker.mjs прочитал версию Playwright; сами тесты ставят зависимости в контейнере.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compare screenshots
+        if: ${{ !inputs.update }}
+        run: npm run test:visual:docker
+
+      - name: Update baseline screenshots
+        if: ${{ inputs.update }}
+        run: npm run test:visual:docker -- --update-snapshots
+
+      - name: Commit updated baselines
+        if: ${{ inputs.update }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/visual/__screenshots__
+          if git diff --cached --quiet; then
+            echo "Снимки не изменились."
+            exit 0
+          fi
+          git commit -m "test(visual): обновить базовые скриншоты"
+          git push
+
+      - name: Upload diff report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

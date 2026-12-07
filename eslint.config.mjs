@@ -94,7 +94,7 @@ export default [
         },
     },
     {
-        files: ['vite.config.mjs', 'eslint.config.mjs', 'playwright.config.mjs', 'scripts/**/*.mjs'],
+        files: ['vite.config.mjs', 'eslint.config.mjs', 'playwright.config.mjs', 'scripts/**/*.mjs', 'e2e/**/*.js'],
         languageOptions: {
             globals: {
                 ...globals.node,
