@@ -21,10 +21,16 @@
             .replace(/'/g, '&#39;');
     }
 
+    // В строках локалей встречается только жирный текст (<b>…</b>). Сначала экранируем всё,
+    // затем возвращаем лишь голые <b>/<strong> без атрибутов — любой другой HTML остаётся текстом.
+    function richText(s) {
+        return esc(s).replace(/&lt;(\/?)(b|strong)&gt;/g, '<$1$2>');
+    }
+
     function renderList(items) {
         var html = '<ul>';
         for (var i = 0; i < items.length; i += 1) {
-            if (items[i]) html += '<li>' + esc(items[i]) + '</li>';
+            if (items[i]) html += '<li>' + richText(items[i]) + '</li>';
         }
         return html + '</ul>';
     }
