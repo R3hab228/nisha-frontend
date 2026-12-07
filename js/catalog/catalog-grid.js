@@ -200,6 +200,9 @@ export function activateCardSlides(target, prioritizeNext = false) {
                 img.srcset = rawSrcSet;
                 img.removeAttribute('data-srcset');
             }
+            // Карточку уже активировали (наведение/тап) — грузим соседние фото сразу: в горизонтальном
+            // слайдере с overflow:hidden loading="lazy" ждёт прокрутки, и фото появлялось с задержкой.
+            img.loading = 'eager';
             img.src = safeSrc;
             img.removeAttribute('data-src');
             if (img.complete && img.naturalWidth > 0) {
