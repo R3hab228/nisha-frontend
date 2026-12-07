@@ -10,17 +10,19 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 describe('Service Worker, CSP, BFCache & Catalog Counter Hardening', () => {
-    it('1. sw.js uses per-cache trim timers, trims API_CACHE, uses 1400ms network timeout, and drops ignoreSearch on general match', () => {
+    it('1. sw.js trims caches inside waitUntil (per-cache runs), trims API_CACHE, uses 1400ms network timeout, and drops ignoreSearch on general match', () => {
         const sw = readFileSync(resolve(__dirname, '../public/sw.js'), 'utf8');
         const publicSw = readFileSync(resolve(__dirname, '../public/sw.js'), 'utf8');
 
         expect(sw).toBe(publicSw);
-        expect(sw).toContain('const _trimTimeouts = new Map()');
-        expect(sw).toContain('scheduleTrimCache(API_CACHE, 80)');
+        expect(sw).toContain('const _trimRuns = new Map()');
+        expect(sw).not.toContain('scheduleTrimCache');
+        expect(sw).toContain('const API_MAX_ENTRIES = 80;');
+        expect(sw).toContain('trimCache(API_CACHE, API_MAX_ENTRIES)');
         expect(sw).toContain('setTimeout(() => resolveTimeout(null), 1400)');
         expect(sw).not.toContain('setTimeout(() => resolveTimeout(null), 3500)');
-        expect(sw).toContain('const cachedResponse = await caches.match(event.request);');
-        expect(sw).toContain('const cached = await caches.match(event.request);');
+        expect(sw).toContain('const cachedResponse = await caches.match(cacheTargetKey);');
+        expect(sw).not.toContain('caches.match(event.request, { ignoreSearch');
         expect(sw).toContain("'/early-init.js'");
     });
 
