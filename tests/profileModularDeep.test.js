@@ -426,7 +426,6 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
             update: () => ({ eq: async () => ({ error: null }) })
         }));
         mockSupabase.rpc.mockImplementation(async (name) => {
-            if (name === 'check_contact_available') return { data: true, error: null };
             if (name === 'generate_secure_otp') return { error: null };
             if (name === 'check_otp_verified') return { data: true, error: null };
             return { data: null, error: null };
@@ -435,6 +434,8 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         window.apiClient = {
             post: vi.fn(async (url, body) => {
                 if (url === '/api/auth/check-blacklist') return { success: true, blacklisted: false };
+                // Занятость контакта проверяет сервер (вместо прямого RPC check_contact_available)
+                if (url === '/api/profile/check-contact') return { success: true, available: true };
                 if (url === '/api/auth/telegram-link-token' && body?.type === 'otp') {
                     return { success: true, token: 'otpt_mocktoken1234567890', botUrl: 'https://t.me/nisha_store1_bot?start=otpt_mocktoken1234567890' };
                 }
@@ -447,6 +448,12 @@ describe('Modular Profile, Auth, Contacts, Delivery & Favorites Deep Suite (js/p
         };
 
         await contacts.saveContactFromInput('phone', false);
+        expect(window.apiClient.post).toHaveBeenCalledWith(
+            '/api/profile/check-contact',
+            { type: 'phone', value: '+380991112233' },
+            expect.any(Object)
+        );
+        expect(mockSupabase.rpc).not.toHaveBeenCalledWith('check_contact_available', expect.anything());
         expect(window.apiClient.post).toHaveBeenCalledWith(
             '/api/auth/telegram-link-token',
             { type: 'otp', phone: '+380991112233' },

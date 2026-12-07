@@ -25,7 +25,8 @@ const DEFAULT_BASE_URL = 'https://nisha-api.onrender.com';
         '/api/exchange-rates',
         '/api/vapid-key',
         '/api/np-proxy',
-        '/api/calc-delivery'
+        '/api/calc-delivery',
+        '/api/item-view'
     ]);
 
     // Карта активных in-flight запросов для предотвращения дублирующего спама

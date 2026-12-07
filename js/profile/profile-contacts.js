@@ -15,6 +15,7 @@ import {
 } from './profile-state.js';
 import { formatUaPhoneDisplay, uaPhoneMaskOptions } from '../core/helpers-core-utils.js';
 import { fetchOtpVerifiedStatus } from '../core/phone-proof.js';
+import { checkContactAvailable } from '../core/client-rpc.js';
 
 /** @type {Record<string, any>} */
 export const CONTACT_CONFIG = {
@@ -458,11 +459,7 @@ export async function checkPendingContactVerification(type) {
     try {
         if (activeUser) {
             try {
-                const { data: isAvail } = await sb.rpc('check_contact_available', {
-                    p_type: type,
-                    p_val: cleanVal,
-                    p_user_id: activeUser.id
-                });
+                const isAvail = await checkContactAvailable(type, cleanVal);
                 if (isAvail === false) {
                     clearPendingContactState(type);
                     resetContactSaveButtons(type);
@@ -569,12 +566,8 @@ export async function saveContactFromInput(type, isModal = false) {
     }
 
     try {
-        const { data: isAvail, error: rpcErr } = await sb.rpc('check_contact_available', {
-            p_type: type,
-            p_val: rpcAvailVal,
-            p_user_id: activeUser.id
-        });
-        if (!rpcErr && isAvail === false) {
+        const isAvail = await checkContactAvailable(type, rpcAvailVal);
+        if (isAvail === false) {
             notifyToast(cfg.duplicateToast, 'error');
             input.focus();
             return;
