@@ -17,15 +17,25 @@ const html = () =>
 const json = (status, body) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const noSleep = () => Promise.resolve();
+const SITE = 'https://www.nisha-store.shop/';
 
 describe('api/uptime: общий health-чек сайт + API + база', () => {
+    it('по умолчанию не ходит на свой же домен (Cloudflare даёт серверам Vercel 403)', async () => {
+        const fetchImpl = vi.fn(async () => json(200, { database: { status: 'connected' } }));
+        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep, siteUrl: '' });
+        expect(r.httpStatus).toBe(200);
+        expect(r.body.site.via).toBe('edge');
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+        expect(String(fetchImpl.mock.calls[0][0])).toContain('/api/health?strict=1');
+    });
+
     it('200, когда сайт и API с базой в порядке', async () => {
         const fetchImpl = vi.fn(async url =>
             String(url).includes('/api/health')
                 ? json(200, { status: 'ok', database: { status: 'connected' } })
                 : html()
         );
-        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep });
+        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep, siteUrl: SITE });
         expect(r.httpStatus).toBe(200);
         expect(r.body.status).toBe('ok');
         expect(r.body.failed).toEqual([]);
@@ -38,7 +48,7 @@ describe('api/uptime: общий health-чек сайт + API + база', () =>
                 ? json(503, { status: 'degraded', database: { status: 'unreachable' } })
                 : html()
         );
-        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep });
+        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep, siteUrl: SITE });
         expect(r.httpStatus).toBe(503);
         expect(r.body.failed).toEqual(['api']);
         expect(r.body.api.error).toBe('database_unreachable');
@@ -52,7 +62,7 @@ describe('api/uptime: общий health-чек сайт + API + база', () =>
             if (apiCalls === 1) throw new TypeError('fetch failed');
             return json(200, { database: { status: 'connected' } });
         });
-        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep });
+        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep, siteUrl: SITE });
         expect(r.httpStatus).toBe(200);
         expect(r.body.api.attempts).toBe(2);
     });
@@ -61,7 +71,7 @@ describe('api/uptime: общий health-чек сайт + API + база', () =>
         const fetchImpl = vi.fn(async url =>
             String(url).includes('/api/health') ? json(200, { database: { status: 'connected' } }) : json(500, {})
         );
-        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep });
+        const r = await runUptimeChecks({ fetchImpl, sleep: noSleep, siteUrl: SITE });
         expect(r.httpStatus).toBe(503);
         expect(r.body.failed).toEqual(['site']);
     });

@@ -1,11 +1,11 @@
 // api/uptime.js — общий health-чек «сайт + API + база» для одного uptime-монитора Sentry.
 // В бесплатном Sentry одно место под uptime-монитор, поэтому один адрес проверяет всё сразу:
-//  • сам ответ функции = Vercel и домен живы;
-//  • главная страница отдаёт HTML;
+//  • сам ответ функции = домен, Cloudflare и Vercel живы (монитор ходит через www.nisha-store.shop);
+//  • главная страница отдаёт HTML — только если задан UPTIME_SITE_URL: запрос функции к своему же
+//    домену идёт через Cloudflare, а он показывает серверам Vercel challenge (403), это ложная тревога;
 //  • бэкенд на Render отвечает /api/health?strict=1 (503, если не видит базу Supabase).
 // 200 — всё в порядке, 503 — что-то упало; в теле JSON видно, что именно (Sentry сохраняет тело ответа).
 
-const SITE_URL = (process.env.UPTIME_SITE_URL || 'https://www.nisha-store.shop/').trim();
 const API_HEALTH_URL = (
     process.env.UPTIME_API_HEALTH_URL || 'https://nisha-api.onrender.com/api/health?strict=1'
 ).trim();
@@ -37,10 +37,11 @@ function describeError(err) {
     return String((e && (e.cause?.code || e.code || e.message)) || 'network_error').slice(0, 120);
 }
 
-/** @param {typeof fetch} fetchImpl */
-async function checkSite(fetchImpl) {
+/** @param {typeof fetch} fetchImpl @param {string} siteUrl */
+async function checkSite(fetchImpl, siteUrl) {
+    if (!siteUrl) return { ok: true, status: 200, ms: 0, via: 'edge' };
     try {
-        const { res, ms } = await timedFetch(SITE_URL, SITE_TIMEOUT_MS, fetchImpl);
+        const { res, ms } = await timedFetch(siteUrl, SITE_TIMEOUT_MS, fetchImpl);
         const type = String(res.headers.get('content-type') || '');
         const ok = res.status === 200 && type.includes('text/html');
         return { ok, status: res.status, ms, ...(ok ? {} : { error: `unexpected ${res.status} ${type}`.trim() }) };
@@ -86,12 +87,13 @@ async function checkApi(fetchImpl, sleep) {
 }
 
 /**
- * @param {{ fetchImpl?: typeof fetch, sleep?: (ms: number) => Promise<void> }} [deps]
+ * @param {{ fetchImpl?: typeof fetch, sleep?: (ms: number) => Promise<void>, siteUrl?: string }} [deps]
  */
 async function runUptimeChecks(deps = {}) {
     const fetchImpl = deps.fetchImpl || fetch;
     const sleep = deps.sleep || (ms => new Promise(r => setTimeout(r, ms)));
-    const [site, api] = await Promise.all([checkSite(fetchImpl), checkApi(fetchImpl, sleep)]);
+    const siteUrl = String(deps.siteUrl ?? process.env.UPTIME_SITE_URL ?? '').trim();
+    const [site, api] = await Promise.all([checkSite(fetchImpl, siteUrl), checkApi(fetchImpl, sleep)]);
     const ok = site.ok && api.ok;
     return {
         httpStatus: ok ? 200 : 503,
