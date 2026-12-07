@@ -249,11 +249,21 @@ export default defineConfig({
                         if (id.includes('fuse.js')) return 'feature-fuse';
                         if (id.includes('imask')) return 'feature-imask';
                         if (id.includes('heic-to')) return 'feature-heic';
+                        // Replay (rrweb) идёт отдельным ленивым чанком, чтобы не утяжелять основной Sentry.
+                        if (id.includes('@sentry/replay') || id.includes('@sentry-internal/replay')) {
+                            return 'feature-sentry-replay';
+                        }
                         if (id.includes('@sentry')) return 'feature-sentry';
                         if (id.includes('@floating-ui')) return 'feature-floating-ui';
                         if (id.includes('web-vitals')) return 'app-analytics';
                         if (id.includes('dompurify')) return 'vendor-dompurify';
                         return 'vendor';
+                    }
+                    if (id.includes('/js/core/sentry-replay.js') || id.includes('\\js\\core\\sentry-replay.js')) {
+                        return 'feature-sentry-replay';
+                    }
+                    if (id.includes('/js/core/sentry-replay-config') || id.includes('\\js\\core\\sentry-replay-config')) {
+                        return 'app-pwa';
                     }
                     if (id.includes('/js/core/sentry-sdk') || id.includes('\\js\\core\\sentry-sdk')) {
                         return 'feature-sentry';

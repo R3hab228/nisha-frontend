@@ -5,6 +5,7 @@
 
 import { invokeAction, registerActions } from './action-registry.js';
 import { debugPwaLog } from './pwa-sw-versioning.js';
+import { REPLAY_ON_ERROR_SAMPLE_RATE, REPLAY_SESSION_SAMPLE_RATE, shouldEnableReplay } from './sentry-replay-config.js';
 
 /** @type {any[]} */
 const earlySentryErrors = [];
@@ -368,6 +369,10 @@ export function initSentryDeferred() {
                     environment: (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'development' : 'production',
                     sampleRate: 1.0,
                     tracesSampleRate: 0.1,
+                    // Session Replay: 1% обычных сессий и все сессии с ошибкой. Сама интеграция
+                    // грузится отдельным чанком позже (initSentryReplayDeferred), с маскировкой всего текста.
+                    replaysSessionSampleRate: REPLAY_SESSION_SAMPLE_RATE,
+                    replaysOnErrorSampleRate: REPLAY_ON_ERROR_SAMPLE_RATE,
                     ignoreErrors: [
                         'ResizeObserver loop completed with undelivered notifications',
                         'ResizeObserver loop limit exceeded',
@@ -411,6 +416,7 @@ export function initSentryDeferred() {
                         Sentry.captureMessage(earlyEvt.message);
                     }
                 }
+                initSentryReplayDeferred();
             } catch {}
         }
     };
@@ -425,6 +431,33 @@ export function initSentryDeferred() {
             .catch(() => {});
     } else {
         setupSentry();
+    }
+}
+
+let replayRequested = false;
+
+/**
+ * Лениво подключает Sentry Session Replay отдельным чанком, когда браузер свободен.
+ * Вызывается после Sentry.init. В dev, автотестах и без MutationObserver ничего не делает.
+ */
+export function initSentryReplayDeferred() {
+    if (replayRequested || !shouldEnableReplay()) return;
+    if (typeof Sentry === 'undefined' || typeof Sentry.addIntegration !== 'function') return;
+    replayRequested = true;
+
+    const load = () => {
+        import('./sentry-replay.js')
+            .then(mod => {
+                Sentry.addIntegration(mod.createReplayIntegration());
+                debugPwaLog('[ SENTRY ] REPLAY ПОДКЛЮЧЕН.');
+            })
+            .catch(() => {});
+    };
+
+    if (typeof globalThis.requestIdleCallback === 'function') {
+        globalThis.requestIdleCallback(load, { timeout: 5000 });
+    } else {
+        setTimeout(load, 1500);
     }
 }
 
@@ -514,6 +547,7 @@ export function resetTelemetryTestState() {
     telemetrySentCount = 0;
     reportedErrorHashes.clear();
     earlySentryErrors.length = 0;
+    replayRequested = false;
 }
 
 registerActions({
