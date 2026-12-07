@@ -9,6 +9,7 @@ import { decodeThumbHashToDataUrl } from './thumbhash-preview.js';
 import { hasAction, invokeAction, resolveAction } from '../core/action-registry.js';
 import { getRuntimeFavorites } from '../core/runtime-env.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
+import { registerCardHover } from './card-hover.js';
 
 /** @param {any} str */
 function fallbackEscHtml(str) {
@@ -216,6 +217,19 @@ export function buildCardDOM(item, idx = 0) {
     const priceHTML = buildCardPriceHtml(item, curr);
     const safeItemIdAttr = escCardAttr(item.id);
 
+    // Второе фото при наведении (только ПК: CSS показывает его при hover + pointer:fine).
+    // Грузится заранее (js/catalog/card-hover.js) через data-hover-src: не data-src, его забирает activateCardSlides.
+    let hoverImgHTML = '';
+    const secondThumb = thumbsArray.length > 1 ? thumbsArray[1] : null;
+    const secondRaw = (item.images && item.images[1]) ? item.images[1] : secondThumb;
+    const secondIsVideo = typeof secondRaw === 'string' && (secondRaw.endsWith('.mp4') || secondRaw.endsWith('.webm'));
+    if (typeof secondThumb === 'string' && secondThumb && !secondIsVideo) {
+        const hoverSrc = toCDN(secondThumb, { isThumb: true, width: 480, quality: 82 });
+        const hoverSrcSet = buildCardSrcSet(secondThumb);
+        const hoverSrcSetAttr = hoverSrcSet ? ` data-hover-srcset="${escCardAttr(hoverSrcSet)}" sizes="(max-width: 900px) 46vw, 260px"` : '';
+        hoverImgHTML = `<img class="card-hover-img" data-hover-src="${escCardAttr(hoverSrc)}"${hoverSrcSetAttr} alt="" aria-hidden="true" decoding="async">`;
+    }
+
     let controlsHTML = '';
     if (thumbsArray.length > 1) {
         controlsHTML = `
@@ -232,6 +246,7 @@ export function buildCardDOM(item, idx = 0) {
             <div class="card-slider-container" id="slider-${safeItemIdAttr}" data-item-id="${safeItemIdAttr}">
                 ${slidesStr}
             </div>
+            ${hoverImgHTML}
             ${controlsHTML}
         </div>
         <div class="item-info">
@@ -243,5 +258,6 @@ export function buildCardDOM(item, idx = 0) {
         <button class="grid-cart-btn${item.status === 'sold' ? ' grid-cart-btn--hidden' : ''}" data-i18n="product.add_to_cart" data-action="add-to-cart" data-id="${safeItemIdAttr}">${escCardHtml(addToCartText)}</button>
     `;
 
+    if (hoverImgHTML) registerCardHover(card);
     return card;
 }

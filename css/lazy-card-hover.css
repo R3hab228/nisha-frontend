@@ -1,0 +1,38 @@
+/* ==========================================================================
+   ВТОРОЕ ФОТО ПРИ НАВЕДЕНИИ НА КАРТОЧКУ (только мышь/трекпад).
+   Ленивый файл — грузит js/catalog/card-hover.js, основной CSS не растёт.
+   Мягкое перетекание без зума: фото просто плавно проявляется поверх первого.
+   Скрыто, если слайдер уже пролистан вручную, и в режиме «Таблица».
+   ========================================================================== */
+.card-hover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    backface-visibility: hidden;
+    transition: opacity 0.4s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .card-slider-wrapper:hover .card-hover-img {
+        will-change: opacity;
+    }
+    .card-slider-wrapper:hover .card-hover-img.is-loaded {
+        opacity: 1;
+    }
+}
+.card-slider-wrapper.is-slid .card-hover-img {
+    opacity: 0 !important;
+    transition: none;
+}
+.items-grid.is-list-view .card-hover-img {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .card-hover-img {
+        transition: opacity 0.2s linear;
+    }
+}

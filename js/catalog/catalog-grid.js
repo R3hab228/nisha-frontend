@@ -27,6 +27,7 @@ import {
 } from './catalog-pagination.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeOpenedItem, getRuntimeFavorites, isSiteHackedMode } from '../core/runtime-env.js';
+import { markCardSliderUsed } from './card-hover.js';
 
 export {
     buildStatusBadgeHtml,
@@ -199,6 +200,9 @@ export function activateCardSlides(target, prioritizeNext = false) {
                 img.srcset = rawSrcSet;
                 img.removeAttribute('data-srcset');
             }
+            // Карточку уже активировали (наведение/тап) — грузим соседние фото сразу: в горизонтальном
+            // слайдере с overflow:hidden loading="lazy" ждёт прокрутки, и фото появлялось с задержкой.
+            img.loading = 'eager';
             img.src = safeSrc;
             img.removeAttribute('data-src');
             if (img.complete && img.naturalWidth > 0) {
@@ -554,6 +558,8 @@ export function updateCardDots(container, itemId) {
         const index = Math.round(container.scrollLeft / width);
         if ((typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(_lastDotIndices, itemId) : Object.hasOwn(_lastDotIndices, itemId)) && _lastDotIndices[itemId] === index) return;
         _lastDotIndices[itemId] = index;
+        // Пользователь листает слайдер вручную — прячем hover-фото, чтобы не перекрывало текущий слайд.
+        if (index > 0) markCardSliderUsed(container.parentElement);
 
         const dotsContainer = document.getElementById(`dots-${itemId}`);
         if (dotsContainer) {
@@ -575,6 +581,7 @@ export function scrollGridSlider(event, itemId, direction) {
     if (event) event.stopPropagation();
     const slider = document.getElementById(`slider-${itemId}`);
     if (!slider) return;
+    markCardSliderUsed(slider.parentElement);
     activateCardSlides(slider);
     const slideWidth = slider.offsetWidth;
     slider.scrollBy({ left: slideWidth * direction, behavior: 'smooth' });

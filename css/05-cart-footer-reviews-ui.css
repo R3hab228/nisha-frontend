@@ -179,8 +179,8 @@
 .card-slider-container::-webkit-scrollbar { display: none; }
 .card-slide { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; background-size: cover; background-position: center; position: relative; overflow: hidden; contain: layout paint; }
 .card-slide-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
-.card-slide-img { transform: scale(1.018); transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
-.card-slide-img.is-loaded, .img-8bit-loaded > .card-slide-img { opacity: 1; transform: scale(1); }
+.card-slide-img { transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.card-slide-img.is-loaded, .img-8bit-loaded > .card-slide-img { opacity: 1; }
 .card-dots-container { position: absolute; bottom: 8px; left: 0; width: 100%; display: flex; justify-content: center; gap: 5px; pointer-events: none; z-index: 10; }
 .card-dot { width: 5px; height: 5px; background: rgba(255, 255, 255, 0.4); border-radius: 50%; transition: transform 0.15s ease, background-color 0.15s ease; box-shadow: 0 0 2px rgba(0,0,0,0.8); }
 .card-dot.active { background: var(--accent-green); transform: scale(1.3); box-shadow: 0 0 5px var(--accent-green); }
