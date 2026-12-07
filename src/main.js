@@ -45,10 +45,12 @@ if (typeof window !== 'undefined') {
 // 6. Code Splitting: Ленивая подгрузка вторичных модулей (Товар, Поиск, Аналитика, Чекаут/НП, Предложка, Отзывы, Чат, Заказы)
 import '../js/core/lazy-loader.js';
 
-// 7. Основные модули витрины и оркестратор приложения
+// 7. Основные модули витрины и оркестратор приложения.
+// Корзина и профиль на старте: только синхронное состояние (cart-state, profile-state).
+// UI корзины (cart-core.js) и сессия/вход/избранное (profile-core.js) грузятся лениво через lazy-loader.js.
 import '../js/catalog/catalog-core.js';
-import '../js/cart/cart-core.js';
-import '../js/profile/profile-core.js';
+import '../js/cart/cart-state.js';
+import '../js/profile/profile-state.js';
 import '../app.js';
 
 // 8. Отложенная загрузка некритичной аналитики и RUM (после первого рендера, 0 мс влияния на LCP)

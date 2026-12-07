@@ -9,3 +9,4 @@ playwright-report
 .env.sentry-build-plugin
 .env*.local
 coverage/
+bundle-report/
