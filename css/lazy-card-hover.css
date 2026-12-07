@@ -1,0 +1,14 @@
+/* ==========================================================================
+   ВТОРОЕ ФОТО ПРИ НАВЕДЕНИИ НА КАРТОЧКУ (только мышь/трекпад).
+   Ленивый файл — грузит js/core/helpers-delegation.js при первом наведении, основной CSS не растёт.
+   Скрыто, если слайдер уже пролистан вручную, и в режиме «Таблица».
+   ========================================================================== */
+.card-hover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 5; opacity: 0; pointer-events: none; transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) and (pointer: fine) {
+    .card-slider-wrapper:hover .card-hover-img.is-loaded { opacity: 1; }
+}
+.card-slider-wrapper.is-slid .card-hover-img,
+.items-grid.is-list-view .card-hover-img { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .card-hover-img { transition: none; }
+}

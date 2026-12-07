@@ -811,6 +811,8 @@ registerActions({
 
 /** @type {MediaQueryList | null} */
 let _finePointerMq = null;
+/** @type {Promise<unknown> | null} */
+let _cardHoverCssPromise = null;
 
 /**
  * Лениво подставляет src второго фото карточки при первом наведении мышью (только устройства с hover).
@@ -829,6 +831,11 @@ function loadCardHoverImage(wrapper) {
     if (!src) return;
     img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
     img.addEventListener('error', () => img.remove(), { once: true });
-    if (srcset) img.srcset = srcset;
-    img.src = src;
+    // Стили грузим лениво (основной CSS не растёт); src ставим только после них,
+    // чтобы фото без позиционирования не мелькнуло в разметке.
+    if (!_cardHoverCssPromise) _cardHoverCssPromise = import('../../css/lazy-card-hover.css').catch(() => {});
+    _cardHoverCssPromise.then(() => {
+        if (srcset) img.srcset = srcset;
+        img.src = src;
+    });
 }
