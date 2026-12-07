@@ -7,8 +7,17 @@ if (typeof Promise !== 'undefined' && typeof Promise.withResolvers !== 'function
 }
 const BUILD_ID = '__BUILD_ID__'; // подставляется при сборке (vite.config.mjs), уникален для каждого деплоя
 const CACHE_NAME = 'nisha-cache-' + BUILD_ID;
-const IMAGE_CACHE = 'nisha-images-v4';
+// v5: в записях появилась метка времени (SW_CACHED_AT_HEADER); старый nisha-images-v4 удаляется в activate
+const IMAGE_CACHE = 'nisha-images-v5';
+// Иконки пушей и PWA живут отдельно, чтобы чистка кэша картинок товаров их не вытесняла
+const ICON_CACHE = 'nisha-icons-v1';
 const API_CACHE = 'nisha-api-v2';
+const IMAGE_MAX_ENTRIES = 150;
+const IMAGE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const API_MAX_ENTRIES = 80;
+// Сколько ждать сеть для каталога, если есть сохранённая копия (на плохой сети отдаём копию, а сеть дописывает кэш в фоне)
+const API_NETWORK_TIMEOUT_MS = 4000;
+const SW_CACHED_AT_HEADER = 'x-sw-cached-at';
 const STATIC_URLS = [
     '/',
     '/index.html',
@@ -29,22 +38,47 @@ const STATIC_URLS = [
     '/cables.svg'
 ];
 
-// Оптимизированная пакетная очистка кэша без рекурсии с дебаунсом (независимо по имени кэша)
-const _trimTimeouts = new Map();
-function scheduleTrimCache(cacheName, maxItems = 150) {
-    if (_trimTimeouts.has(cacheName)) return;
-    const timerId = setTimeout(() => {
-        _trimTimeouts.delete(cacheName);
-        caches.open(cacheName).then(cache => {
-            cache.keys().then(keys => {
-                if (keys && keys.length > maxItems) {
-                    const excess = keys.slice(0, keys.length - maxItems);
-                    Promise.all(excess.map(k => cache.delete(k))).catch(() => {});
-                }
-            }).catch(() => {});
-        }).catch(() => {});
-    }, 4000);
-    _trimTimeouts.set(cacheName, timerId);
+// Чистка кэша до maxItems записей (удаляются самые старые). Вызывать внутри event.waitUntil:
+// раньше чистка шла по setTimeout, и браузер мог усыпить воркер до её запуска — кэш рос без предела.
+// Параллельные вызовы для одного кэша склеиваются в один проход.
+const _trimRuns = new Map();
+function trimCache(cacheName, maxItems) {
+    const running = _trimRuns.get(cacheName);
+    if (running) return running;
+    const run = (async () => {
+        try {
+            const cache = await caches.open(cacheName);
+            const keys = await cache.keys();
+            if (keys && keys.length > maxItems) {
+                const excess = keys.slice(0, keys.length - maxItems);
+                await Promise.all(excess.map(k => cache.delete(k)));
+            }
+        } catch (_) {
+            // чистка — best effort
+        } finally {
+            _trimRuns.delete(cacheName);
+        }
+    })();
+    _trimRuns.set(cacheName, run);
+    return run;
+}
+
+// Копия ответа с меткой времени сохранения (для срока хранения картинок)
+function withCachedAt(response) {
+    const headers = new Headers(response.headers);
+    headers.set(SW_CACHED_AT_HEADER, String(Date.now()));
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function isCacheEntryFresh(response, maxAgeMs) {
+    const cachedAt = Number(response && response.headers.get(SW_CACHED_AT_HEADER));
+    return Number.isFinite(cachedAt) && cachedAt > 0 && Date.now() - cachedAt < maxAgeMs;
+}
+
+// Ключ кэша для HTML-страниц без query: /?item=1 и /?item=2 — одна и та же страница приложения,
+// раньше каждая ссылка с параметрами сохраняла отдельную копию HTML
+function navigationCacheKey(url) {
+    return new Request(url.origin + (url.pathname || '/'));
 }
 
 self.addEventListener('message', event => {
@@ -75,7 +109,7 @@ self.addEventListener('install', event => {
                     )
                 );
             }),
-            caches.open(IMAGE_CACHE).then(imgCache => {
+            caches.open(ICON_CACHE).then(imgCache => {
                 return Promise.allSettled(
                     PUSH_ICON_URLS.map(url =>
                         imgCache.add(url).catch(() => {})
@@ -99,7 +133,7 @@ self.addEventListener('activate', event => {
             const cacheNames = await caches.keys();
             await Promise.all(
                 cacheNames.map(cacheName => {
-                    if (cacheName !== CACHE_NAME && cacheName !== IMAGE_CACHE && cacheName !== API_CACHE && cacheName !== SHARE_CACHE) {
+                    if (cacheName !== CACHE_NAME && cacheName !== IMAGE_CACHE && cacheName !== ICON_CACHE && cacheName !== API_CACHE && cacheName !== SHARE_CACHE) {
                         return caches.delete(cacheName);
                     }
                 })
@@ -301,26 +335,44 @@ self.addEventListener('fetch', event => {
         // Не перезаписываем API_CACHE каждые 25-50с на slim-поллингах syncCriticalStatuses (у них нет images/thumbnails)
         const selectParam = url.searchParams.get('select') || '';
         const isSlimStatusPoll = url.pathname.includes('/rest/v1/items') && selectParam.length > 0 && !selectParam.includes('images') && !selectParam.includes('thumbnails');
+        const offlineApiResponse = () => new Response('[]', {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' }
+        });
         event.respondWith(
-            fetch(event.request).then(networkResponse => {
-                if (networkResponse && networkResponse.status === 200 && !isSlimStatusPoll) {
-                    const responseToCache = networkResponse.clone();
-                    event.waitUntil(
-                        caches.open(API_CACHE).then(cache =>
-                            cache.put(event.request, responseToCache).then(() => {
-                                scheduleTrimCache(API_CACHE, 80);
-                            })
-                        ).catch(() => {})
-                    );
+            (async () => {
+                const networkPromise = fetch(event.request).then(networkResponse => {
+                    if (networkResponse && networkResponse.status === 200 && !isSlimStatusPoll) {
+                        const responseToCache = networkResponse.clone();
+                        event.waitUntil(
+                            caches.open(API_CACHE)
+                                .then(cache => cache.put(event.request, responseToCache))
+                                .then(() => trimCache(API_CACHE, API_MAX_ENTRIES))
+                                .catch(() => {})
+                        );
+                    }
+                    return networkResponse;
+                });
+                // Точный запрос с параметрами, без ignoreSearch
+                const cached = await caches.open(API_CACHE)
+                    .then(cache => cache.match(event.request))
+                    .catch(() => undefined);
+                if (!cached) {
+                    // Копии нет — ждём сеть сколько потребуется (медленная сеть лучше пустого каталога)
+                    return networkPromise.catch(offlineApiResponse);
                 }
-                return networkResponse;
-            }).catch(() => {
-                // Если нет сети, отдаем из кэша (точный запрос с параметрами, без ignoreSearch)
-                return caches.open(API_CACHE).then(cache => cache.match(event.request)).then(cached => cached || new Response('[]', {
-                    status: 503,
-                    headers: { 'Content-Type': 'application/json' }
-                }));
-            })
+                // Копия есть — даём сети API_NETWORK_TIMEOUT_MS, потом отдаём копию, а свежий ответ допишется в кэш в фоне
+                let timeoutId;
+                const timeoutPromise = new Promise(resolve => {
+                    timeoutId = setTimeout(() => resolve(null), API_NETWORK_TIMEOUT_MS);
+                });
+                const networkOrNull = networkPromise.catch(() => null);
+                const winner = await Promise.race([networkOrNull, timeoutPromise]);
+                clearTimeout(timeoutId);
+                if (winner) return winner;
+                event.waitUntil(networkOrNull);
+                return cached;
+            })()
         );
         return; 
     }
@@ -334,19 +386,21 @@ self.addEventListener('fetch', event => {
         event.respondWith(
             caches.open(IMAGE_CACHE).then(cache =>
                 cache.match(event.request).then(cachedResponse => {
-                    if (cachedResponse) return cachedResponse;
-                    
+                    // Свежая копия (моложе IMAGE_MAX_AGE_MS) — сразу из кэша; устаревшая — только если нет сети
+                    if (cachedResponse && isCacheEntryFresh(cachedResponse, IMAGE_MAX_AGE_MS)) return cachedResponse;
+
                     return fetch(event.request).then(networkResponse => {
                         if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
-                            const responseToCache = networkResponse.clone();
+                            const responseToCache = withCachedAt(networkResponse.clone());
                             event.waitUntil(
-                                cache.put(event.request, responseToCache).then(() => {
-                                    scheduleTrimCache(IMAGE_CACHE, 150);
-                                }).catch(() => {})
+                                cache.put(event.request, responseToCache)
+                                    .then(() => trimCache(IMAGE_CACHE, IMAGE_MAX_ENTRIES))
+                                    .catch(() => {})
                             );
                         }
                         return networkResponse;
                     }).catch(() => {
+                        if (cachedResponse) return cachedResponse;
                         const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%"><rect width="400" height="400" fill="#111"/><rect x="12" y="12" width="376" height="376" fill="none" stroke="#262626" stroke-width="2" stroke-dasharray="6 4"/><path d="M160 170l40 40 40-40M160 230l40-40 40 40" stroke="#333" stroke-width="2" stroke-linecap="round"/><text x="200" y="270" fill="#666" font-family="Courier New, monospace" font-size="11" letter-spacing="2" text-anchor="middle">[ NISHA ARCHIVE ]</text><text x="200" y="290" fill="#ff0055" font-family="Courier New, monospace" font-size="10" letter-spacing="1.5" text-anchor="middle">OFFLINE // NO IMAGE</text></svg>';
                         return new Response(fallbackSvg, {
                             headers: {'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store'}
@@ -358,7 +412,7 @@ self.addEventListener('fetch', event => {
         return; 
     }
 
-    // --- БРЕНДОВЫЕ ИКОНКИ УВЕДОМЛЕНИЙ И PWA (строгий Cache-First в постоянном IMAGE_CACHE) ---
+    // --- БРЕНДОВЫЕ ИКОНКИ УВЕДОМЛЕНИЙ И PWA (строгий Cache-First в отдельном постоянном ICON_CACHE) ---
     const isBrandIcon = isSameOrigin && /^\/(icon[^/]*|badge[^/]*|cables\.svg)$/i.test(url.pathname);
     if (isBrandIcon) {
         event.respondWith(
@@ -368,7 +422,7 @@ self.addEventListener('fetch', event => {
                     res.status === 200 &&
                     ((res.headers.get('content-type') || '').startsWith('image/') || url.pathname.endsWith('.ico'))
                 );
-                const imgCache = await caches.open(IMAGE_CACHE);
+                const imgCache = await caches.open(ICON_CACHE);
                 const cachedExact = await imgCache.match(event.request);
                 if (isValidIconRes(cachedExact)) {
                     return cachedExact;
@@ -401,9 +455,8 @@ self.addEventListener('fetch', event => {
         (async () => {
             try {
                 const isForceFresh = event.request.cache === 'reload' || url.searchParams.has('_sw_upd');
-                const cacheTargetKey = (url.searchParams.has('_sw_upd') && event.request.mode === 'navigate')
-                    ? new Request(url.origin + (url.pathname || '/'))
-                    : event.request;
+                const isNavigation = event.request.mode === 'navigate';
+                const cacheTargetKey = isNavigation ? navigationCacheKey(url) : event.request;
 
                 // Если запрос навигационный и браузер заранее загрузил HTML параллельно старту SW (кроме принудительного обновления)
                 if (!isForceFresh && event.request.mode === 'navigate' && event.preloadResponse) {
@@ -425,7 +478,7 @@ self.addEventListener('fetch', event => {
                     : fetch(event.request);
                 
                 // Проверяем наличие в кэше на случай медленной сети / офлайна (точное совпадение URL + query)
-                const cachedResponse = await caches.match(event.request);
+                const cachedResponse = await caches.match(cacheTargetKey);
 
                 const canCacheNetworkResponse = (res) => Boolean(res && res.status === 200 && res.type !== 'opaque' && (
                     res.type === 'basic' ||
@@ -494,7 +547,7 @@ self.addEventListener('fetch', event => {
                 return Response.error();
             } catch (err) {
                 // Безопасный перехват любых сетевых отмен (AbortError) и офлайна без unhandled rejection
-                const cached = await caches.match(event.request);
+                const cached = await caches.match(event.request.mode === 'navigate' ? navigationCacheKey(url) : event.request);
                 if (cached) return cached;
                 if (event.request.mode === 'navigate') {
                     const fallback = await caches.match('/', { ignoreSearch: true });
@@ -517,12 +570,18 @@ self.addEventListener('push', event => {
         );
         return;
     }
-    if (event.data) {
+    // Пуш без данных тоже показываем: иначе Chrome сам выводит общее «сайт обновлён в фоне»
+    {
         let data = {};
-        try {
-            data = event.data.json();
-        } catch(e) {
-            data = { title: 'NISHA STORE', body: event.data.text() };
+        if (event.data) {
+            try {
+                data = event.data.json();
+            } catch(e) {
+                data = { title: 'NISHA STORE', body: event.data.text() };
+            }
+        }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            data = { title: 'NISHA STORE', body: typeof data === 'string' ? data : '' };
         }
         const baseOrigin = 'https://www.nisha-store.shop';
         const iconUrl = new URL('/icon-192.png?v=12', baseOrigin).href;
@@ -551,7 +610,7 @@ self.addEventListener('push', event => {
         const hasValidCustomBadge = isTrustedPushAssetUrl(data.badge);
 
         const options = {
-            body: data.body,
+            body: typeof data.body === 'string' ? data.body : '',
             icon: hasValidCustomIcon ? data.icon : iconUrl,
             badge: hasValidCustomBadge ? data.badge : badgeUrl,
             vibrate: [200, 100, 200],
@@ -589,7 +648,7 @@ self.addEventListener('push', event => {
                 ]);
                 const networkRes = await fetchWithLimit;
                 if (networkRes && networkRes.status === 200) {
-                    const imgCache = await caches.open(IMAGE_CACHE);
+                    const imgCache = await caches.open(ICON_CACHE);
                     await imgCache.put(assetUrl, networkRes.clone());
                 }
             } catch (_) {}
