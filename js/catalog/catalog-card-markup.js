@@ -218,7 +218,7 @@ export function buildCardDOM(item, idx = 0) {
     const safeItemIdAttr = escCardAttr(item.id);
 
     // Второе фото при наведении (только ПК: CSS показывает его при hover + pointer:fine).
-    // Грузится лениво при первом наведении через data-src, чтобы не тратить трафик на мобильных.
+    // Грузится заранее (js/catalog/card-hover.js) через data-hover-src: не data-src, его забирает activateCardSlides.
     let hoverImgHTML = '';
     const secondThumb = thumbsArray.length > 1 ? thumbsArray[1] : null;
     const secondRaw = (item.images && item.images[1]) ? item.images[1] : secondThumb;
@@ -226,8 +226,8 @@ export function buildCardDOM(item, idx = 0) {
     if (typeof secondThumb === 'string' && secondThumb && !secondIsVideo) {
         const hoverSrc = toCDN(secondThumb, { isThumb: true, width: 480, quality: 82 });
         const hoverSrcSet = buildCardSrcSet(secondThumb);
-        const hoverSrcSetAttr = hoverSrcSet ? ` data-srcset="${escCardAttr(hoverSrcSet)}" sizes="(max-width: 900px) 46vw, 260px"` : '';
-        hoverImgHTML = `<img class="card-hover-img" data-src="${escCardAttr(hoverSrc)}"${hoverSrcSetAttr} alt="" aria-hidden="true" decoding="async">`;
+        const hoverSrcSetAttr = hoverSrcSet ? ` data-hover-srcset="${escCardAttr(hoverSrcSet)}" sizes="(max-width: 900px) 46vw, 260px"` : '';
+        hoverImgHTML = `<img class="card-hover-img" data-hover-src="${escCardAttr(hoverSrc)}"${hoverSrcSetAttr} alt="" aria-hidden="true" decoding="async">`;
     }
 
     let controlsHTML = '';

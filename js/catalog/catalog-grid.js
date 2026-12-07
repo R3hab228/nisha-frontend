@@ -27,6 +27,7 @@ import {
 } from './catalog-pagination.js';
 import { hasAction, invokeAction, registerActions } from '../core/action-registry.js';
 import { getRuntimeOpenedItem, getRuntimeFavorites, isSiteHackedMode } from '../core/runtime-env.js';
+import { markCardSliderUsed } from './card-hover.js';
 
 export {
     buildStatusBadgeHtml,
@@ -555,8 +556,7 @@ export function updateCardDots(container, itemId) {
         if ((typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(_lastDotIndices, itemId) : Object.hasOwn(_lastDotIndices, itemId)) && _lastDotIndices[itemId] === index) return;
         _lastDotIndices[itemId] = index;
         // Пользователь листает слайдер вручную — прячем hover-фото, чтобы не перекрывало текущий слайд.
-        const wrapper = container.parentElement;
-        if (wrapper) wrapper.classList.toggle('is-slid', index > 0);
+        if (index > 0) markCardSliderUsed(container.parentElement);
 
         const dotsContainer = document.getElementById(`dots-${itemId}`);
         if (dotsContainer) {
@@ -578,6 +578,7 @@ export function scrollGridSlider(event, itemId, direction) {
     if (event) event.stopPropagation();
     const slider = document.getElementById(`slider-${itemId}`);
     if (!slider) return;
+    markCardSliderUsed(slider.parentElement);
     activateCardSlides(slider);
     const slideWidth = slider.offsetWidth;
     slider.scrollBy({ left: slideWidth * direction, behavior: 'smooth' });

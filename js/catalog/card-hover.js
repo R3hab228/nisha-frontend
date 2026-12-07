@@ -31,12 +31,12 @@ function ensureCardHoverCss() {
  */
 export function loadCardHoverImage(root) {
     if (!root || !isFinePointer()) return;
-    const img = /** @type {HTMLImageElement | null} */ (root.querySelector('img.card-hover-img[data-src]'));
+    const img = /** @type {HTMLImageElement | null} */ (root.querySelector('img.card-hover-img[data-hover-src]'));
     if (!img) return;
-    const src = img.getAttribute('data-src');
-    const srcset = img.getAttribute('data-srcset');
-    img.removeAttribute('data-src');
-    img.removeAttribute('data-srcset');
+    const src = img.getAttribute('data-hover-src');
+    const srcset = img.getAttribute('data-hover-srcset');
+    img.removeAttribute('data-hover-src');
+    img.removeAttribute('data-hover-srcset');
     if (!src) return;
 
     const markReady = () => img.classList.add('is-loaded');
@@ -57,12 +57,46 @@ export function loadCardHoverImage(root) {
 }
 
 /**
+ * Человек начал листать стрелками — дальше показываем настоящий слайдер, а не hover-фото,
+ * пока курсор не уйдёт с карточки (иначе на первом фото снова всплывало бы второе).
+ * @param {Element | null} wrapper
+ */
+export function markCardSliderUsed(wrapper) {
+    if (!wrapper || wrapper.classList.contains('is-slid')) return;
+    wrapper.classList.add('is-slid');
+    wrapper.addEventListener(
+        'mouseleave',
+        () => {
+            const slider = wrapper.querySelector('.card-slider-container');
+            const atFirst = !slider || slider.scrollLeft < (slider.clientWidth || 1) / 2;
+            if (atFirst) wrapper.classList.remove('is-slid');
+            else markCardSliderUsedOnReturn(wrapper, slider);
+        },
+        { once: true }
+    );
+}
+
+/**
+ * Курсор ушёл, когда слайдер был не на первом фото: снимаем блокировку, как только вернёмся на первое.
+ * @param {Element} wrapper
+ * @param {Element} slider
+ */
+function markCardSliderUsedOnReturn(wrapper, slider) {
+    const onScroll = () => {
+        if (slider.scrollLeft >= (slider.clientWidth || 1) / 2) return;
+        slider.removeEventListener('scroll', onScroll);
+        if (!wrapper.matches(':hover')) wrapper.classList.remove('is-slid');
+    };
+    slider.addEventListener('scroll', onScroll, { passive: true });
+}
+
+/**
  * Подписывает карточку на заблаговременную подгрузку второго фото при приближении к экрану.
  * @param {HTMLElement} card
  */
 export function registerCardHover(card) {
     if (!card || !isFinePointer() || typeof IntersectionObserver === 'undefined') return;
-    if (!card.querySelector('img.card-hover-img[data-src]')) return;
+    if (!card.querySelector('img.card-hover-img[data-hover-src]')) return;
     if (!_observer) {
         _observer = new IntersectionObserver(
             entries => {

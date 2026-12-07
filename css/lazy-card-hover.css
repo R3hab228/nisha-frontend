@@ -24,7 +24,10 @@
         opacity: 1;
     }
 }
-.card-slider-wrapper.is-slid .card-hover-img,
+.card-slider-wrapper.is-slid .card-hover-img {
+    opacity: 0 !important;
+    transition: none;
+}
 .items-grid.is-list-view .card-hover-img {
     display: none;
 }
