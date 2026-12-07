@@ -398,7 +398,7 @@
         "track_btn": "ТРЕК"
       },
       "reviews_modal": {
-        "desc": "Тут зібрані відгуки реальних покупців. Завершені замовлення підтверджені системою. Ніякого скаму.",
+        "desc": "Тут зібрані відгуки наших покупців. Кожне завершене замовлення підтверджене системою — тільки реальні покупки.",
         "loading": "ЗАВАНТАЖЕННЯ ВІДГУКІВ",
         "empty_reviews": "НА ДАНИЙ МОМЕНТ ВІДГУКИ ВІДСУТНІ",
         "send": "ВІДПРАВИТИ",
@@ -415,7 +415,8 @@
         "author_fallback": "Покупець",
         "new_review_notif": "NISHA STORE | Новий відгук ⭐",
         "zoom_photo_title": "Збільшити фото",
-        "open_item_title": "Відкрити товар"
+        "open_item_title": "Відкрити товар",
+        "open_review_title": "Читати відгук повністю"
       },
       "profile": {
         "google_login": "УВІЙТИ ЧЕРЕЗ GOOGLE",
@@ -1129,7 +1130,7 @@
         "track_btn": "ТРЕК"
       },
       "reviews_modal": {
-        "desc": "Здесь собраны отзывы реальных покупателей. Завершенные заказы подтверждены системой. Никакого скама.",
+        "desc": "Здесь собраны отзывы наших покупателей. Каждый завершённый заказ подтверждён системой — только реальные покупки.",
         "loading": "ЗАГРУЗКА ОТЗЫВОВ",
         "empty_reviews": "В ДАННЫЙ МОМЕНТ ОТЗЫВЫ ОТСУТСТВУЮТ",
         "send": "ОТПРАВИТЬ",
@@ -1146,7 +1147,8 @@
         "author_fallback": "Покупатель",
         "new_review_notif": "NISHA STORE | Новый отзыв ⭐",
         "zoom_photo_title": "Увеличить фото",
-        "open_item_title": "Открыть товар"
+        "open_item_title": "Открыть товар",
+        "open_review_title": "Читать отзыв полностью"
       },
       "profile": {
         "google_login": "ВОЙТИ ЧЕРЕЗ GOOGLE",
@@ -1860,7 +1862,7 @@
         "track_btn": "TRACK"
       },
       "reviews_modal": {
-        "desc": "Here are reviews from real buyers. Completed orders are verified by the system. No scams.",
+        "desc": "Reviews from our buyers. Every completed order is verified by the system — real purchases only.",
         "loading": "LOADING REVIEWS",
         "empty_reviews": "NO REVIEWS AT THE MOMENT",
         "send": "SUBMIT",
@@ -1877,7 +1879,8 @@
         "author_fallback": "Customer",
         "new_review_notif": "NISHA STORE | New review ⭐",
         "zoom_photo_title": "Zoom photo",
-        "open_item_title": "Open item"
+        "open_item_title": "Open item",
+        "open_review_title": "Read the full review"
       },
       "profile": {
         "google_login": "SIGN IN WITH GOOGLE",

@@ -22,10 +22,10 @@ const STATIC_URLS = [
     '/return-policy.html',
     '/shipping-payment.html',
     '/privacy-policy.html',
-    '/badge.png?v=11',
-    '/icon-192.png?v=11',
-    '/icon-512.png?v=11',
-    '/icon.png?v=11',
+    '/badge.png?v=12',
+    '/icon-192.png?v=12',
+    '/icon-512.png?v=12',
+    '/icon.png?v=12',
     '/cables.svg'
 ];
 
@@ -57,10 +57,10 @@ self.addEventListener('message', event => {
 });
 
 const PUSH_ICON_URLS = [
-    '/badge.png?v=11',
-    '/icon-192.png?v=11',
-    '/icon-512.png?v=11',
-    '/icon.png?v=11'
+    '/badge.png?v=12',
+    '/icon-192.png?v=12',
+    '/icon-512.png?v=12',
+    '/icon.png?v=12'
 ];
 
 self.addEventListener('install', event => {
@@ -525,8 +525,8 @@ self.addEventListener('push', event => {
             data = { title: 'NISHA STORE', body: event.data.text() };
         }
         const baseOrigin = 'https://www.nisha-store.shop';
-        const iconUrl = new URL('/icon-192.png?v=11', baseOrigin).href;
-        const badgeUrl = new URL('/badge.png?v=11', baseOrigin).href;
+        const iconUrl = new URL('/icon-192.png?v=12', baseOrigin).href;
+        const badgeUrl = new URL('/badge.png?v=12', baseOrigin).href;
 
         const isTrustedPushAssetUrl = (rawUrl) => {
             if (!rawUrl || typeof rawUrl !== 'string') return false;

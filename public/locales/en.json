@@ -397,7 +397,7 @@
       "track_btn": "TRACK"
     },
     "reviews_modal": {
-      "desc": "Here are reviews from real buyers. Completed orders are verified by the system. No scams.",
+      "desc": "Reviews from our buyers. Every completed order is verified by the system — real purchases only.",
       "loading": "LOADING REVIEWS",
       "empty_reviews": "NO REVIEWS AT THE MOMENT",
       "send": "SUBMIT",
@@ -414,7 +414,8 @@
       "author_fallback": "Customer",
       "new_review_notif": "NISHA STORE | New review ⭐",
       "zoom_photo_title": "Zoom photo",
-      "open_item_title": "Open item"
+      "open_item_title": "Open item",
+      "open_review_title": "Read the full review"
     },
     "profile": {
       "google_login": "SIGN IN WITH GOOGLE",

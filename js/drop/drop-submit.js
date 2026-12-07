@@ -302,8 +302,12 @@ export async function submitProposal() {
         else if (uPhone) rawContact = uPhone;
     }
 
-    const sanitizeFn = resolveAction('sanitizeText');
-    const sanitize = sanitizeFn ? sanitizeFn : (/** @type {any} */ s) => String(s || '').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    // В заявку уходит обычный текст: без HTML-экранирования («levi's», а не «levi&#39;s»).
+    // Экранирует тот, кто выводит: бот (escapeTg) и сайт при отрисовке. Убираем только управляющие символы.
+    const sanitize = (/** @type {any} */ s) => String(s ?? '')
+        // eslint-disable-next-line no-control-regex -- убираем управляющие символы, кроме перевода строки и табуляции
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .trim();
     const nameItem = sanitize(rawName);
     const brand = sanitize(rawBrand);
     const category = sanitize(rawCategory);
