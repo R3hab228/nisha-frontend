@@ -127,7 +127,7 @@ describe('Заставка «Летающие окна» (js/ui/screensaver.js)'
         stubEnv({ theme: 'winter' });
         const winter = getScreensaverPalette();
         expect(winter.title).toEqual(['#3a2347', '#1d1325']);
-        expect(winter.ctl).toBe('#f5ecdc');
+        expect(winter).not.toHaveProperty('ctl'); // кнопок «_ □ ×» в заголовках окон нет
         expect(winter.flakes).toBe(true);
         expect(winter.lines).toEqual(expect.arrayContaining(['#2fd59a', '#a99cf5']));
     });
