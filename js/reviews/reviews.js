@@ -109,8 +109,8 @@ let _activeReviewLightbox = null;
 async function openReviewImage(url) {
     const cdnUrl = sanitizeSafeReviewMediaUrl(toCDN(url));
     if (!cdnUrl) return;
-    if (typeof ensurePhotoSwipe === 'function') {
-        await ensurePhotoSwipe();
+    if (typeof globalThis.ensurePhotoSwipe === 'function') {
+        await globalThis.ensurePhotoSwipe();
     }
     if (!window.PhotoSwipeLightbox) return;
     if (_activeReviewLightbox && typeof _activeReviewLightbox.destroy === 'function') {
@@ -148,8 +148,8 @@ let _reviewsLoadSeq = 0;
 // Открытие модального окна со списком отзывов
 async function openReviewsModal() {
     const loadSeq = ++_reviewsLoadSeq;
-    if (typeof openModal === 'function') {
-        openModal('reviewsModal');
+    if (typeof globalThis.openModal === 'function') {
+        globalThis.openModal('reviewsModal');
     } else {
         const modal = document.getElementById('reviewsModal');
         if (modal) {
@@ -159,8 +159,8 @@ async function openReviewsModal() {
             modal.style.display = 'flex';
         }
         document.body.style.overflow = 'hidden';
-        if (typeof triggerModalTypewriter === 'function') {
-            triggerModalTypewriter('reviewsModal');
+        if (typeof globalThis.triggerModalTypewriter === 'function') {
+            globalThis.triggerModalTypewriter('reviewsModal');
         }
     }
     
@@ -369,7 +369,7 @@ function promptOrderReview(orderId, itemName, itemImage, itemId) {
         const store = getRuntimeStorage();
         const reviewedOrders = store ? store.getJSON('nisha_reviewed_orders', []) : [];
         if (Array.isArray(reviewedOrders) && reviewedOrders.includes(orderId)) {
-            showToast(tSafe('reviews_modal.already_left', 'Отзыв по этому заказу уже оставлен.'), 'info');
+            globalThis.showToast(tSafe('reviews_modal.already_left', 'Отзыв по этому заказу уже оставлен.'), 'info');
             return;
         }
     }
@@ -378,8 +378,8 @@ function promptOrderReview(orderId, itemName, itemImage, itemId) {
     if (orderInput) orderInput.value = orderId;
 
     let resolvedImg = itemImage || '';
-    if (!resolvedImg && itemId && typeof getOrderItemImage === 'function') {
-        resolvedImg = getOrderItemImage({ id: itemId }) || '';
+    if (!resolvedImg && itemId && typeof globalThis.getOrderItemImage === 'function') {
+        resolvedImg = globalThis.getOrderItemImage({ id: itemId }) || '';
     }
 
     const itemImgInput = /** @type {HTMLInputElement | null} */ (document.getElementById('autoReviewItemImage'));
@@ -402,9 +402,9 @@ function promptOrderReview(orderId, itemName, itemImage, itemId) {
     const inputEl = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById('autoReviewInput'));
     if (inputEl) inputEl.value = ''; 
 
-    if (typeof openModal === 'function') {
-        openModal('autoReviewModal');
-        if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter('autoReviewModal');
+    if (typeof globalThis.openModal === 'function') {
+        globalThis.openModal('autoReviewModal');
+        if (typeof globalThis.triggerModalTypewriter === 'function') globalThis.triggerModalTypewriter('autoReviewModal');
     } else {
         const autoModal = document.getElementById('autoReviewModal');
         if (autoModal) {
@@ -453,21 +453,21 @@ async function submitAutoReview() {
         const store = getRuntimeStorage();
         const reviewedOrders = store ? store.getJSON('nisha_reviewed_orders', []) : [];
         if (Array.isArray(reviewedOrders) && reviewedOrders.includes(orderId)) {
-            showToast(tSafe('reviews_modal.already_left', 'Отзыв по этому заказу уже оставлен.'), 'info');
-            closeModal('autoReviewModal');
+            globalThis.showToast(tSafe('reviews_modal.already_left', 'Отзыв по этому заказу уже оставлен.'), 'info');
+            globalThis.closeModal('autoReviewModal');
             return;
         }
     }
 
     if (text.length < 3) {
-        showToast(tSafe('reviews_modal.text_short', 'Текст слишком короткий!'), 'error');
+        globalThis.showToast(tSafe('reviews_modal.text_short', 'Текст слишком короткий!'), 'error');
         return;
     }
 
     const profile = getRuntimeProfile();
     const activeUser = getRuntimeUser();
-    let uName = typeof getUserDisplayName === 'function'
-        ? getUserDisplayName(activeUser, profile)
+    let uName = typeof globalThis.getUserDisplayName === 'function'
+        ? globalThis.getUserDisplayName(activeUser, profile)
         : (profile?.username || activeUser?.user_metadata?.display_name || activeUser?.user_metadata?.username || activeUser?.user_metadata?.full_name || activeUser?.user_metadata?.name || activeUser?.email?.split('@')?.at(0) || 'User');
 
     _isSubmittingAutoReview = true;
@@ -493,7 +493,7 @@ async function submitAutoReview() {
             if (revToastFn) {
                 revToastFn('⭐', reviewPublishedMsg);
             } else {
-                showToast(reviewPublishedMsg, 'success');
+                globalThis.showToast(reviewPublishedMsg, 'success');
             }
             const store = getRuntimeStorage();
             let reviewedOrders = store ? store.getJSON('nisha_reviewed_orders', []) : [];
@@ -502,12 +502,12 @@ async function submitAutoReview() {
                 reviewedOrders.push(orderId);
             }
             if (store) store.setJSON('nisha_reviewed_orders', reviewedOrders);
-            closeModal('autoReviewModal');
+            globalThis.closeModal('autoReviewModal');
             invokeAction('renderFilteredOrders');
         } else {
             const errDetail = result.error ? (result.error.message || String(result.error)) : 'Не удалось сохранить отзыв';
             const sendErrMsg = tSafe('reviews_modal.err_send', 'Ошибка при отправке: ');
-            showToast(sendErrMsg + errDetail, 'error');
+            globalThis.showToast(sendErrMsg + errDetail, 'error');
         }
     };
     try {
@@ -534,7 +534,7 @@ function skipAutoReview() {
             if (store) store.setJSON('nisha_dismissed_reviews', dismissedOrders);
         } catch {}
     }
-    closeModal('autoReviewModal');
+    globalThis.closeModal('autoReviewModal');
 }
 
 // Логика написания отзыва на сайте (кнопка из списка)
@@ -542,22 +542,22 @@ function writeReviewOnSite() {
     const activeUser = getRuntimeUser();
     if (!activeUser) {
         const authMsg = tSafe('messages.cart_error_auth', { defaultValue: 'Сначала войдите в систему!' });
-        showToast(authMsg, 'error');
-        closeModal('reviewsModal');
-        if (typeof openProfileModal === 'function') {
-            openProfileModal();
+        globalThis.showToast(authMsg, 'error');
+        globalThis.closeModal('reviewsModal');
+        if (typeof globalThis.openProfileModal === 'function') {
+            globalThis.openProfileModal();
         }
         return;
     }
 
     const inputEl = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (document.getElementById('manualReviewInput'));
     if (inputEl) inputEl.value = '';
-    closeModal('reviewsModal');
+    globalThis.closeModal('reviewsModal');
     
     setTimeout(() => {
-        if (typeof openModal === 'function') {
-            openModal('writeReviewModal');
-            if (typeof triggerModalTypewriter === 'function') triggerModalTypewriter('writeReviewModal');
+        if (typeof globalThis.openModal === 'function') {
+            globalThis.openModal('writeReviewModal');
+            if (typeof globalThis.triggerModalTypewriter === 'function') globalThis.triggerModalTypewriter('writeReviewModal');
         } else {
             const writeModal = document.getElementById('writeReviewModal');
             if (writeModal) {
@@ -577,14 +577,14 @@ async function submitManualReview() {
     const text = inputEl ? inputEl.value.trim() : '';
     
     if (text.length < 3) {
-        showToast(tSafe('reviews_modal.text_short', 'Текст слишком короткий!'), 'error');
+        globalThis.showToast(tSafe('reviews_modal.text_short', 'Текст слишком короткий!'), 'error');
         return;
     }
 
     const profile = getRuntimeProfile();
     const activeUser = getRuntimeUser();
-    const uName = typeof getUserDisplayName === 'function'
-        ? getUserDisplayName(activeUser, profile)
+    const uName = typeof globalThis.getUserDisplayName === 'function'
+        ? globalThis.getUserDisplayName(activeUser, profile)
         : (profile?.username || activeUser?.user_metadata?.display_name || activeUser?.user_metadata?.username || activeUser?.user_metadata?.full_name || activeUser?.user_metadata?.name || activeUser?.email?.split('@')?.at(0) || 'User');
 
     const runManualReviewSubmit = async () => {
@@ -606,9 +606,9 @@ async function submitManualReview() {
             if (revToastFn) {
                 revToastFn('⭐', reviewSuccessMsg);
             } else {
-                showToast(reviewSuccessMsg, 'success');
+                globalThis.showToast(reviewSuccessMsg, 'success');
             }
-            closeModal('writeReviewModal');
+            globalThis.closeModal('writeReviewModal');
             
             // Переоткрываем список отзывов, чтобы отобразился свежий отзыв
             setTimeout(() => {
@@ -617,7 +617,7 @@ async function submitManualReview() {
         } else {
             const errDetail = result.error ? (result.error.message || String(result.error)) : 'Не удалось сохранить отзыв';
             const sendErrMsg = tSafe('reviews_modal.err_send', 'Ошибка при отправке: ');
-            showToast(sendErrMsg + errDetail, 'error');
+            globalThis.showToast(sendErrMsg + errDetail, 'error');
         }
     };
 
@@ -696,14 +696,14 @@ function initReviewsRealtime(sb) {
                     revToastFn(`⭐ ${author}`, snippet, revImgCdn, () => {
                         openReviewsModal();
                     });
-                } else if (typeof showToast === 'function') {
-                    showToast(toastMsg, 'success', revImgCdn, () => {
+                } else if (typeof globalThis.showToast === 'function') {
+                    globalThis.showToast(toastMsg, 'success', revImgCdn, () => {
                         openReviewsModal();
                     });
                 }
 
-                if (typeof triggerHaptic === 'function') {
-                    triggerHaptic('light');
+                if (typeof globalThis.triggerHaptic === 'function') {
+                    globalThis.triggerHaptic('light');
                 }
 
                 // 2. Системный Web Push / Notification через Service Worker (для фона/блокировки экрана)

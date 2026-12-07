@@ -64,6 +64,7 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
         allItems: { default: () => [], type: 'raw' },
         filteredItems: { default: () => [], type: 'raw' },
         renderedCount: { default: 0, type: 'number' },
+        currentPage: { default: 1, type: 'number' },
         currentCategory: { default: '', type: 'string' },
         currentBrand: { default: '', type: 'string' },
         searchQuery: { default: '', type: 'string' },
@@ -340,8 +341,8 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
             if (!item || !item.id) return false;
             const currentCart = Array.isArray(this._state.cart) ? this._state.cart : [];
             if (!currentCart.some((/** @type {any} */ c) => c.id === item.id)) {
-                const clonedItem = (typeof deepClone === 'function')
-                    ? deepClone(item)
+                const clonedItem = (typeof globalThis.deepClone === 'function')
+                    ? globalThis.deepClone(item)
                     : ((typeof structuredClone === 'function') ? structuredClone(item) : { ...item });
                 const newCart = [...currentCart, clonedItem];
                 this.batch(() => {
@@ -540,6 +541,7 @@ import { emitAppEvent, invokeAction } from './action-registry.js';
         'allItems',
         'filteredItems',
         'renderedCount',
+        'currentPage',
         'currentCategory',
         'currentBrand',
         'showingOnlyFavs',

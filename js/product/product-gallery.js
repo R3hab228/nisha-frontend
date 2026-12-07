@@ -390,8 +390,8 @@ function createPhotoSwipeLightboxInstance(items) {
  */
 export async function openPhotoSwipeGallery(items, startIndex = 0) {
     if (!Array.isArray(items) || items.length === 0) return;
-    if (typeof ensurePhotoSwipe === 'function') {
-        await ensurePhotoSwipe();
+    if (typeof globalThis.ensurePhotoSwipe === 'function') {
+        await globalThis.ensurePhotoSwipe();
     }
     if (!window.PhotoSwipeLightbox) return;
 
@@ -414,8 +414,8 @@ export async function openPhotoSwipeGallery(items, startIndex = 0) {
  * @returns {Promise<void>}
  */
 export async function openProductPhotoZoom(targetSlideOrIndex) {
-    if (typeof ensurePhotoSwipe === 'function') {
-        await ensurePhotoSwipe();
+    if (typeof globalThis.ensurePhotoSwipe === 'function') {
+        await globalThis.ensurePhotoSwipe();
     }
     if (!window.PhotoSwipeLightbox) return;
 
@@ -547,7 +547,7 @@ export function initSliderSwipe() {
             target = Math.max(0, Math.min(total - 1, target));
         }
         if (target !== baseIndex) {
-            if (typeof triggerHaptic === 'function') triggerHaptic('light');
+            if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
             setSlide(target);
         } else {
             updateSlider(true); // плавно возвращаем текущее фото на место

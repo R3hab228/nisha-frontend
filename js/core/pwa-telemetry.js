@@ -5,6 +5,7 @@
 
 import { invokeAction, registerActions } from './action-registry.js';
 import { debugPwaLog } from './pwa-sw-versioning.js';
+import { REPLAY_ON_ERROR_SAMPLE_RATE, REPLAY_SESSION_SAMPLE_RATE, shouldEnableReplay } from './sentry-replay-config.js';
 
 /** @type {any[]} */
 const earlySentryErrors = [];
@@ -353,7 +354,7 @@ export function recordEarlySentryError(evt) {
 }
 
 /**
- * Lazily loads Sentry SDK (with jsDelivr CDN fallback) and replays buffered early errors.
+ * Lazily loads the Sentry SDK chunk (@sentry/browser) and replays buffered early errors.
  */
 export function initSentryDeferred() {
     if (typeof window === 'undefined' || window._sentryActive) return;
@@ -368,6 +369,10 @@ export function initSentryDeferred() {
                     environment: (window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'development' : 'production',
                     sampleRate: 1.0,
                     tracesSampleRate: 0.1,
+                    // Session Replay: 1% обычных сессий и все сессии с ошибкой. Сама интеграция
+                    // грузится отдельным чанком позже (initSentryReplayDeferred), с маскировкой всего текста.
+                    replaysSessionSampleRate: REPLAY_SESSION_SAMPLE_RATE,
+                    replaysOnErrorSampleRate: REPLAY_ON_ERROR_SAMPLE_RATE,
                     ignoreErrors: [
                         'ResizeObserver loop completed with undelivered notifications',
                         'ResizeObserver loop limit exceeded',
@@ -411,23 +416,48 @@ export function initSentryDeferred() {
                         Sentry.captureMessage(earlyEvt.message);
                     }
                 }
+                initSentryReplayDeferred();
             } catch {}
         }
     };
 
     if (typeof Sentry === 'undefined') {
-        if (typeof loadExternalScript === 'function') {
-            // Версионированный бандл с SRI: подмена файла на CDN не исполнится.
-            // (Прежний фоллбэк на cdn.jsdelivr.net/npm/@sentry/browser@8.38.0/bundle.min.js отдавал 404 — удалён.)
-            loadExternalScript('https://browser.sentry-cdn.com/11.15.0/bundle.min.js', {
-                integrity: 'sha384-SzpENTjXtQl/KFJppXwxLjfM8evCxeloFISBU8TIBU8gxYBPhhfDcXcj9P+wL541',
-                crossOrigin: 'anonymous'
+        // SDK из npm (@sentry/browser): версию ведёт package.json/Dependabot, отдельный CDN не нужен.
+        import('./sentry-sdk.js')
+            .then(mod => {
+                /** @type {any} */ (globalThis).Sentry = mod;
+                setupSentry();
             })
-                .then(setupSentry)
-                .catch(() => {});
-        }
+            .catch(() => {});
     } else {
         setupSentry();
+    }
+}
+
+let replayRequested = false;
+
+/**
+ * Лениво подключает Sentry Session Replay отдельным чанком, когда браузер свободен.
+ * Вызывается после Sentry.init. В dev, автотестах и без MutationObserver ничего не делает.
+ */
+export function initSentryReplayDeferred() {
+    if (replayRequested || !shouldEnableReplay()) return;
+    if (typeof Sentry === 'undefined' || typeof Sentry.addIntegration !== 'function') return;
+    replayRequested = true;
+
+    const load = () => {
+        import('./sentry-replay.js')
+            .then(mod => {
+                Sentry.addIntegration(mod.createReplayIntegration());
+                debugPwaLog('[ SENTRY ] REPLAY ПОДКЛЮЧЕН.');
+            })
+            .catch(() => {});
+    };
+
+    if (typeof globalThis.requestIdleCallback === 'function') {
+        globalThis.requestIdleCallback(load, { timeout: 5000 });
+    } else {
+        setTimeout(load, 1500);
     }
 }
 
@@ -453,12 +483,27 @@ export function captureError(err, context = {}) {
 }
 
 /**
+ * Reports a handled (swallowed) error to Sentry as a warning, without Telegram alerts.
+ * @param {any} err
+ * @param {object} [context={}]
+ */
+export function captureWarning(err, context = {}) {
+    if (!err) return;
+    if (typeof Sentry !== 'undefined' && Sentry.captureException) {
+        try {
+            Sentry.captureException(err, { level: 'warning', extra: sanitizeContext(context) });
+        } catch {}
+    }
+}
+
+/**
  * Binds window globals, error/rejection listeners, and deferred Sentry triggers.
  */
 export function initTelemetry() {
     if (typeof window === 'undefined') return;
     window.evaluateClientErrorSeverity = evaluateClientErrorSeverity;
     window.captureError = captureError;
+    window.captureWarning = captureWarning;
     window.reportError = captureError;
     window.__telemetry = {
         sendTelegramErrorAlert,
@@ -502,6 +547,7 @@ export function resetTelemetryTestState() {
     telemetrySentCount = 0;
     reportedErrorHashes.clear();
     earlySentryErrors.length = 0;
+    replayRequested = false;
 }
 
 registerActions({

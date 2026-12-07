@@ -149,3 +149,17 @@ describe('ReactiveStore (js/core/store.js) — State, Cart, Favorites & Persiste
         expect(globalThis.localStorage.getItem('nisha_push_sub_endpoint')).toBe('https://fcm.googleapis.com/fcm/send/test_sub');
     });
 });
+
+describe('Catalog runtime state lives in the store (window.* is only an accessor)', () => {
+    it.each([
+        ['allItems', [{ id: 1 }]],
+        ['filteredItems', [{ id: 2 }]],
+        ['renderedCount', 24],
+        ['currentPage', 3],
+    ])('window.%s reads and writes the store', (key, value) => {
+        globalThis.window[key] = value;
+        expect(store.get(key)).toEqual(value);
+        store.set(key, value);
+        expect(globalThis.window[key]).toEqual(value);
+    });
+});

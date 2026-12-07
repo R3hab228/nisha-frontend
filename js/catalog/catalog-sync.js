@@ -152,8 +152,8 @@ export async function loadAllItems() {
 
     if (error || !Array.isArray(data)) {
         if (!Array.isArray(window.allItems) || window.allItems.length === 0) {
-            if (typeof handleNetworkOffline === 'function') {
-                handleNetworkOffline();
+            if (typeof globalThis.handleNetworkOffline === 'function') {
+                globalThis.handleNetworkOffline();
             } else if (grid) {
                 const rawMsg = error?.message ? String(error.message) : 'Ошибка загрузки каталога';
                 const safeErrMsg = escCardHtml(rawMsg);
@@ -271,12 +271,12 @@ export async function loadAllItems() {
             }
         });
         if (window.storage) window.storage.setJSON('nisha_history', dbHistory);
-        if (typeof renderHistory === 'function') renderHistory();
+        if (typeof globalThis.renderHistory === 'function') globalThis.renderHistory();
     }
 
     // 4. СИНХРОНИЗАЦИЯ КОРЗИНЫ
     const store = getCatalogStore();
-    const userCart = (typeof cart !== 'undefined') ? cart : (window.cart || (store ? store.getJSON('nisha_cart', []) : []));
+    const userCart = (typeof globalThis.cart !== 'undefined') ? globalThis.cart : (window.cart || (store ? store.getJSON('nisha_cart', []) : []));
     let cartChanged = false;
     const validCart = userCart.filter(cItem => {
         const cId = String(cItem?.id || cItem?.item_id || cItem).trim();
@@ -305,10 +305,10 @@ export async function loadAllItems() {
         }
     });
     if (cartChanged) {
-        if (typeof cart !== 'undefined') cart = validCart;
+        if (typeof globalThis.cart !== 'undefined') globalThis.cart = validCart;
         window.cart = validCart;
         if (store) store.setJSON('nisha_cart', validCart);
-        if (typeof updateCartUI === 'function') updateCartUI();
+        if (typeof globalThis.updateCartUI === 'function') globalThis.updateCartUI();
     }
 
     // 5. ПЕРЕРИСОВКА (Без сброса скролла, если изменились только точечные статусы/цены)
@@ -383,8 +383,8 @@ export async function syncCriticalStatuses() {
                     countEl.textContent = String(window.filteredItems.length);
                 }
                 const activeModal = getRuntimeOpenedItem();
-                if (activeModal && deletedIds.some(d => String(d) === String(activeModal.id)) && typeof closeModal === 'function') {
-                    closeModal('productModal');
+                if (activeModal && deletedIds.some(d => String(d) === String(activeModal.id)) && typeof globalThis.closeModal === 'function') {
+                    globalThis.closeModal('productModal');
                 }
                 anyCardUpdated = true;
                 if (Array.isArray(window.filteredItems) && window.filteredItems.length === 0) {
@@ -426,10 +426,10 @@ export async function syncCriticalStatuses() {
 
                     if (freshNewArrivals.length > 0) {
                         anyCardUpdated = true;
-                        if (typeof enqueueNewItemToast === 'function') {
-                            enqueueNewItemToast(freshNewArrivals);
-                        } else if (typeof showToast === 'function') {
-                            showToast(tSafe('messages.new_items_toast', 'Новые Вещи!!!'), 'success');
+                        if (typeof globalThis.enqueueNewItemToast === 'function') {
+                            globalThis.enqueueNewItemToast(freshNewArrivals);
+                        } else if (typeof globalThis.showToast === 'function') {
+                            globalThis.showToast(tSafe('messages.new_items_toast', 'Новые Вещи!!!'), 'success');
                         }
                     }
                 }
@@ -526,7 +526,7 @@ export async function syncCriticalStatuses() {
                     safelySaveCatalogToStorage(window.allItems);
                 }
                 updateSidebarCounters();
-                if (typeof renderHistory === 'function') renderHistory();
+                if (typeof globalThis.renderHistory === 'function') globalThis.renderHistory();
                 if (hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
                 applyFilters(true, true);
             } else if (anyCardUpdated) {
@@ -534,7 +534,7 @@ export async function syncCriticalStatuses() {
                     safelySaveCatalogToStorage(window.allItems);
                 }
                 updateSidebarCounters();
-                if (typeof renderHistory === 'function') renderHistory();
+                if (typeof globalThis.renderHistory === 'function') globalThis.renderHistory();
                 if (hasAction('invalidateFuseCache')) invokeAction('invalidateFuseCache');
             }
         } catch (e) {

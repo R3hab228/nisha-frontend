@@ -98,7 +98,7 @@ function notifyInvalidProposalContact(errorKey, tgUsername = '', options = {}) {
     const g = /** @type {any} */ (globalThis);
     if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
     const msg = getProposalContactErrorMessage(errorKey, tgUsername);
-    if (typeof showToast === 'function') showToast(msg, 'error');
+    if (typeof globalThis.showToast === 'function') globalThis.showToast(msg, 'error');
     if (options.focus) {
         const contactWrap = document.getElementById('propContactWrapper');
         if (contactWrap && contactWrap.style.display === 'none') {
@@ -334,7 +334,7 @@ export async function submitProposal() {
     if (window._propBargainMode || (rawMinBargain && !window._propBargainEnabled)) {
         if (typeof g.triggerHaptic === 'function') g.triggerHaptic('warning');
         const confirmMsg = tSafe('propose.err_confirm_bargain', { defaultValue: 'Подтвердите торг нажатием на галочку [ ✓ ]!' });
-        if (typeof showToast === 'function') showToast(confirmMsg, 'warning');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(confirmMsg, 'warning');
 
         const btnConfirm = document.getElementById('btnConfirmPropBargain');
         if (btnConfirm && btnConfirm.style.display !== 'none') {
@@ -350,21 +350,21 @@ export async function submitProposal() {
     if (!files.length || !nameItem || !brand || (categoryEl && !category) || !size || !desc || Number.isNaN(cond) || Number.isNaN(price) || price <= 0 || !contact) {
         if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
         const fillAllMsg = tSafe('propose.err_fill_all', 'Пожалуйста, заполните АБСОЛЮТНО ВСЕ поля!');
-        if (typeof showToast === 'function') showToast(fillAllMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(fillAllMsg, 'error');
         return;
     }
 
     if (cond < 1 || cond > 10) {
         if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
         const condMsg = tSafe('propose.err_cond_range', 'Оценка состояния от 1 до 10!');
-        if (typeof showToast === 'function') showToast(condMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(condMsg, 'error');
         return;
     }
 
     if (hasPrivateMeasurementsDodge(rawDesc) || hasPrivateMeasurementsDodge(rawName)) {
         if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
         const measurementsDmMsg = tSafe('propose.err_measurements_dm', 'Замеры в ЛС запрещены — укажите замеры цифрами прямо в описании!');
-        if (typeof showToast === 'function') showToast(measurementsDmMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(measurementsDmMsg, 'error');
         const descEl = document.getElementById('propDesc');
         if (descEl && typeof descEl.focus === 'function') descEl.focus();
         return;
@@ -377,7 +377,7 @@ export async function submitProposal() {
         if (Number.isNaN(minBargainPrice) || minBargainPrice < 100) {
             if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
             const minBargainMsg = tSafe('propose.err_bargain_min', 'Минимальная цена торга должна быть не менее 100 грн!');
-            if (typeof showToast === 'function') showToast(minBargainMsg, 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(minBargainMsg, 'error');
             if (!window._propBargainMode && typeof openPropBargainInput === 'function') openPropBargainInput();
             else if (minBargainInput) minBargainInput.focus();
             return;
@@ -385,7 +385,7 @@ export async function submitProposal() {
         if (minBargainPrice >= price) {
             if (typeof g.triggerHaptic === 'function') g.triggerHaptic('error');
             const lessPriceMsg = tSafe('propose.err_bargain_less_price', 'Минимальная цена торга должна быть меньше желаемой цены!');
-            if (typeof showToast === 'function') showToast(lessPriceMsg, 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(lessPriceMsg, 'error');
             if (!window._propBargainMode && typeof openPropBargainInput === 'function') openPropBargainInput();
             else if (minBargainInput) minBargainInput.focus();
             return;
@@ -539,7 +539,7 @@ export async function submitProposal() {
         console.error(err);
         const serverErrPref = tSafe('propose.err_server', { defaultValue: 'Сбой сервера: ' });
         const errMsg = err instanceof Error ? err.message : String(err || '');
-        if (typeof showToast === 'function') showToast(serverErrPref + errMsg, 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(serverErrPref + errMsg, 'error');
         btn.textContent = tSafe('propose.btn_retry', { defaultValue: '[ ПОВТОРИТЬ ПОПЫТКУ ]' });
         btn.style.pointerEvents = 'auto';
         btn.style.opacity = '1';

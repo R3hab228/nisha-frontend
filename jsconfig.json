@@ -10,18 +10,11 @@
     "moduleResolution": "bundler",
     "allowJs": true,
     "checkJs": true,
+    "strict": true,
     "maxNodeModuleJsDepth": 0,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": [
-    "src/**/*",
-    "js/**/*",
-    "app.js",
-    "config.js"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src/**/*", "js/**/*", "app.js", "config.js"],
+  "exclude": ["node_modules", "dist"]
 }

@@ -1,14 +1,14 @@
 // @ts-check
 // ==========================================
 // NISHA CORE — DEFERRED THIRD-PARTY ANALYTICS VENDORS
-// Асинхронная неблокирующая загрузка Plausible, PostHog, Microsoft Clarity и TikTok Pixel.
+// Асинхронная неблокирующая загрузка PostHog, Microsoft Clarity и TikTok Pixel.
 // ==========================================
 
 let _clarityLoaded = false;
 let _tiktokLoaded = false;
 
 /**
- * Загружает внешние теги Plausible и PostHog в idle-окне.
+ * Загружает внешний тег PostHog в idle-окне.
  * @param {{
  *   cfg: { scriptSrc: string, posthogKey: string, posthogHost: string },
  *   writeCachedFlags: (flagsObj: any, payloadsObj: any) => void,
@@ -18,21 +18,7 @@ let _tiktokLoaded = false;
 export function loadCoreAnalyticsScripts({ cfg, writeCachedFlags, notifyFlagListeners }) {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     try {
-        if (typeof window.plausible === 'function' && typeof window.plausible.init === 'function' && !window.plausible.o) {
-            window.plausible.init();
-        }
-
-        const hasPlausibleScript = Boolean(
-            document.querySelector('script[data-nisha-analytics="plausible"], script[src*="plausible.io/js/pa-"]')
-        );
-        if (!hasPlausibleScript) {
-            const s = document.createElement('script');
-            s.async = true;
-            s.src = cfg.scriptSrc;
-            s.setAttribute('data-nisha-analytics', 'plausible');
-            s.onerror = () => {};
-            if (document.head) document.head.appendChild(s);
-        }
+        // Plausible отключён: посещения и события считает PostHog.
 
         // Опциональная инициализация PostHog, если задан ключ в window.ENV.POSTHOG_KEY
         if (cfg.posthogKey && typeof window.posthog === 'undefined') {

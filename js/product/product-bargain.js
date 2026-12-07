@@ -51,9 +51,9 @@ export function syncBargainInputsCurrency(activeItem = getActiveOpenedItem()) {
     const minDisplayNum = isForeign && curDisplay > 1
         ? Math.min(rawMinDisplay, curDisplay - 1)
         : rawMinDisplay;
-    const minDisplayFormatted = (typeof formatPrice === 'function')
-        ? formatPrice(minOfferUah)
-        : `${minDisplayNum} ${typeof getCurrency === 'function' ? getCurrency() : 'грн'}`;
+    const minDisplayFormatted = (typeof globalThis.formatPrice === 'function')
+        ? globalThis.formatPrice(minOfferUah)
+        : `${minDisplayNum} ${typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн'}`;
     const lang = getRuntimeSiteLang();
     const defaultPh = lang === 'ru'
         ? `Минимальная ставка: ${minDisplayFormatted}`
@@ -71,7 +71,7 @@ export function syncBargainInputsCurrency(activeItem = getActiveOpenedItem()) {
 
     const priceLabelEl = document.getElementById('bargainPriceLabel');
     if (priceLabelEl) {
-        const currLabel = typeof getCurrency === 'function' ? getCurrency() : (lang === 'en' ? 'UAH' : 'грн');
+        const currLabel = typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : (lang === 'en' ? 'UAH' : 'грн');
         const labelFallback = lang === 'ru'
             ? `Ваша цена (${currLabel}):`
             : (lang === 'en' ? `Your price (${currLabel}):` : `Ваша ціна (${currLabel}):`);
@@ -81,9 +81,9 @@ export function syncBargainInputsCurrency(activeItem = getActiveOpenedItem()) {
     const bargainPriceEl = document.getElementById('bargainItemPrice');
     if (bargainPriceEl) {
         const curPrice = activeItem.price || 0;
-        bargainPriceEl.textContent = (typeof formatPrice === 'function')
-            ? formatPrice(curPrice)
-            : `${Number(curPrice).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${typeof getCurrency === 'function' ? getCurrency() : 'грн'}`;
+        bargainPriceEl.textContent = (typeof globalThis.formatPrice === 'function')
+            ? globalThis.formatPrice(curPrice)
+            : `${Number(curPrice).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн'}`;
     }
 }
 
@@ -96,9 +96,9 @@ export function openOfferPriceModal() {
 
     const rateCheck = checkClientBargainRateLimit();
     if (!rateCheck.allowed) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         const limitMsg = _t('product.offer_rate_limit', 'Максимум 2 пропозиції за 10 хвилин. Будь ласка, зачекайте ще {{min}} хв.').replace('{{min}}', String(rateCheck.remainingMin ?? ''));
-        return showToast(limitMsg, 'error');
+        return globalThis.showToast(limitMsg, 'error');
     }
 
     const modal = document.getElementById('bargainModal');
@@ -113,19 +113,19 @@ export function openOfferPriceModal() {
 
     const firstImg = (Array.isArray(activeItem.images) && activeItem.images[0]) ||
                      (Array.isArray(activeItem.thumbnails) && activeItem.thumbnails[0]) ||
-                     (typeof getOptimizedImg === 'function' ? getOptimizedImg(activeItem) : '') || '';
+                     (typeof globalThis.getOptimizedImg === 'function' ? globalThis.getOptimizedImg(activeItem) : '') || '';
 
     if (thumbEl) {
-        const safeThumb = typeof sanitizeHtmlMediaUrl === 'function' ? sanitizeHtmlMediaUrl(firstImg) : firstImg;
+        const safeThumb = typeof globalThis.sanitizeHtmlMediaUrl === 'function' ? globalThis.sanitizeHtmlMediaUrl(firstImg) : firstImg;
         if (safeThumb) thumbEl.src = safeThumb;
         thumbEl.alt = activeItem.name || 'Товар';
     }
     if (nameEl) nameEl.textContent = activeItem.name || 'Товар';
     if (priceEl) {
         const curPrice = activeItem.price || 0;
-        priceEl.textContent = (typeof formatPrice === 'function')
-            ? formatPrice(curPrice)
-            : `${Number(curPrice).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${typeof getCurrency === 'function' ? getCurrency() : 'грн'}`;
+        priceEl.textContent = (typeof globalThis.formatPrice === 'function')
+            ? globalThis.formatPrice(curPrice)
+            : `${Number(curPrice).toLocaleString('en-US', { maximumFractionDigits: 0 })} ${typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн'}`;
     }
 
     if (priceInput) {
@@ -140,8 +140,8 @@ export function openOfferPriceModal() {
         submitBtn.textContent = _t('product.offer_send_btn', '[ НАДІСЛАТИ ПРОПОЗИЦІЮ ]');
     }
 
-    if (typeof openModal === 'function') {
-        openModal('bargainModal');
+    if (typeof globalThis.openModal === 'function') {
+        globalThis.openModal('bargainModal');
     } else {
         modal.style.display = 'flex';
     }
@@ -167,8 +167,8 @@ export async function submitBargainOffer() {
     const offeredPrice = priceInput ? Number.parseInt(priceInput.value, 10) : 0;
     const validation = validateBargainSubmission(activeItem, offeredPrice);
     if (!validation.ok) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
-        showToast(validation.message || '', 'error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
+        globalThis.showToast(validation.message || '', 'error');
         if (validation.focusInput && priceInput && typeof priceInput.focus === 'function') {
             priceInput.focus();
         }
@@ -216,18 +216,18 @@ export async function submitBargainOffer() {
         recordClientBargainOffer();
         markPendingBargainLocally(activeItem.id, finalOfferedUah);
 
-        if (typeof triggerHaptic === 'function') triggerHaptic('success');
-        showToast(_t('product.offer_sent_toast', 'Пропозицію надіслано! Очікуйте відповіді продавця.'), 'success');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
+        globalThis.showToast(_t('product.offer_sent_toast', 'Пропозицію надіслано! Очікуйте відповіді продавця.'), 'success');
 
-        if (typeof closeModal === 'function') {
-            closeModal('bargainModal');
+        if (typeof globalThis.closeModal === 'function') {
+            globalThis.closeModal('bargainModal');
         } else {
             const m = document.getElementById('bargainModal');
             if (m) m.style.display = 'none';
         }
     } catch (err) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
-        showToast(resolveBargainErrorMessage(err), 'error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
+        globalThis.showToast(resolveBargainErrorMessage(err), 'error');
     } finally {
         productState.isSubmittingBargainOffer = false;
         if (submitBtn) {
@@ -333,16 +333,16 @@ export function showInlineOfferPriceInput() {
 
     const rateCheck = checkClientBargainRateLimit();
     if (!rateCheck.allowed) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
         const limitMsg = _t('product.offer_rate_limit', 'Максимум 2 пропозиції за 10 хвилин. Будь ласка, зачекайте ще {{min}} хв.').replace('{{min}}', String(rateCheck.remainingMin ?? ''));
-        showToast(limitMsg, 'error');
+        globalThis.showToast(limitMsg, 'error');
         return;
     }
 
     input.value = '';
     syncBargainInputsCurrency(activeItem);
 
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
 
     btn.style.pointerEvents = 'none';
     runInlineOfferOutTransition(btn, '-4px', () => {
@@ -363,7 +363,7 @@ export function hideInlineOfferPriceInput() {
     const input = /** @type {HTMLInputElement | null} */ (document.getElementById('inlineBargainPriceInput'));
     if (!btn || !row) return;
 
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
 
     if (input) {
         if (typeof input.blur === 'function') input.blur();
@@ -395,8 +395,8 @@ export async function submitInlineBargainOffer() {
     const offeredPrice = Number.parseInt(input.value, 10);
     const validation = validateBargainSubmission(activeItem, offeredPrice);
     if (!validation.ok) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
-        showToast(validation.message || '', 'error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
+        globalThis.showToast(validation.message || '', 'error');
         if (validation.focusInput) input.focus();
         return;
     }
@@ -408,7 +408,7 @@ export async function submitInlineBargainOffer() {
     input.disabled = true;
     const originalBtnHtml = submitBtn.innerHTML;
     submitBtn.innerHTML = '<span class="inline-btn-spinner" aria-hidden="true"></span>';
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
 
     try {
         const finalOfferedUah = validation.offeredPriceUah ?? offeredPrice;
@@ -426,22 +426,22 @@ export async function submitInlineBargainOffer() {
         }
         recordClientBargainOffer();
 
-        if (typeof triggerHaptic === 'function') triggerHaptic('success');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('success');
         submitBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green, #00ff66)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
         submitBtn.style.borderColor = 'var(--accent-green, #00ff66)';
 
-        if (typeof sleep === 'function') {
-            await sleep(220);
+        if (typeof globalThis.sleep === 'function') {
+            await globalThis.sleep(220);
         } else {
             await new Promise(resolve => setTimeout(resolve, 220));
         }
 
-        showToast(_t('product.offer_sent_toast', 'Пропозицію надіслано! Очікуйте відповіді продавця.'), 'success');
+        globalThis.showToast(_t('product.offer_sent_toast', 'Пропозицію надіслано! Очікуйте відповіді продавця.'), 'success');
         hideInlineOfferPriceInput();
         markPendingBargainLocally(activeItem.id, finalOfferedUah);
     } catch (err) {
-        if (typeof triggerHaptic === 'function') triggerHaptic('error');
-        showToast(resolveBargainErrorMessage(err), 'error');
+        if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('error');
+        globalThis.showToast(resolveBargainErrorMessage(err), 'error');
     } finally {
         productState.isSubmittingBargainOffer = false;
         submitBtn.disabled = false;
@@ -622,10 +622,10 @@ export async function syncUserBargains(options = {}) {
                         if (Number.isFinite(accNum) && accNum > 0) {
                             const origNum = Number(b.originalPrice ?? activeItem.price);
                             const safeOrig = Number.isFinite(origNum) ? origNum : 0;
-                            const rawCur = (typeof getCurrency === 'function' ? getCurrency() : 'грн').trim();
+                            const rawCur = (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн').trim();
                             const esc = (/** @type {any} */ s) => (hasAction('escapeHtml') ? invokeAction('escapeHtml', s) : String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
-                            const origFmt = (typeof formatPrice === 'function') ? esc(formatPrice(safeOrig)) : `${safeOrig} ${esc(rawCur)}`;
-                            const accFmt = (typeof formatPrice === 'function') ? esc(formatPrice(accNum)) : `${accNum} ${esc(rawCur)}`;
+                            const origFmt = (typeof globalThis.formatPrice === 'function') ? esc(globalThis.formatPrice(safeOrig)) : `${safeOrig} ${esc(rawCur)}`;
+                            const accFmt = (typeof globalThis.formatPrice === 'function') ? esc(globalThis.formatPrice(accNum)) : `${accNum} ${esc(rawCur)}`;
                             priceEl.innerHTML = `<span style="text-decoration: line-through; color: #777; font-size: 0.75em; margin-right: 8px;">${origFmt}</span><span style="color: var(--accent-yellow, #ffd700); font-weight: bold;">${accFmt}</span>`;
                         }
                     }
@@ -642,7 +642,7 @@ export async function syncUserBargains(options = {}) {
                 if (hasAction('setActiveCart')) invokeAction('setActiveCart', activeCart);
                 else if (typeof globalSetCart === 'function') globalSetCart(activeCart);
                 if (hasAction('updateCartUI')) invokeAction('updateCartUI');
-                else if (typeof updateCartUI === 'function') updateCartUI();
+                else if (typeof globalThis.updateCartUI === 'function') globalThis.updateCartUI();
             }
         }
     } catch (e) {

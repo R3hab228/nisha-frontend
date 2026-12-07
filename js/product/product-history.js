@@ -94,8 +94,8 @@ export function shareItem() {
     if (!active) return;
 
     const rawLang = (typeof window !== 'undefined' && window.currentSiteLang) || (typeof i18next !== 'undefined' ? i18next.language : 'ua');
-    const activeLang = typeof normalizeSiteLang === 'function'
-        ? normalizeSiteLang(rawLang)
+    const activeLang = typeof globalThis.normalizeSiteLang === 'function'
+        ? globalThis.normalizeSiteLang(rawLang)
         : (rawLang === 'ru' || rawLang === 'en' ? rawLang : 'ua');
     const fallbackPrefix = activeLang === 'en' ? 'Check out:' : (activeLang === 'ru' ? 'Зацени:' : 'Заціни:');
     const sharePrefix = typeof i18next !== 'undefined'
@@ -172,7 +172,7 @@ export function renderSimilarItems(item) {
             const rawSimUrl = s.thumbnails?.[0] || s.images?.[0];
             const sImg = rawSimUrl
                 ? toCDN(rawSimUrl, { isThumb: true, width: 320, quality: 80 })
-                : (typeof getOptimizedImg === 'function' ? getOptimizedImg(s, /** @type {any} */ (true)) : '');
+                : (typeof globalThis.getOptimizedImg === 'function' ? globalThis.getOptimizedImg(s, /** @type {any} */ (true)) : '');
             if (sImg && !sImg.endsWith('.mp4') && !_preloadedSimilarUrls.has(sImg)) {
                 _pendingSimilarImgUrls.push(sImg);
             }
@@ -197,18 +197,18 @@ export function renderSimilarItems(item) {
                 miniBadgeHTML = `<div style="position: absolute; top: 4px; left: 4px; z-index: 10; background: #c0c0c0; border-top: 1px solid #fff; border-left: 1px solid #fff; border-bottom: 1px solid #555; border-right: 1px solid #555; box-shadow: 1px 1px 0px #000; display: flex; align-items: center; gap: 4px; padding: 1px 4px; font-family: 'Tahoma', sans-serif; font-size: 8px; font-weight: bold; pointer-events: none;">${miniParts.join('<div style="width: 1px; height: 8px; background: #888;"></div>')}</div>`;
             }
 
-            const curr = typeof getCurrency === 'function' ? getCurrency() : 'грн';
-            const formattedSimilarPrice = (typeof formatPrice === 'function') ? formatPrice(s.price) : `${s.price} ${curr}`;
+            const curr = typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн';
+            const formattedSimilarPrice = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(s.price) : `${s.price} ${curr}`;
             let miniPriceHTML = formattedSimilarPrice;
             if (s.is_sale && s.old_price) {
-                const formattedOld = (typeof formatPrice === 'function') ? formatPrice(s.old_price, { numberOnly: true }) : s.old_price;
+                const formattedOld = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(s.old_price, { numberOnly: true }) : s.old_price;
                 miniPriceHTML = `<span style="color: #4a704a; text-decoration: line-through; font-size: 9px; margin-right: 4px;">${formattedOld}</span><span style="color: var(--accent-green);">${formattedSimilarPrice}</span>`;
             }
             const simBargain = /** @type {any} */ (s.status === 'available' ? getAcceptedBargain(s.id) : null);
             if (simBargain && simBargain.acceptedPrice) {
                 const origSimRaw = simBargain.originalPrice || s.price;
-                const origSimPrice = (typeof formatPrice === 'function') ? formatPrice(origSimRaw) : `${getEscHtml(origSimRaw)} ${curr}`;
-                const accSimPrice = (typeof formatPrice === 'function') ? formatPrice(simBargain.acceptedPrice) : `${getEscHtml(simBargain.acceptedPrice)} ${curr}`;
+                const origSimPrice = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(origSimRaw) : `${getEscHtml(origSimRaw)} ${curr}`;
+                const accSimPrice = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(simBargain.acceptedPrice) : `${getEscHtml(simBargain.acceptedPrice)} ${curr}`;
                 miniPriceHTML = `<span class="history-old-price history-old-price--bargain">${origSimPrice}</span><span class="history-current-price--bargain">${accSimPrice}</span>`;
             }
 
@@ -277,7 +277,7 @@ export function addToHistory(item) {
     const store = getStore();
     let hist = store ? store.getJSON('nisha_history', []) : [];
     hist = hist.filter((/** @type {any} */ i) => i.id !== item.id);
-    const img = (typeof getOptimizedImg === 'function' ? getOptimizedImg(item, /** @type {any} */ (true)) : '') || ((item.images && item.images.length > 0) ? item.images.at(0) : '');
+    const img = (typeof globalThis.getOptimizedImg === 'function' ? globalThis.getOptimizedImg(item, /** @type {any} */ (true)) : '') || ((item.images && item.images.length > 0) ? item.images.at(0) : '');
 
     hist.unshift({
         id: item.id,
@@ -385,7 +385,7 @@ export function renderHistory() {
         const rawHistUrl = realItem ? (realItem.thumbnails?.[0] || realItem.images?.[0] || h.img) : h.img;
         const optImg = rawHistUrl
             ? toCDN(rawHistUrl, { isThumb: true, width: 320, quality: 80 })
-            : (realItem && typeof getOptimizedImg === 'function' ? getOptimizedImg(realItem, /** @type {any} */ (true)) : '');
+            : (realItem && typeof globalThis.getOptimizedImg === 'function' ? globalThis.getOptimizedImg(realItem, /** @type {any} */ (true)) : '');
         const isVideo = optImg && optImg.endsWith('.mp4');
         const livePrice = realItem ? realItem.price : h.price;
         const liveOldPrice = realItem ? realItem.old_price : h.old_price;
@@ -395,10 +395,10 @@ export function renderHistory() {
         const liveIsHot = !!(realItem && (realItem.views_count || 0) >= 25);
 
         let finalPriceHTML = '';
-        const curr = typeof getCurrency === 'function' ? getCurrency() : 'грн';
-        const formattedHistoryPrice = (typeof formatPrice === 'function') ? formatPrice(livePrice) : `${livePrice} ${curr}`;
+        const curr = typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн';
+        const formattedHistoryPrice = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(livePrice) : `${livePrice} ${curr}`;
         if (liveIsSale && liveOldPrice) {
-            const formattedOld = (typeof formatPrice === 'function') ? formatPrice(liveOldPrice) : `${liveOldPrice} ${curr}`;
+            const formattedOld = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(liveOldPrice) : `${liveOldPrice} ${curr}`;
             finalPriceHTML = `<span style="color:#4a704a; text-decoration:line-through; font-size:10px; margin-right:4px;">${formattedOld}</span>${formattedHistoryPrice}`;
         } else {
             finalPriceHTML = formattedHistoryPrice;

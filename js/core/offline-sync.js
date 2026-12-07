@@ -5,6 +5,8 @@
 // изменения сохраняются локально и досылаются на сервер, когда сеть вернётся.
 // ==========================================
 
+import { reportSilentError } from './report-error.js';
+
 /**
  * true, если браузер точно знает, что сети нет.
  * @returns {boolean}
@@ -41,7 +43,11 @@ export function onBackOnline(fn, delayMs = 1200) {
         if (timer) clearTimeout(timer);
         timer = setTimeout(() => {
             timer = null;
-            try { fn(); } catch {}
+            try {
+                fn();
+            } catch (err) {
+                reportSilentError(err, { action: 'on_back_online_handler' });
+            }
         }, delayMs);
     };
     window.addEventListener('online', handler);

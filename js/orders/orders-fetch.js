@@ -488,7 +488,7 @@ export async function fetchMyOrders() {
         const phoneInput = /** @type {HTMLInputElement | null} */ (document.getElementById('ordersSearchPhone'));
         const phone = phoneInput ? phoneInput.value.replace(/[^\d+]/g, '') : '';
         if (!phone || phone.length < 10) {
-            const toastFn = resolveAction('showToast') || (typeof showToast === 'function' ? showToast : null);
+            const toastFn = resolveAction('showToast') || (typeof globalThis.showToast === 'function' ? globalThis.showToast : null);
             if (toastFn) {
                 const errPhoneMsg = tSafe('orders_modal.err_phone', { defaultValue: 'Введите корректный номер телефона!' });
                 toastFn(errPhoneMsg, 'error');

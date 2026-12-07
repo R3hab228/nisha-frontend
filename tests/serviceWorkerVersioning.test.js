@@ -18,12 +18,8 @@ describe('Service Worker & PWA Cache Automation', () => {
         expect(content).toContain("url.pathname.startsWith('/api/')");
     });
 
-    it('root sw.js is synchronized with public/sw.js template', () => {
-        expect(existsSync(rootSwPath)).toBe(true);
-        const rootContent = readFileSync(rootSwPath, 'utf8');
-        const publicContent = readFileSync(publicSwPath, 'utf8');
-
-        expect(rootContent).toBe(publicContent);
+    it('has no stale root sw.js copy (public/sw.js is the only source)', () => {
+        expect(existsSync(rootSwPath)).toBe(false);
     });
 
     it('dist/sw.js has __BUILD_ID__ replaced with commit hash and timestamp', () => {
@@ -35,7 +31,7 @@ describe('Service Worker & PWA Cache Automation', () => {
 
         // __BUILD_ID__ не должен оставаться сырым маркером в финальном бандле
         expect(distContent).not.toContain("'__BUILD_ID__'");
-        
+
         // Должно начинаться с префикса git хеша или 'build-'
         const match = distContent.match(/const BUILD_ID = '([^']+)'/);
         expect(match).not.toBeNull();
@@ -49,7 +45,9 @@ describe('Service Worker & PWA Cache Automation', () => {
         expect(existsSync(pwaPath)).toBe(true);
         const pwaContent = readPwaNetworkSource();
 
-        expect(pwaContent).toContain("const APP_BUILD_ID = (typeof __BUILD_ID__ !== 'undefined') ? __BUILD_ID__ : 'dev'");
+        expect(pwaContent).toContain(
+            "const APP_BUILD_ID = (typeof __BUILD_ID__ !== 'undefined') ? __BUILD_ID__ : 'dev'"
+        );
         expect(pwaContent).toContain("const APP_SW_VERSION = 'nisha-cache-' + APP_BUILD_ID");
         expect(pwaContent).toContain("const SW_SCRIPT_URL = '/sw.js?b=' + encodeURIComponent(APP_BUILD_ID)");
     });
@@ -90,7 +88,7 @@ describe('Service Worker & PWA Cache Automation', () => {
     });
 
     it('sw.js covers cdn.nisha-store.shop in isAllowedBackend, isSupabaseRestApi, and isImage', () => {
-        for (const swFile of [rootSwPath, publicSwPath]) {
+        for (const swFile of [publicSwPath]) {
             const content = readFileSync(swFile, 'utf8');
             const backendBlock = content.match(/const isAllowedBackend\s*=\s*\(([\s\S]*?)\);/);
             const restBlock = content.match(/const isSupabaseRestApi\s*=\s*\(([\s\S]*?)\)\s*&&/);
@@ -103,7 +101,7 @@ describe('Service Worker & PWA Cache Automation', () => {
     });
 
     it('sw.js defers skipWaiting until explicit SKIP_WAITING message and bypasses stale cache on reload', () => {
-        const content = readFileSync(rootSwPath, 'utf8');
+        const content = readFileSync(publicSwPath, 'utf8');
         const installBlock = content.match(/self\.addEventListener\('install',\s*event\s*=>\s*\{([\s\S]*?)\n\}\);/);
         expect(installBlock?.[1]).not.toContain('self.skipWaiting()');
         expect(content).toContain("if (event.data.type === 'SKIP_WAITING')");
@@ -119,7 +117,7 @@ describe('Service Worker & PWA Cache Automation', () => {
     });
 
     it('sw.js serves brand push icons Cache-First from persistent IMAGE_CACHE and prewarms icons in push handler', () => {
-        for (const swFile of [rootSwPath, publicSwPath]) {
+        for (const swFile of [publicSwPath]) {
             const content = readFileSync(swFile, 'utf8');
             expect(content).toContain('PUSH_ICON_URLS');
             expect(content).toContain('const isBrandIcon =');

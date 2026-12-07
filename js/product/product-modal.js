@@ -119,8 +119,8 @@ function renderTrustBadges(item) {
             const activeCode = (typeof window !== 'undefined' && typeof window.getActiveCurrencyCode === 'function')
                 ? window.getActiveCurrencyCode()
                 : 'UAH';
-            if (activeCode && activeCode !== 'UAH' && typeof formatPrice === 'function') {
-                const formattedMin = formatPrice(itemMinBargain).toUpperCase();
+            if (activeCode && activeCode !== 'UAH' && typeof globalThis.formatPrice === 'function') {
+                const formattedMin = globalThis.formatPrice(itemMinBargain).toUpperCase();
                 if (curLang.startsWith('ua') || curLang.startsWith('uk')) {
                     bargainText = `ВІД ${formattedMin}`;
                 } else if (curLang.startsWith('en')) {
@@ -374,9 +374,9 @@ export function openProductModal(item) {
     const finalPrice = isHackedActive ? Math.floor(item.price * 0.9) : item.price;
     const priceEl = document.getElementById('modalItemPrice');
     if (priceEl) {
-        priceEl.textContent = (typeof formatPrice === 'function')
-            ? formatPrice(finalPrice)
-            : (finalPrice + ' ' + (typeof getCurrency === 'function' ? getCurrency() : 'грн'));
+        priceEl.textContent = (typeof globalThis.formatPrice === 'function')
+            ? globalThis.formatPrice(finalPrice)
+            : (finalPrice + ' ' + (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн'));
     }
 
     try {
@@ -385,9 +385,9 @@ export function openProductModal(item) {
         if (acceptedData && Number.isFinite(accPriceNum) && accPriceNum > 0 && priceEl) {
             const origPriceNum = Number(acceptedData.originalPrice ?? item.price);
             const safeOrig = Number.isFinite(origPriceNum) ? origPriceNum : 0;
-            const cur = getEscHtml((typeof getCurrency === 'function' ? getCurrency() : 'грн').trim());
-            const origFmt = (typeof formatPrice === 'function') ? getEscHtml(formatPrice(safeOrig)) : `${safeOrig} ${cur}`;
-            const accFmt = (typeof formatPrice === 'function') ? getEscHtml(formatPrice(accPriceNum)) : `${accPriceNum} ${cur}`;
+            const cur = getEscHtml((typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн').trim());
+            const origFmt = (typeof globalThis.formatPrice === 'function') ? getEscHtml(globalThis.formatPrice(safeOrig)) : `${safeOrig} ${cur}`;
+            const accFmt = (typeof globalThis.formatPrice === 'function') ? getEscHtml(globalThis.formatPrice(accPriceNum)) : `${accPriceNum} ${cur}`;
             priceEl.innerHTML = `<span style="text-decoration: line-through; color: #777; font-size: 0.75em; margin-right: 8px;">${origFmt}</span><span style="color: var(--accent-yellow, #ffd700); font-weight: bold;">${accFmt}</span>`;
         }
     } catch {}
@@ -762,18 +762,18 @@ export function refreshOpenedProductModalPrices(item = getActiveOpenedItem()) {
             if (acceptedData && Number.isFinite(accPriceNum) && accPriceNum > 0) {
                 const origPriceNum = Number(acceptedData.originalPrice ?? item.price);
                 const safeOrig = Number.isFinite(origPriceNum) ? origPriceNum : 0;
-                const cur = getEscHtml((typeof getCurrency === 'function' ? getCurrency() : 'грн').trim());
-                const origFmt = (typeof formatPrice === 'function') ? getEscHtml(formatPrice(safeOrig)) : `${safeOrig} ${cur}`;
-                const accFmt = (typeof formatPrice === 'function') ? getEscHtml(formatPrice(accPriceNum)) : `${accPriceNum} ${cur}`;
+                const cur = getEscHtml((typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн').trim());
+                const origFmt = (typeof globalThis.formatPrice === 'function') ? getEscHtml(globalThis.formatPrice(safeOrig)) : `${safeOrig} ${cur}`;
+                const accFmt = (typeof globalThis.formatPrice === 'function') ? getEscHtml(globalThis.formatPrice(accPriceNum)) : `${accPriceNum} ${cur}`;
                 priceEl.innerHTML = `<span style="text-decoration: line-through; color: #777; font-size: 0.75em; margin-right: 8px;">${origFmt}</span><span style="color: var(--accent-yellow, #ffd700); font-weight: bold;">${accFmt}</span>`;
                 renderedBargain = true;
             }
         } catch {}
 
         if (!renderedBargain) {
-            priceEl.textContent = (typeof formatPrice === 'function')
-                ? formatPrice(finalPrice)
-                : (finalPrice + ' ' + (typeof getCurrency === 'function' ? getCurrency() : 'грн'));
+            priceEl.textContent = (typeof globalThis.formatPrice === 'function')
+                ? globalThis.formatPrice(finalPrice)
+                : (finalPrice + ' ' + (typeof globalThis.getCurrency === 'function' ? globalThis.getCurrency() : 'грн'));
         }
     }
 
@@ -785,8 +785,8 @@ export function refreshOpenedProductModalPrices(item = getActiveOpenedItem()) {
             const activeCode = (typeof window !== 'undefined' && typeof window.getActiveCurrencyCode === 'function')
                 ? window.getActiveCurrencyCode()
                 : 'UAH';
-            if (activeCode && activeCode !== 'UAH' && typeof formatPrice === 'function') {
-                const formattedMin = formatPrice(minRaw).toUpperCase();
+            if (activeCode && activeCode !== 'UAH' && typeof globalThis.formatPrice === 'function') {
+                const formattedMin = globalThis.formatPrice(minRaw).toUpperCase();
                 if (curLang.startsWith('ua') || curLang.startsWith('uk')) {
                     minBadge.textContent = `ВІД ${formattedMin}`;
                 } else if (curLang.startsWith('en')) {

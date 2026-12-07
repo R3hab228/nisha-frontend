@@ -17,8 +17,8 @@ let priceTimeout = null;
  * @returns {any}
  */
 export function runCatalogViewTransition(updateDom) {
-    if (typeof safeViewTransition === 'function') {
-        return safeViewTransition(updateDom);
+    if (typeof globalThis.safeViewTransition === 'function') {
+        return globalThis.safeViewTransition(updateDom);
     }
     if (hasAction('safeViewTransition')) {
         return invokeAction('safeViewTransition', updateDom);
@@ -108,7 +108,7 @@ export function updateSidebarCounters() {
             }
         }
 
-        const count = (typeof hasOwn === 'function' ? hasOwn(catCounts, catName) : Object.hasOwn(catCounts, catName)) ? catCounts[catName] : 0;
+        const count = (typeof globalThis.hasOwn === 'function' ? globalThis.hasOwn(catCounts, catName) : Object.hasOwn(catCounts, catName)) ? catCounts[catName] : 0;
         setFilterCountBadge(link, count);
 
         link.classList.remove('active-filter');
@@ -252,7 +252,7 @@ export function updatePriceUI(e) {
  * @param {{ fromBackGesture?: boolean }} [options={}]
  */
 export function toggleMobileSidebar(_e, options = {}) {
-    if (typeof triggerHaptic === 'function') triggerHaptic('light');
+    if (typeof globalThis.triggerHaptic === 'function') globalThis.triggerHaptic('light');
 
     const sidebar = /** @type {(HTMLElement & { _transitionCtrl?: AbortController | null }) | null} */ (document.querySelector('.sidebar'));
     const btn = document.getElementById('mobileFilterBtn');

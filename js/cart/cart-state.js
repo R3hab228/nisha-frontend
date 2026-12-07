@@ -154,9 +154,9 @@ export function renderPromoCodeNotice(options = {}) {
         return `<div class="promo-notice promo-notice-warning"><div class="promo-notice-header"><span class="promo-notice-icon">[!]</span><span class="promo-notice-title">${warningText}</span></div></div>`;
     }
 
-    const curSuffix = (typeof getCurrency === 'function') ? getCurrency() : ((typeof i18next !== 'undefined' && i18next.language === 'en') ? 'UAH' : 'грн');
+    const curSuffix = (typeof globalThis.getCurrency === 'function') ? globalThis.getCurrency() : ((typeof i18next !== 'undefined' && i18next.language === 'en') ? 'UAH' : 'грн');
     const safeSaved = Number(savedMoney) || 0;
-    const formattedSaved = (typeof formatPrice === 'function') ? formatPrice(safeSaved) : `${safeSaved} ${curSuffix}`;
+    const formattedSaved = (typeof globalThis.formatPrice === 'function') ? globalThis.formatPrice(safeSaved) : `${safeSaved} ${curSuffix}`;
     const codeAppliedText = t('checkout.promo_applied', 'Код активовано');
     const discountLabel = t('checkout.promo_order_discount', 'Знижка на замовлення:');
 

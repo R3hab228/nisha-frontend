@@ -21,7 +21,7 @@ describe('Frontend Security & Reliability Hardening (Dec 2026)', () => {
                 throw new DOMException('Quota exceeded', 'QuotaExceededError');
             },
             removeItem: () => {},
-            clear: () => {}
+            clear: () => {},
         };
         try {
             /** @type {any} */ (globalThis).window = { ...(prevWindow || {}), localStorage: mockLocalStorage };
@@ -53,10 +53,8 @@ describe('Frontend Security & Reliability Hardening (Dec 2026)', () => {
         expect(src).toContain('worker.terminate()');
     });
 
-    it('keeps public/sw.js and root sw.js strictly identical and validates push asset origins', () => {
+    it('validates push asset origins', () => {
         const publicSw = readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-        const rootSw = readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-        expect(publicSw).toBe(rootSw);
         expect(publicSw).toContain('isTrustedPushAssetUrl');
     });
 

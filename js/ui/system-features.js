@@ -88,7 +88,7 @@ let _pendingBroadcastIntervalId = null;
 function hasQueuedNotifications() {
     const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
     const hasPendingBargain = Boolean(
-        typeof checkPendingBargainNotification === 'function' &&
+        typeof globalThis.checkPendingBargainNotification === 'function' &&
         (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
     );
     return hasPendingBroadcast || hasPendingBargain;
@@ -98,7 +98,7 @@ function runPendingNotificationsTick() {
     if (document.hidden) return;
     const hasPendingBroadcast = Boolean(pendingBroadcastQueue);
     const hasPendingBargain = Boolean(
-        typeof checkPendingBargainNotification === 'function' &&
+        typeof globalThis.checkPendingBargainNotification === 'function' &&
         (window.pendingBargainNotification || (window.pendingBargainNotifications && window.pendingBargainNotifications.length > 0))
     );
     if (!hasPendingBroadcast && !hasPendingBargain) {
@@ -112,7 +112,7 @@ function runPendingNotificationsTick() {
         checkPendingBroadcast();
     }
     if (hasPendingBargain) {
-        checkPendingBargainNotification();
+        globalThis.checkPendingBargainNotification();
     }
     if (!hasQueuedNotifications()) {
         stopPendingBroadcastPolling();
@@ -160,8 +160,8 @@ const RULES_CONTENT_HTML = `
 </ul>
 <h3 data-i18n="rules.h2" style="color:var(--accent-green);font-family:var(--font-mono);border-bottom:1px solid #333;padding-bottom:10px;margin-top:25px">[ 2. ОФОРМЛЕНИЕ ЗАКАЗА И БРОНЬ ]</h3>
 <ul style="padding-left:20px">
-<li data-i18n="rules.p2_1" style="margin-bottom:10px">После оформления заказ получает статус <b>RESERVED</b> ровно на <b>2 часа</b> для внесения аванса или оплаты.</li>
-<li data-i18n="rules.p2_2" style="margin-bottom:10px">Если аванс <b>200 грн</b> (или полная оплата) не поступили за 2 часа, бронь аннулируется автоматически, а товар возвращается в свободную продажу.</li>
+<li data-i18n="rules.p2_1" style="margin-bottom:10px">После оформления заказ получает статус <b>RESERVED</b>: вещь закреплена за вами, пока менеджер не подтвердит аванс или оплату.</li>
+<li data-i18n="rules.p2_2" style="margin-bottom:10px">Если аванс <b>200 грн</b> (или полная оплата) не поступили, менеджер может отменить заказ, и товар вернётся в свободную продажу.</li>
 <li data-i18n="rules.p2_3" style="margin-bottom:10px">Администрация оставляет за собой право отменить заказ при отсутствии связи с покупателем или подозрении на спам/фрод.</li>
 </ul>
 <h3 data-i18n="rules.h3" style="color:var(--accent-green);font-family:var(--font-mono);border-bottom:1px solid #333;padding-bottom:10px;margin-top:25px">[ 3. ОПЛАТА И ДОСТАВКА ]</h3>
@@ -452,8 +452,8 @@ document.addEventListener('keydown', function(e) {
                 const searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById('mainSearch'));
                 if (searchInput && activeEl !== searchInput) {
                     e.preventDefault();
-                    if (hasOpenModal && typeof closeModal === 'function') {
-                        if (hasOpenModal.id === 'productModal') closeModal('productModal');
+                    if (hasOpenModal && typeof globalThis.closeModal === 'function') {
+                        if (hasOpenModal.id === 'productModal') globalThis.closeModal('productModal');
                     }
                     invokeAction('playSound', 'menu', { kind: 'ui' }); searchInput.focus();
                     searchInput.select();

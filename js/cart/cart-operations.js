@@ -122,7 +122,7 @@ export async function addToCartById(itemId, customPriceOrSize = null, options = 
         const item = catalog.find(i => String(i.id) === String(itemId));
         if (!item) return false;
         if (item.status === 'sold') {
-            if (typeof showToast === 'function') showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
             return false;
         }
 
@@ -136,15 +136,15 @@ export async function addToCartById(itemId, customPriceOrSize = null, options = 
                 updateCartUI();
                 syncCartToServer();
                 const updateMsg = tSafe('product.offer_cart_updated', 'Цену в корзине обновлено по согласованной ставке!');
-                if (typeof showToast === 'function') showToast(updateMsg, 'success');
+                if (typeof globalThis.showToast === 'function') globalThis.showToast(updateMsg, 'success');
                 return true;
             }
-            if (typeof showToast === 'function') showToast(tSafe('messages.cart_exist', 'Уже в корзине!'), 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.cart_exist', 'Уже в корзине!'), 'error');
             return false;
         }
 
-        const cartItem = (typeof deepClone === 'function')
-            ? deepClone(item)
+        const cartItem = (typeof globalThis.deepClone === 'function')
+            ? globalThis.deepClone(item)
             : ((typeof structuredClone === 'function') ? structuredClone(item) : { ...item });
 
         if (customPrice !== null && !Number.isNaN(customPrice) && customPrice > 0) {
@@ -173,8 +173,8 @@ export async function addToCartById(itemId, customPriceOrSize = null, options = 
         updateCartUI();
         if (hasAction('showCartToast')) {
             invokeAction('showCartToast', item, true, getOptimizedImg(item));
-        } else if (typeof showToast === 'function') {
-            showToast(tSafe('messages.cart_add', 'Добавлено в корзину!'), 'success', getOptimizedImg(item));
+        } else if (typeof globalThis.showToast === 'function') {
+            globalThis.showToast(tSafe('messages.cart_add', 'Добавлено в корзину!'), 'success', getOptimizedImg(item));
         }
         await syncCartToServer();
         return true;
@@ -198,7 +198,7 @@ export function addToCartWithAnimation(itemId, btnElement, event) {
     const item = catalog.find(i => String(i.id) === String(itemId));
     if (!item) return;
     if (item.status === 'sold') {
-        if (typeof showToast === 'function') showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
+        if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
         return;
     }
 
@@ -265,7 +265,7 @@ export async function addToCartFromModal() {
         const activeItem = getRuntimeOpenedItem();
         if (!activeItem) return;
         if (activeItem.status === 'sold') {
-            if (typeof showToast === 'function') showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.item_sold', 'Эта вещь уже продана!'), 'error');
             return;
         }
 
@@ -282,16 +282,16 @@ export async function addToCartFromModal() {
                 updateCartUI();
                 if (typeof g.closeModal === 'function') g.closeModal('productModal');
                 const updateMsg = tSafe('product.offer_cart_updated', 'Цену в корзине обновлено по согласованной ставке!');
-                if (typeof showToast === 'function') showToast(updateMsg, 'success');
+                if (typeof globalThis.showToast === 'function') globalThis.showToast(updateMsg, 'success');
                 syncCartToServer();
                 return;
             }
-            if (typeof showToast === 'function') showToast(tSafe('messages.cart_exist', 'Уже в корзине!'), 'error');
+            if (typeof globalThis.showToast === 'function') globalThis.showToast(tSafe('messages.cart_exist', 'Уже в корзине!'), 'error');
             return;
         }
 
-        const cartItem = (typeof deepClone === 'function')
-            ? deepClone(activeItem)
+        const cartItem = (typeof globalThis.deepClone === 'function')
+            ? globalThis.deepClone(activeItem)
             : ((typeof structuredClone === 'function') ? structuredClone(activeItem) : { ...activeItem });
         const hacked = isSiteHackedMode();
         if (hacked) {
@@ -320,8 +320,8 @@ export async function addToCartFromModal() {
         if (typeof g.closeModal === 'function') g.closeModal('productModal');
         if (hasAction('showCartToast')) {
             invokeAction('showCartToast', cartItem, true, getOptimizedImg(cartItem));
-        } else if (typeof showToast === 'function') {
-            showToast(tSafe('messages.cart_add', 'Добавлено в корзину!'), 'success');
+        } else if (typeof globalThis.showToast === 'function') {
+            globalThis.showToast(tSafe('messages.cart_add', 'Добавлено в корзину!'), 'success');
         }
         if (hasAction('warmupBackendServer')) invokeAction('warmupBackendServer');
         await syncCartToServer();
@@ -377,8 +377,8 @@ export async function removeFromCart(index, event, rowElement) {
             updateCartUI();
             if (hasAction('showCartToast')) {
                 invokeAction('showCartToast', removedItem, false, imgUrl);
-            } else if (typeof showToast === 'function') {
-                showToast(`${tSafe('messages.cart_delete', 'Удалено: ')}${removedItem.name}`, 'error', imgUrl);
+            } else if (typeof globalThis.showToast === 'function') {
+                globalThis.showToast(`${tSafe('messages.cart_delete', 'Удалено: ')}${removedItem.name}`, 'error', imgUrl);
             }
             await syncCartToServer();
         } finally {
