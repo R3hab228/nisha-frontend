@@ -363,7 +363,7 @@ describe('Broadcast poll: подключение к рассылке и тема
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-opt');
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-opt.is-mine');
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-custom-input');
-        expect(winter).toContain("url('/themes/mini-flake.svg')");
+        expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-custom-toggle::before');
         expect(read('css/lazy-broadcast-poll.css')).toContain('.broadcast-poll-custom-input');
         for (const lang of ['ru', 'ua', 'en']) {
             const tr = JSON.parse(read(`locales/${lang}.json`)).translation.broadcast_poll;
