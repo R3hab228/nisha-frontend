@@ -506,7 +506,10 @@ describe('Broadcast poll: «свой вариант»', () => {
         registerActions({ playSound, showToast });
         const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
         const poll = createCustomPoll();
-        const overlay = { style: {}, firstElementChild: { style: {} }, isConnected: true, _nishaDismiss: vi.fn() };
+        const overlay = { style: {}, firstElementChild: { style: {} }, isConnected: true, remove: vi.fn() };
+        overlay._nishaDismiss = vi.fn(() => {
+            overlay.isConnected = false;
+        });
         poll.root.closest = sel => (sel === '.terminal-modal-overlay' ? overlay : null);
         mountBroadcastPolls(poll.container);
         poll.toggle.listeners.click();
