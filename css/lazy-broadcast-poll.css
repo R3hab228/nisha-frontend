@@ -78,6 +78,8 @@
     content: '';
     flex: none;
     position: relative;
+    /* Скобки чуть выше: центр скобок совпадает с центром заглавных букв, а не с серединой строки */
+    top: -2px;
     z-index: 1;
     width: 20px;
     height: 16px;

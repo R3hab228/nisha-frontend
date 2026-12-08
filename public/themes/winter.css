@@ -670,6 +670,7 @@ html[data-theme="winter"] .broadcast-poll-custom-toggle {
 /* Маркер слева — чекбокс-скобки фильтров: пустой → со снежинкой на наведение/нажатие; у «Свой вариант» снежинка сразу */
 html[data-theme="winter"] .broadcast-poll-opt::before,
 html[data-theme="winter"] .broadcast-poll-custom-toggle::before {
+    top: -3.5px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%236b7280' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3C/svg%3E");
 }
 
