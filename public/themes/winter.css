@@ -667,9 +667,19 @@ html[data-theme="winter"] .broadcast-poll-custom-toggle {
     color: #d6d9de;
 }
 
-html[data-theme="winter"] .broadcast-poll-opt::before,
-html[data-theme="winter"] .broadcast-poll-custom-toggle::before {
+html[data-theme="winter"] .broadcast-poll-opt::before {
     color: #a99cf5;
+}
+
+/* Вместо [+] у «Свой вариант» та же мини-снежинка, что у выбранного пункта в фильтрах (маска, цвет из CSS) */
+html[data-theme="winter"] .broadcast-poll-custom-toggle::before,
+html[data-theme="winter"] .broadcast-poll.is-custom-open .broadcast-poll-custom-toggle::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-color: #a99cf5;
+    -webkit-mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
+    mask: url('/themes/mini-flake.svg') no-repeat 0 0 / 14px 14px;
 }
 
 html[data-theme="winter"] .broadcast-poll-hint {
