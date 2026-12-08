@@ -13,7 +13,7 @@ function sanitizeTerminalHtml(rawHtml) {
     if (dp && typeof dp.sanitize === 'function') {
         return dp.sanitize(str, {
             ALLOW_DATA_ATTR: false,
-            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-pswp-index', 'data-count', 'data-fallback-src', 'loading', 'decoding']
+            ADD_ATTR: ['target', 'rel', 'data-pswp-width', 'data-pswp-height', 'data-pswp-index', 'data-count', 'data-fallback-src', 'loading', 'decoding', 'data-poll-id', 'data-poll-idx']
         });
     }
     return escapeHtml(str);
@@ -71,6 +71,11 @@ export function showTerminalModal(title, htmlText, btnText, callback, options = 
     `;
 
     document.body.appendChild(overlay);
+
+    // Опрос в рассылке: интерактив и стили подключаются отдельным модулем только когда он нужен
+    if (typeof overlay.querySelector === 'function' && overlay.querySelector('.broadcast-poll')) {
+        import('./broadcast-poll.js').then((m) => m.mountBroadcastPolls(overlay)).catch(() => {});
+    }
 
     const btn = overlay.querySelector('.cart-checkout-btn') || overlay.querySelector('button');
     const modalCtrl = new AbortController();

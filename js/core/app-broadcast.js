@@ -80,15 +80,16 @@ function preloadImageWithTimeout(url, timeoutMs = 1600) {
 /**
  * @param {any} bData
  * @param {Array<{ src: string, width: number, height: number }>} [resolvedImages=[]]
+ * @param {string} [pollHtml=''] готовый блок опроса (модуль опросов грузится только для рассылок с опросом)
  */
-function buildBroadcastContent(bData, resolvedImages = []) {
+function buildBroadcastContent(bData, resolvedImages = [], pollHtml = '') {
     if (!bData) return '';
     const hasValidText = bData.message_text && typeof bData.message_text === 'string' && bData.message_text.trim() && bData.message_text.trim() !== 'null';
     const imgs = Array.isArray(resolvedImages) && resolvedImages.length > 0
         ? resolvedImages
         : resolveBroadcastImageList(bData).map((p) => ({ src: p.primary || p.fallback, width: 1200, height: 1200 }));
     const validImgs = imgs.filter((it) => it && it.src).slice(0, 3);
-    if (!hasValidText && validImgs.length === 0) return '';
+    if (!hasValidText && validImgs.length === 0 && !pollHtml) return '';
 
     let html = '';
     if (validImgs.length > 0) {
@@ -106,7 +107,7 @@ function buildBroadcastContent(bData, resolvedImages = []) {
             : (/** @type {string} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
         html += `<div style="font-size:14px; line-height:1.5;">${escFn(bData.message_text).replaceAll('\n', '<br>')}</div>`;
     }
-    return html;
+    return html + pollHtml;
 }
 
 /**
@@ -154,7 +155,17 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
             return { src: pair.primary || pair.fallback, width: 1200, height: 1200 };
         }));
 
-        const broadcastContent = buildBroadcastContent(bData, resolvedImages);
+        // Опрос: модуль и стили грузим до показа окна, чтобы кнопки не мигали без оформления
+        let pollHtml = '';
+        if (Array.isArray(bData.poll_options)) {
+            try {
+                const pollMod = await import('./broadcast-poll.js');
+                await pollMod.ensurePollStyles();
+                pollHtml = pollMod.buildPollHtml(bData);
+            } catch {}
+        }
+
+        const broadcastContent = buildBroadcastContent(bData, resolvedImages, pollHtml);
         const markAsSeen = createMarkBroadcastSeen(bData.id);
         if (!broadcastContent) {
             markAsSeen();
@@ -194,11 +205,16 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
         _lastBroadcastCheckAt = now;
         _isCheckingBroadcast = true;
         try {
-            const { data: broadcasts, error: broadcastErr } = await sb
+            const fetchLatest = (/** @type {string} */ columns) => sb
                 .from('site_broadcasts')
-                .select('id, message_text, image_url, image_urls')
+                .select(columns)
                 .order('created_at', { ascending: false })
                 .limit(1);
+            let { data: broadcasts, error: broadcastErr } = await fetchLatest('id, message_text, image_url, image_urls, poll_options');
+            // Колонка poll_options появляется после миграции в базе: до неё рассылки должны работать как раньше
+            if (broadcastErr && /poll_options/i.test(String(broadcastErr.message || ''))) {
+                ({ data: broadcasts, error: broadcastErr } = await fetchLatest('id, message_text, image_url, image_urls'));
+            }
             if (broadcastErr) {
                 console.warn('Ошибка загрузки рассылки', broadcastErr);
                 return;
