@@ -253,8 +253,11 @@ export function mountBroadcastPolls(container) {
                 })
             )
                 .then(res => {
-                    if (res && res.success && Number.isInteger(res.myVote) && Array.isArray(res.counts))
+                    if (busy || root.classList.contains('is-voted')) return;
+                    if (res && res.success && Number.isInteger(res.myVote) && Array.isArray(res.counts)) {
                         renderResults(root, res);
+                        closePollModalSmoothly(root, { celebrate: false });
+                    }
                 })
                 .catch(() => {});
         }
