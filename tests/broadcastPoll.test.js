@@ -293,6 +293,8 @@ describe('Broadcast poll: звук, тост и плавное закрытие'
         const poll = createPollRoot();
         const { overlay } = attachOverlay(poll);
         mountBroadcastPolls(poll.container);
+        // Сначала даём ответу сервера дойти до обработчика (он ставит таймер), потом перематываем время
+        await vi.advanceTimersByTimeAsync(0);
         await vi.advanceTimersByTimeAsync(2000);
         expect(overlay._nishaDismiss).toHaveBeenCalledTimes(1);
         expect(showToast).not.toHaveBeenCalled();
