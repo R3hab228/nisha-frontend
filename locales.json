@@ -736,11 +736,12 @@
         "total": "Усього голосів: {{count}}",
         "error": "Не вдалося надіслати голос. Спробуй ще раз.",
         "thanks": "Дякуємо за голос :)",
-        "custom_btn": "✍ Свій варіант",
+        "custom_btn": "Свій варіант",
         "custom_placeholder": "Напиши свій варіант…",
         "custom_send": "НАДІСЛАТИ",
         "custom_sent": "Твою відповідь надіслано",
-        "custom_error": "Не вдалося надіслати. Потрібно від 2 до 120 символів, без посилань."
+        "custom_error": "Не вдалося надіслати. Потрібно від 2 до 120 символів, без посилань.",
+        "hint": "Натисни на варіант, щоб проголосувати"
       }
     }
   },
@@ -1481,11 +1482,12 @@
         "total": "Всего голосов: {{count}}",
         "error": "Не удалось отправить голос. Попробуй ещё раз.",
         "thanks": "Спасибо за голос :)",
-        "custom_btn": "✍ Свой вариант",
+        "custom_btn": "Свой вариант",
         "custom_placeholder": "Напиши свой вариант…",
         "custom_send": "ОТПРАВИТЬ",
         "custom_sent": "Твой ответ отправлен",
-        "custom_error": "Не получилось отправить. Нужно от 2 до 120 символов, без ссылок."
+        "custom_error": "Не получилось отправить. Нужно от 2 до 120 символов, без ссылок.",
+        "hint": "Нажми на вариант, чтобы проголосовать"
       }
     }
   },
@@ -2226,11 +2228,12 @@
         "total": "Total votes: {{count}}",
         "error": "Could not send your vote. Please try again.",
         "thanks": "Thanks for your vote :)",
-        "custom_btn": "✍ Your own option",
+        "custom_btn": "Your own option",
         "custom_placeholder": "Write your own option…",
         "custom_send": "SEND",
         "custom_sent": "Your answer was sent",
-        "custom_error": "Could not send. Use 2 to 120 characters, no links."
+        "custom_error": "Could not send. Use 2 to 120 characters, no links.",
+        "hint": "Tap an option to vote"
       }
     }
   }

@@ -90,10 +90,10 @@ export function isPollCustomEnabled() {
  * @returns {string}
  */
 function buildCustomHtml() {
-    const btn = tSafe('broadcast_poll.custom_btn', '✍ Свой вариант');
+    const btn = tSafe('broadcast_poll.custom_btn', 'Свой вариант');
     const placeholder = tSafe('broadcast_poll.custom_placeholder', 'Напиши свой вариант…');
     const send = tSafe('broadcast_poll.custom_send', 'ОТПРАВИТЬ');
-    return `<div class="broadcast-poll-custom"><button type="button" class="broadcast-poll-custom-toggle" aria-expanded="false">${escapeHtml(btn)}</button><form class="broadcast-poll-custom-form" hidden><textarea class="broadcast-poll-custom-input" rows="2" maxlength="${CUSTOM_MAX}" autocomplete="off" aria-label="${escapeHtml(btn)}" placeholder="${escapeHtml(placeholder)}"></textarea><div class="broadcast-poll-custom-row"><span class="broadcast-poll-custom-count">0/${CUSTOM_MAX}</span><button type="submit" class="broadcast-poll-custom-send" disabled>${escapeHtml(send)}</button></div></form></div>`;
+    return `<div class="broadcast-poll-custom"><button type="button" class="broadcast-poll-custom-toggle" aria-expanded="false">${escapeHtml(btn)}</button><form class="broadcast-poll-custom-form" hidden><textarea class="broadcast-poll-custom-input" rows="2" maxlength="${CUSTOM_MAX}" autocomplete="off" aria-label="${escapeHtml(btn)}" placeholder="${escapeHtml(placeholder)}"></textarea><div class="broadcast-poll-custom-row"><span class="broadcast-poll-custom-count">0/${CUSTOM_MAX}</span><button type="submit" class="broadcast-poll-custom-send cart-checkout-btn btn-target" disabled>${escapeHtml(send)}</button></div></form></div>`;
 }
 
 /**
@@ -112,8 +112,9 @@ export function buildPollHtml(bData) {
         )
         .join('');
     const title = tSafe('broadcast_poll.title', 'ОПРОС');
+    const hint = tSafe('broadcast_poll.hint', 'Нажми на вариант, чтобы проголосовать');
     const custom = bData.allow_custom === true && isPollCustomEnabled() ? buildCustomHtml() : '';
-    return `<div class="broadcast-poll" data-poll-id="${escapeHtml(id)}"><div class="broadcast-poll-head">▸ ${escapeHtml(title)}</div><div class="broadcast-poll-options" role="group">${buttons}</div>${custom}<div class="broadcast-poll-status" role="status" aria-live="polite"></div></div>`;
+    return `<div class="broadcast-poll" data-poll-id="${escapeHtml(id)}"><div class="broadcast-poll-head">▸ ${escapeHtml(title)}</div><div class="broadcast-poll-hint">${escapeHtml(hint)}</div><div class="broadcast-poll-options" role="group">${buttons}</div>${custom}<div class="broadcast-poll-status" role="status" aria-live="polite"></div></div>`;
 }
 
 /**

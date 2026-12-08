@@ -373,6 +373,7 @@ describe('Broadcast poll: подключение к рассылке и тема
                 'custom_send',
                 'custom_sent',
                 'error',
+                'hint',
                 'thanks',
                 'title',
                 'total',

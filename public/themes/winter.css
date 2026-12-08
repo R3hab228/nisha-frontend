@@ -614,7 +614,7 @@ html[data-theme="winter"] .broadcast-poll-head {
 
 html[data-theme="winter"] .broadcast-poll-opt {
     background: #0b0b0d;
-    border-color: #2b2f36;
+    border-color: #3a3f48;
     border-radius: 0;
     color: #d6d9de;
 }
@@ -662,8 +662,17 @@ html[data-theme="winter"] .broadcast-poll-status.is-error {
 /* «Свой вариант» в опросе: тот же графит и лаванда, что у кнопок вариантов */
 html[data-theme="winter"] .broadcast-poll-custom-toggle {
     background: #0b0b0d;
-    border-color: #2b2f36;
+    border-color: #3a3f48;
     border-radius: 0;
+    color: #d6d9de;
+}
+
+html[data-theme="winter"] .broadcast-poll-opt::before,
+html[data-theme="winter"] .broadcast-poll-custom-toggle::before {
+    color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-hint {
     color: #8a8f98;
 }
 
@@ -699,14 +708,6 @@ html[data-theme="winter"] .broadcast-poll-custom-input::placeholder {
 html[data-theme="winter"] .broadcast-poll-custom-count {
     color: #5f6570;
 }
-
-html[data-theme="winter"] .broadcast-poll-custom-send {
-    background: #332c5e;
-    border-color: #a99cf5;
-    border-radius: 0;
-    color: #fff;
-}
-
 /* ---------- PWA «Установить приложение»: снеговик с телефоном вместо разделителя ---------- */
 html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider {
     display: block !important;

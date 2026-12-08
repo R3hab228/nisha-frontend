@@ -5,6 +5,7 @@
    ========================================== */
 
 .broadcast-poll {
+    text-align: left;
     margin-top: 16px;
     padding-top: 14px;
     border-top: 1px dashed #333;
@@ -17,6 +18,17 @@
     font-weight: bold;
     letter-spacing: 0.08em;
     color: var(--accent-green);
+}
+
+.broadcast-poll-hint {
+    margin: -4px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #888;
+}
+
+.broadcast-poll.is-voted .broadcast-poll-hint {
+    display: none;
 }
 
 .broadcast-poll-options {
@@ -35,9 +47,9 @@
     min-height: 46px;
     padding: 10px 12px;
     overflow: hidden;
-    background: #0a0a0a;
+    background: #111;
     color: #ddd;
-    border: 1px solid #444;
+    border: 1px solid #666;
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.3;
@@ -58,6 +70,34 @@
         color: #fff;
         background: rgba(0, 255, 0, 0.06);
     }
+}
+
+/* Маркер [ ] слева: видно, что вариант можно нажать (на наведение превращается в [x]) */
+.broadcast-poll-opt::before,
+.broadcast-poll-custom-toggle::before {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    font-weight: bold;
+    color: var(--accent-green);
+}
+
+.broadcast-poll-opt::before {
+    content: '[ ]';
+}
+
+.broadcast-poll-custom-toggle::before {
+    content: '[+]';
+}
+
+@media (hover: hover) {
+    .broadcast-poll-opt:hover:not(:disabled)::before {
+        content: '[x]';
+    }
+}
+
+.broadcast-poll.is-voted .broadcast-poll-opt::before {
+    display: none;
 }
 
 .broadcast-poll-opt:active:not(:disabled) {
@@ -86,6 +126,7 @@
 }
 
 .broadcast-poll-label {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -141,16 +182,18 @@
 .broadcast-poll-custom-toggle {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 10px;
     width: 100%;
     min-height: 46px;
     padding: 10px 12px;
-    background: transparent;
-    color: #aaa;
-    border: 1px dashed #555;
+    background: #111;
+    color: #ddd;
+    border: 1px dashed #666;
     font-family: var(--font-mono);
-    font-size: 13px;
-    letter-spacing: 0.04em;
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -170,6 +213,10 @@
     border-style: solid;
     border-color: var(--accent-green);
     color: #fff;
+}
+
+.broadcast-poll.is-custom-open .broadcast-poll-custom-toggle::before {
+    content: '[–]';
 }
 
 .broadcast-poll-custom-toggle:focus-visible,
@@ -224,31 +271,19 @@
 }
 
 .broadcast-poll-custom-send {
-    min-width: 120px;
+    min-width: 140px;
     min-height: 44px;
-    padding: 8px 16px;
-    background: var(--accent-green);
-    color: #000;
-    border: 1px solid var(--accent-green);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: bold;
-    letter-spacing: 0.06em;
-    cursor: pointer;
+    padding: 8px 18px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition:
-        opacity 0.15s ease,
-        transform 0.1s ease;
-}
-
-.broadcast-poll-custom-send:active:not(:disabled) {
-    transform: translate(1px, 1px);
 }
 
 .broadcast-poll-custom-send:disabled {
     opacity: 0.35;
     cursor: default;
+    filter: none;
 }
 
 .broadcast-poll.is-busy .broadcast-poll-custom {
