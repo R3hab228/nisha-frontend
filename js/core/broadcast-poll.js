@@ -348,7 +348,11 @@ function mountCustomAnswer(root, ctx) {
                 }
             })
             .catch(fail)
-            .finally(() => ctx.setBusy(false));
+            .finally(() => {
+                ctx.setBusy(false);
+                // После ошибки кнопка должна снова стать доступной (fail выполняется, пока busy ещё true)
+                sync();
+            });
     });
 }
 
