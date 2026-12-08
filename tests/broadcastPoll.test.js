@@ -426,7 +426,10 @@ function createCustomPoll() {
 
 describe('Broadcast poll: «свой вариант»', () => {
     beforeEach(() => {
+        vi.resetModules();
         vi.useFakeTimers();
+        vi.stubGlobal('document', { createElement: () => createFakeEl() });
+        vi.stubGlobal('clientFingerprint', 'fp_device_0001');
     });
     afterEach(() => {
         vi.useRealTimers();
