@@ -11,6 +11,10 @@ import { getRuntimeApiClient, getRuntimeFingerprint, getRuntimeStorage, tSafe } 
 const MAX_OPTIONS = 6;
 const MAX_OPTION_LEN = 60;
 const VISITOR_ID_KEY = 'nisha_visitor_id';
+/** Локальный флаг: пока он не включён, «свой вариант» в опросе видит только тот, кто его включил (?pollCustom=1) */
+export const POLL_CUSTOM_FLAG_KEY = 'nisha_poll_custom';
+const CUSTOM_MIN = 2;
+export const CUSTOM_MAX = 120;
 /** Сколько показываем результаты после голоса и как долго окно гаснет */
 const RESULTS_HOLD_MS = 1400;
 const ALREADY_VOTED_HOLD_MS = 800;
@@ -63,6 +67,36 @@ export function getPollOptions(bData) {
 }
 
 /**
+ * Включён ли «свой вариант» на этом устройстве. Ссылка с ?pollCustom=1 включает, ?pollCustom=0 выключает.
+ * @returns {boolean}
+ */
+export function isPollCustomEnabled() {
+    const store = getRuntimeStorage();
+    try {
+        const search = typeof location !== 'undefined' ? String(location.search || '') : '';
+        const param = search ? new URLSearchParams(search).get('pollCustom') : null;
+        if (param === '1' && store) store.set(POLL_CUSTOM_FLAG_KEY, '1');
+        if (param === '0' && store && typeof store.remove === 'function') store.remove(POLL_CUSTOM_FLAG_KEY);
+        if (param === '1') return true;
+        if (param === '0') return false;
+        return Boolean(store && store.get(POLL_CUSTOM_FLAG_KEY) === '1');
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Блок «Свой вариант»: кнопка раскрывает поле ввода. Показывается, если опрос это разрешает и флаг включён.
+ * @returns {string}
+ */
+function buildCustomHtml() {
+    const btn = tSafe('broadcast_poll.custom_btn', '✍ Свой вариант');
+    const placeholder = tSafe('broadcast_poll.custom_placeholder', 'Напиши свой вариант…');
+    const send = tSafe('broadcast_poll.custom_send', 'ОТПРАВИТЬ');
+    return `<div class="broadcast-poll-custom"><button type="button" class="broadcast-poll-custom-toggle" aria-expanded="false">${escapeHtml(btn)}</button><form class="broadcast-poll-custom-form" hidden><textarea class="broadcast-poll-custom-input" rows="2" maxlength="${CUSTOM_MAX}" autocomplete="off" aria-label="${escapeHtml(btn)}" placeholder="${escapeHtml(placeholder)}"></textarea><div class="broadcast-poll-custom-row"><span class="broadcast-poll-custom-count">0/${CUSTOM_MAX}</span><button type="submit" class="broadcast-poll-custom-send" disabled>${escapeHtml(send)}</button></div></form></div>`;
+}
+
+/**
  * Каркас опроса для окна рассылки: кнопки вариантов, интерактив подключает mountBroadcastPolls.
  * @param {any} bData
  * @returns {string}
@@ -78,7 +112,8 @@ export function buildPollHtml(bData) {
         )
         .join('');
     const title = tSafe('broadcast_poll.title', 'ОПРОС');
-    return `<div class="broadcast-poll" data-poll-id="${escapeHtml(id)}"><div class="broadcast-poll-head">▸ ${escapeHtml(title)}</div><div class="broadcast-poll-options" role="group">${buttons}</div><div class="broadcast-poll-status" role="status" aria-live="polite"></div></div>`;
+    const custom = bData.allow_custom === true && isPollCustomEnabled() ? buildCustomHtml() : '';
+    return `<div class="broadcast-poll" data-poll-id="${escapeHtml(id)}"><div class="broadcast-poll-head">▸ ${escapeHtml(title)}</div><div class="broadcast-poll-options" role="group">${buttons}</div>${custom}<div class="broadcast-poll-status" role="status" aria-live="polite"></div></div>`;
 }
 
 /**
@@ -107,7 +142,7 @@ export function getPollViewerId() {
 /**
  * Рисует результаты на месте кнопок: процент, полоса, отметка выбора.
  * @param {HTMLElement} root
- * @param {{ counts: number[], total: number, myVote: number | null }} data
+ * @param {{ counts: number[], total: number, myVote: number | null, myCustom?: boolean }} data
  */
 function renderResults(root, data) {
     const total = Math.max(0, Number(data.total) || 0);
@@ -151,7 +186,9 @@ function renderResults(root, data) {
         status.classList.remove('is-error');
         const totalText = tSafe('broadcast_poll.total', { count: total, defaultValue: `Всего голосов: ${total}` });
         const votedText = tSafe('broadcast_poll.voted', 'Твой голос учтён');
-        status.textContent = data.myVote !== null ? `${votedText} · ${totalText}` : totalText;
+        const customText = tSafe('broadcast_poll.custom_sent', 'Твой ответ отправлен');
+        if (data.myCustom === true) status.textContent = `${customText} · ${totalText}`;
+        else status.textContent = data.myVote !== null ? `${votedText} · ${totalText}` : totalText;
     }
 }
 
@@ -229,6 +266,93 @@ function closePollModalSmoothly(root, { celebrate }) {
 }
 
 /**
+ * «Свой вариант»: кнопка раскрывает поле, ответ уходит на бэкенд и читает его только админ в боте.
+ * @param {HTMLElement} root
+ * @param {{ pollId: string, viewerId: string, isBusy: () => boolean, setBusy: (v: boolean) => void }} ctx
+ */
+function mountCustomAnswer(root, ctx) {
+    const toggle = /** @type {HTMLButtonElement | null} */ (root.querySelector('.broadcast-poll-custom-toggle'));
+    const form = /** @type {HTMLFormElement | null} */ (root.querySelector('.broadcast-poll-custom-form'));
+    const input = /** @type {HTMLTextAreaElement | null} */ (root.querySelector('.broadcast-poll-custom-input'));
+    const send = /** @type {HTMLButtonElement | null} */ (root.querySelector('.broadcast-poll-custom-send'));
+    const counter = /** @type {HTMLElement | null} */ (root.querySelector('.broadcast-poll-custom-count'));
+    if (!toggle || !form || !input || !send) return;
+
+    const cleanText = () => input.value.replace(/\s+/g, ' ').trim();
+    const sync = () => {
+        const len = Array.from(input.value).length;
+        if (counter) counter.textContent = `${len}/${CUSTOM_MAX}`;
+        send.disabled = Array.from(cleanText()).length < CUSTOM_MIN || ctx.isBusy();
+    };
+
+    toggle.addEventListener('click', () => {
+        if (ctx.isBusy() || root.classList.contains('is-voted')) return;
+        const open = Boolean(form.hidden);
+        form.hidden = !open;
+        root.classList.toggle('is-custom-open', Boolean(open));
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            sync();
+            try {
+                input.focus({ preventScroll: false });
+            } catch {}
+        }
+    });
+    input.addEventListener('input', sync);
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const text = cleanText();
+        if (ctx.isBusy() || root.classList.contains('is-voted') || Array.from(text).length < CUSTOM_MIN) return;
+        const client = getRuntimeApiClient();
+        const fail = () => {
+            root.classList.remove('is-busy');
+            showError(
+                root,
+                tSafe('broadcast_poll.custom_error', 'Не получилось отправить. Нужно от 2 до 120 символов, без ссылок.')
+            );
+            sync();
+        };
+        if (!client) {
+            fail();
+            return;
+        }
+        ctx.setBusy(true);
+        root.classList.add('is-busy');
+        send.disabled = true;
+        const status = /** @type {HTMLElement | null} */ (root.querySelector('.broadcast-poll-status'));
+        if (status) {
+            status.classList.remove('is-error');
+            status.textContent = '';
+        }
+        Promise.resolve(
+            client.post(
+                '/api/broadcast-poll/custom',
+                { broadcastId: ctx.pollId, text, viewerId: ctx.viewerId },
+                { timeout: 10000, retries: 0 }
+            )
+        )
+            .then(res => {
+                if (res && res.success && Array.isArray(res.counts)) {
+                    // Если зритель уже отвечал раньше, сервер вернёт его прежний выбор: показываем его без тоста
+                    const fresh = res.myCustom === true && !Number.isInteger(res.myVote);
+                    renderResults(root, { ...res, myCustom: res.myCustom === true });
+                    if (fresh) {
+                        celebrateVote();
+                        closePollModalSmoothly(root, { celebrate: true });
+                    } else {
+                        closePollModalSmoothly(root, { celebrate: false });
+                    }
+                } else {
+                    throw new Error('bad poll response');
+                }
+            })
+            .catch(fail)
+            .finally(() => ctx.setBusy(false));
+    });
+}
+
+/**
  * Подключает голосование ко всем опросам внутри окна рассылки.
  * @param {ParentNode} container
  */
@@ -254,13 +378,25 @@ export function mountBroadcastPolls(container) {
             )
                 .then(res => {
                     if (busy || root.classList.contains('is-voted')) return;
-                    if (res && res.success && Number.isInteger(res.myVote) && Array.isArray(res.counts)) {
+                    if (!res || !res.success) return;
+                    // Сервер главный: если «свой вариант» там выключен, убираем его из окна
+                    if (res.allowCustom !== true) root.querySelector('.broadcast-poll-custom')?.remove();
+                    if ((Number.isInteger(res.myVote) || res.myCustom === true) && Array.isArray(res.counts)) {
                         renderResults(root, res);
                         closePollModalSmoothly(root, { celebrate: false });
                     }
                 })
                 .catch(() => {});
         }
+
+        mountCustomAnswer(root, {
+            pollId,
+            viewerId,
+            isBusy: () => busy,
+            setBusy: v => {
+                busy = v;
+            },
+        });
 
         root.addEventListener('click', e => {
             const target = /** @type {Element | null} */ (e.target);

@@ -128,9 +128,140 @@
     color: var(--accent-red, #ff4d4d);
 }
 
+/* ---------- «Свой вариант»: кнопка раскрывает поле, ответ читает только админ ---------- */
+.broadcast-poll-custom {
+    margin-top: 10px;
+    transition: opacity 0.25s ease;
+}
+
+.broadcast-poll.is-voted .broadcast-poll-custom {
+    display: none;
+}
+
+.broadcast-poll-custom-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    background: transparent;
+    color: #aaa;
+    border: 1px dashed #555;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+@media (hover: hover) {
+    .broadcast-poll-custom-toggle:hover {
+        border-color: var(--accent-green);
+        color: #fff;
+    }
+}
+
+.broadcast-poll.is-custom-open .broadcast-poll-custom-toggle {
+    border-style: solid;
+    border-color: var(--accent-green);
+    color: #fff;
+}
+
+.broadcast-poll-custom-toggle:focus-visible,
+.broadcast-poll-custom-send:focus-visible,
+.broadcast-poll-custom-input:focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+}
+
+.broadcast-poll-custom-form {
+    margin-top: 8px;
+}
+
+.broadcast-poll-custom-form[hidden] {
+    display: none;
+}
+
+.broadcast-poll-custom-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px;
+    resize: none;
+    background: #0a0a0a;
+    color: #eee;
+    border: 1px solid #444;
+    border-radius: 0;
+    /* 16px: iOS не приближает страницу при фокусе */
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.broadcast-poll-custom-input::placeholder {
+    color: #777;
+}
+
+.broadcast-poll-custom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.broadcast-poll-custom-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #777;
+}
+
+.broadcast-poll-custom-send {
+    min-width: 120px;
+    min-height: 44px;
+    padding: 8px 16px;
+    background: var(--accent-green);
+    color: #000;
+    border: 1px solid var(--accent-green);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        opacity 0.15s ease,
+        transform 0.1s ease;
+}
+
+.broadcast-poll-custom-send:active:not(:disabled) {
+    transform: translate(1px, 1px);
+}
+
+.broadcast-poll-custom-send:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.broadcast-poll.is-busy .broadcast-poll-custom {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .broadcast-poll-opt,
-    .broadcast-poll-fill {
+    .broadcast-poll-fill,
+    .broadcast-poll-custom,
+    .broadcast-poll-custom-toggle,
+    .broadcast-poll-custom-send {
         transition: none;
     }
 }

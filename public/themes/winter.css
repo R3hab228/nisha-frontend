@@ -659,6 +659,54 @@ html[data-theme="winter"] .broadcast-poll-status.is-error {
     color: #ff4d6d;
 }
 
+/* «Свой вариант» в опросе: тот же графит и лаванда, что у кнопок вариантов */
+html[data-theme="winter"] .broadcast-poll-custom-toggle {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+    border-radius: 0;
+    color: #8a8f98;
+}
+
+@media (hover: hover) {
+    html[data-theme="winter"] .broadcast-poll-custom-toggle:hover {
+        border-color: #a99cf5;
+        color: #fff;
+    }
+}
+
+html[data-theme="winter"] .broadcast-poll.is-custom-open .broadcast-poll-custom-toggle {
+    border-color: #a99cf5;
+    color: #c9c0ff;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-toggle:focus-visible,
+html[data-theme="winter"] .broadcast-poll-custom-send:focus-visible,
+html[data-theme="winter"] .broadcast-poll-custom-input:focus-visible {
+    outline-color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-input {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+    border-radius: 0;
+    color: #d6d9de;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-input::placeholder {
+    color: #5f6570;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-count {
+    color: #5f6570;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-send {
+    background: #332c5e;
+    border-color: #a99cf5;
+    border-radius: 0;
+    color: #fff;
+}
+
 /* ---------- PWA «Установить приложение»: снеговик с телефоном вместо разделителя ---------- */
 html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider {
     display: block !important;

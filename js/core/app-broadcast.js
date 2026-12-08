@@ -213,10 +213,19 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
                 .select(columns)
                 .order('created_at', { ascending: false })
                 .limit(1);
-            let { data: broadcasts, error: broadcastErr } = await fetchLatest('id, message_text, image_url, image_urls, poll_options');
-            // Колонка poll_options появляется после миграции в базе: до неё рассылки должны работать как раньше
-            if (broadcastErr && /poll_options/i.test(String(broadcastErr.message || ''))) {
-                ({ data: broadcasts, error: broadcastErr } = await fetchLatest('id, message_text, image_url, image_urls'));
+            // Колонки poll_options и allow_custom появляются миграциями в базе: до них рассылки работают как раньше
+            const columnSets = [
+                'id, message_text, image_url, image_urls, poll_options, allow_custom',
+                'id, message_text, image_url, image_urls, poll_options',
+                'id, message_text, image_url, image_urls'
+            ];
+            /** @type {any} */
+            let broadcasts = null;
+            /** @type {any} */
+            let broadcastErr = null;
+            for (const columns of columnSets) {
+                ({ data: broadcasts, error: broadcastErr } = await fetchLatest(columns));
+                if (!broadcastErr || !/poll_options|allow_custom/i.test(String(broadcastErr.message || ''))) break;
             }
             if (broadcastErr) {
                 console.warn('Ошибка загрузки рассылки', broadcastErr);

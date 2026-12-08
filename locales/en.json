@@ -734,7 +734,12 @@
       "voted": "Your vote is counted",
       "total": "Total votes: {{count}}",
       "error": "Could not send your vote. Please try again.",
-      "thanks": "Thanks for your vote :)"
+      "thanks": "Thanks for your vote :)",
+      "custom_btn": "✍ Your own option",
+      "custom_placeholder": "Write your own option…",
+      "custom_send": "SEND",
+      "custom_sent": "Your answer was sent",
+      "custom_error": "Could not send. Use 2 to 120 characters, no links."
     }
   }
 }
