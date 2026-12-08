@@ -5,11 +5,16 @@
 // Голос и результаты идут через бэкенд (/api/broadcast-poll): один голос на аккаунт или устройство.
 // ==========================================
 
+import { hasAction, invokeAction } from './action-registry.js';
 import { getRuntimeApiClient, getRuntimeFingerprint, getRuntimeStorage, tSafe } from './runtime-env.js';
 
 const MAX_OPTIONS = 6;
 const MAX_OPTION_LEN = 60;
 const VISITOR_ID_KEY = 'nisha_visitor_id';
+/** Сколько показываем результаты после голоса и как долго окно гаснет */
+const RESULTS_HOLD_MS = 1400;
+const ALREADY_VOTED_HOLD_MS = 800;
+const FADE_OUT_MS = 480;
 
 /** @type {Promise<void> | null} */
 let stylesPromise = null;
@@ -161,6 +166,68 @@ function showError(root, message) {
     status.textContent = message;
 }
 
+/** @returns {boolean} */
+function prefersReducedMotion() {
+    try {
+        return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+        return false;
+    }
+}
+
+/** Звук успешного голоса и тост «Спасибо за голос» */
+function celebrateVote() {
+    try {
+        if (hasAction('playSound')) invokeAction('playSound', 'chimes', { kind: 'success' });
+    } catch {}
+}
+
+function showThanksToast() {
+    const message = tSafe('broadcast_poll.thanks', 'Спасибо за голос :)');
+    try {
+        const toastFn =
+            typeof window !== 'undefined' && typeof window.showToast === 'function'
+                ? window.showToast
+                : hasAction('showToast')
+                  ? (/** @type {any[]} */ ...args) => invokeAction('showToast', ...args)
+                  : null;
+        if (toastFn) toastFn(message, 'success');
+    } catch {}
+}
+
+/**
+ * Даёт секунду посмотреть результаты, затем плавно гасит окно рассылки и закрывает его
+ * (закрытие отмечает рассылку просмотренной). Тост появляется, пока окно гаснет.
+ * @param {HTMLElement} root
+ * @param {{ celebrate: boolean }} opts
+ */
+function closePollModalSmoothly(root, { celebrate }) {
+    const overlay = /** @type {any} */ (
+        typeof root.closest === 'function' ? root.closest('.terminal-modal-overlay') : null
+    );
+    setTimeout(
+        () => {
+            if (celebrate) showThanksToast();
+            if (!overlay || !overlay.isConnected) return;
+            const fadeMs = prefersReducedMotion() ? 0 : FADE_OUT_MS;
+            overlay.style.pointerEvents = 'none';
+            overlay.style.transition = `opacity ${fadeMs}ms ease`;
+            overlay.style.opacity = '0';
+            const box = overlay.firstElementChild;
+            if (box && box.style) {
+                box.style.transition = `transform ${fadeMs}ms ease`;
+                box.style.transform = 'translateY(8px) scale(0.97)';
+            }
+            setTimeout(() => {
+                if (!overlay.isConnected) return;
+                if (typeof overlay._nishaDismiss === 'function') overlay._nishaDismiss();
+                if (overlay.isConnected) overlay.remove();
+            }, fadeMs + 30);
+        },
+        celebrate ? RESULTS_HOLD_MS : ALREADY_VOTED_HOLD_MS
+    );
+}
+
 /**
  * Подключает голосование ко всем опросам внутри окна рассылки.
  * @param {ParentNode} container
@@ -222,6 +289,8 @@ export function mountBroadcastPolls(container) {
                 .then(res => {
                     if (res && res.success && Array.isArray(res.counts)) {
                         renderResults(root, res);
+                        celebrateVote();
+                        closePollModalSmoothly(root, { celebrate: true });
                     } else {
                         throw new Error('bad poll response');
                     }

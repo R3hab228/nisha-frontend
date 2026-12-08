@@ -734,7 +734,8 @@
         "title": "ОПИТУВАННЯ",
         "voted": "Твій голос враховано",
         "total": "Усього голосів: {{count}}",
-        "error": "Не вдалося надіслати голос. Спробуй ще раз."
+        "error": "Не вдалося надіслати голос. Спробуй ще раз.",
+        "thanks": "Дякуємо за голос :)"
       }
     }
   },
@@ -1473,7 +1474,8 @@
         "title": "ОПРОС",
         "voted": "Твой голос учтён",
         "total": "Всего голосов: {{count}}",
-        "error": "Не удалось отправить голос. Попробуй ещё раз."
+        "error": "Не удалось отправить голос. Попробуй ещё раз.",
+        "thanks": "Спасибо за голос :)"
       }
     }
   },
@@ -2212,7 +2214,8 @@
         "title": "POLL",
         "voted": "Your vote is counted",
         "total": "Total votes: {{count}}",
-        "error": "Could not send your vote. Please try again."
+        "error": "Could not send your vote. Please try again.",
+        "thanks": "Thanks for your vote :)"
       }
     }
   }

@@ -76,6 +76,8 @@ export function flushPendingBroadcast() {
     const bHtml = window.pendingBroadcastHtml;
     const bId = window.pendingBroadcastId;
     const customMarkSeen = typeof window.pendingBroadcastMarkSeen === 'function' ? window.pendingBroadcastMarkSeen : null;
+    const pendingOptions = window.pendingBroadcastOptions || null;
+    window.pendingBroadcastOptions = null;
     window.pendingBroadcastHtml = null;
     window.pendingBroadcastId = null;
     window.pendingBroadcastMarkSeen = null;
@@ -92,7 +94,7 @@ export function flushPendingBroadcast() {
             } else if (bId && window.storage) {
                 window.storage.set('nisha_last_broadcast', bId);
             }
-        });
+        }, ...(pendingOptions ? [pendingOptions] : []));
     }, 3000);
 }
 

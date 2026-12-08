@@ -38,7 +38,7 @@ function dismissExistingOverlays(selector) {
  * @param {string} htmlText
  * @param {string} btnText
  * @param {Function} [callback]
- * @param {{ persistent?: boolean }} [options={}]
+ * @param {{ persistent?: boolean, hideButton?: boolean }} [options={}]
  */
 export function showTerminalModal(title, htmlText, btnText, callback, options = {}) {
     if (!htmlText || htmlText === 'null' || (typeof htmlText === 'string' && !htmlText.trim())) {
@@ -49,6 +49,8 @@ export function showTerminalModal(title, htmlText, btnText, callback, options = 
     dismissExistingOverlays('.terminal-modal-overlay');
 
     const isPersistent = Boolean(options && options.persistent);
+    // Окно без кнопки (опрос в рассылке): закрывается само после голоса или по тапу вне окна / Esc
+    const hideButton = Boolean(options && options.hideButton);
     const isMeasureModal = title && title.includes('MEASURE_SYSTEM');
     const titleClass = isMeasureModal ? 'success-title measure-sys-title' : 'success-title typewriter';
     const boxExtraClass = isMeasureModal ? 'measure-terminal-box' : '';
@@ -65,8 +67,8 @@ export function showTerminalModal(title, htmlText, btnText, callback, options = 
         <div class="success-terminal-box ${boxExtraClass}">
             <div class="${titleClass}">${safeTitle}</div>
             <div class="success-divider"></div>
-            <div class="success-text" style="margin-bottom: 20px; color: #ddd; text-align: left;">${safeHtml}</div>
-            <button class="cart-checkout-btn btn-target" style="width: 100%; padding: 15px;">${safeBtn}</button>
+            <div class="success-text" style="margin-bottom: ${hideButton ? 0 : 20}px; color: #ddd; text-align: left;">${safeHtml}</div>
+            ${hideButton ? '' : `<button class="cart-checkout-btn btn-target" style="width: 100%; padding: 15px;">${safeBtn}</button>`}
         </div>
     `;
 
@@ -77,7 +79,7 @@ export function showTerminalModal(title, htmlText, btnText, callback, options = 
         import('./broadcast-poll.js').then((m) => m.mountBroadcastPolls(overlay)).catch(() => {});
     }
 
-    const btn = overlay.querySelector('.cart-checkout-btn') || overlay.querySelector('button');
+    const btn = hideButton ? null : overlay.querySelector('.cart-checkout-btn') || overlay.querySelector('button');
     const modalCtrl = new AbortController();
     const closeOverlay = () => {
         modalCtrl.abort();

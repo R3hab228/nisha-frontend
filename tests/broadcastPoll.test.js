@@ -211,6 +211,116 @@ describe('Broadcast poll: голосование на странице', () => {
     });
 });
 
+describe('Broadcast poll: звук, тост и плавное закрытие', () => {
+    beforeEach(() => {
+        vi.resetModules();
+        vi.useFakeTimers();
+        vi.stubGlobal('document', { createElement: () => createFakeEl() });
+        vi.stubGlobal('clientFingerprint', 'fp_device_0001');
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    });
+
+    /** Фейковое окно рассылки вокруг опроса */
+    function attachOverlay(poll) {
+        const box = { style: {} };
+        const overlay = {
+            style: {},
+            firstElementChild: box,
+            isConnected: true,
+            _nishaDismiss: vi.fn(() => {
+                overlay.isConnected = false;
+            }),
+            remove: vi.fn(() => {
+                overlay.isConnected = false;
+            }),
+        };
+        poll.root.closest = sel => (sel === '.terminal-modal-overlay' ? overlay : null);
+        return { overlay, box };
+    }
+
+    it('после голоса: звук сразу, потом плавное затухание, закрытие окна и тост «Спасибо за голос»', async () => {
+        const api = {
+            get: vi.fn(async () => ({ success: true, myVote: null, counts: [0, 0, 0] })),
+            post: vi.fn(async () => ({ success: true, counts: [0, 1, 0], total: 1, myVote: 1 })),
+        };
+        vi.stubGlobal('apiClient', api);
+        const { registerActions } = await import('../js/core/action-registry.js');
+        const playSound = vi.fn();
+        const showToast = vi.fn();
+        registerActions({ playSound, showToast });
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createPollRoot();
+        const { overlay, box } = attachOverlay(poll);
+        mountBroadcastPolls(poll.container);
+        await vi.advanceTimersByTimeAsync(0);
+
+        poll.click(1);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(playSound).toHaveBeenCalledWith('chimes', { kind: 'success' });
+        // Результаты видны, окно ещё на месте, тоста пока нет
+        expect(overlay._nishaDismiss).not.toHaveBeenCalled();
+        expect(showToast).not.toHaveBeenCalled();
+        expect(overlay.style.opacity).toBeUndefined();
+
+        await vi.advanceTimersByTimeAsync(1450);
+        expect(showToast).toHaveBeenCalledTimes(1);
+        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Спасибо за голос'), 'success');
+        expect(overlay.style.opacity).toBe('0');
+        expect(overlay.style.transition).toContain('opacity');
+        expect(box.style.transform).toContain('scale');
+        expect(overlay._nishaDismiss).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(600);
+        expect(overlay._nishaDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('если зритель уже голосовал, окно закрывается без тоста и звука', async () => {
+        const api = {
+            get: vi.fn(async () => ({ success: true, counts: [2, 0, 2], total: 4, myVote: 2 })),
+            post: vi.fn(),
+        };
+        vi.stubGlobal('apiClient', api);
+        const { registerActions } = await import('../js/core/action-registry.js');
+        const playSound = vi.fn();
+        const showToast = vi.fn();
+        registerActions({ playSound, showToast });
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createPollRoot();
+        const { overlay } = attachOverlay(poll);
+        mountBroadcastPolls(poll.container);
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(overlay._nishaDismiss).toHaveBeenCalledTimes(1);
+        expect(showToast).not.toHaveBeenCalled();
+        expect(playSound).not.toHaveBeenCalled();
+    });
+
+    it('если окно закрыли вручную до конца задержки, тост всё равно показывается, а закрытие не дублируется', async () => {
+        const api = {
+            get: vi.fn(async () => ({ success: true, myVote: null, counts: [0, 0, 0] })),
+            post: vi.fn(async () => ({ success: true, counts: [1, 0, 0], total: 1, myVote: 0 })),
+        };
+        vi.stubGlobal('apiClient', api);
+        const { registerActions } = await import('../js/core/action-registry.js');
+        const showToast = vi.fn();
+        registerActions({ playSound: vi.fn(), showToast });
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createPollRoot();
+        const { overlay } = attachOverlay(poll);
+        mountBroadcastPolls(poll.container);
+        poll.click(0);
+        await vi.advanceTimersByTimeAsync(0);
+        overlay.isConnected = false;
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(showToast).toHaveBeenCalledTimes(1);
+        expect(overlay._nishaDismiss).not.toHaveBeenCalled();
+    });
+});
+
 describe('Broadcast poll: подключение к рассылке и темам', () => {
     const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
@@ -228,6 +338,17 @@ describe('Broadcast poll: подключение к рассылке и тема
         expect(src).toContain("'data-poll-idx'");
     });
 
+    it('опрос открывается без кнопки «Понятно»: hideButton доходит до окна', () => {
+        const modal = read('js/core/helpers-terminal-modals.js');
+        expect(modal).toContain('options.hideButton');
+        expect(modal).toContain('const btn = hideButton ? null');
+        expect(read('js/ui/system-features.js')).toContain('hideButton: Boolean(options && options.hideButton)');
+        const broadcast = read('js/core/app-broadcast.js');
+        expect(broadcast).toContain('{ persistent: false, hideButton: true }');
+        expect(broadcast).toContain('window.pendingBroadcastOptions');
+        expect(read('js/catalog/catalog-ui-info.js')).toContain('pendingBroadcastOptions');
+    });
+
     it('обе темы оформляют опрос, а тексты есть на трёх языках', () => {
         expect(read('css/lazy-broadcast-poll.css')).toContain('.broadcast-poll-opt');
         const winter = read('public/themes/winter.css');
@@ -235,8 +356,9 @@ describe('Broadcast poll: подключение к рассылке и тема
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-opt.is-mine');
         for (const lang of ['ru', 'ua', 'en']) {
             const tr = JSON.parse(read(`locales/${lang}.json`)).translation.broadcast_poll;
-            expect(Object.keys(tr).toSorted()).toEqual(['error', 'title', 'total', 'voted']);
+            expect(Object.keys(tr).toSorted()).toEqual(['error', 'thanks', 'title', 'total', 'voted']);
             expect(JSON.parse(read(`public/locales/${lang}.json`)).translation.broadcast_poll).toEqual(tr);
+            expect(tr.thanks).toContain(':)');
         }
     });
 });

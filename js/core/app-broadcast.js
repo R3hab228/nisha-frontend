@@ -185,9 +185,12 @@ export function createSiteBroadcastController({ getSupabase, storage, store }) {
         const tourDone = !respectOnboardingTour || Boolean(
             (store && (store.get('tourDone') || store.get('nisha_tour_done'))) || lsTourDone
         );
+        // Опрос показываем без кнопки «Понятно»: закрывается сам после голоса, а без голоса его можно закрыть тапом вне окна
+        const showOptions = pollHtml ? { persistent: false, hideButton: true } : { persistent: true };
         if (tourDone && showBroadcastFn) {
-            showBroadcastFn('SYSTEM_BROADCAST.MSG', broadcastContent, okBtnLabel, markAsSeen, { persistent: true });
+            showBroadcastFn('SYSTEM_BROADCAST.MSG', broadcastContent, okBtnLabel, markAsSeen, showOptions);
         } else {
+            window.pendingBroadcastOptions = pollHtml ? showOptions : null;
             window.pendingBroadcastHtml = broadcastContent;
             window.pendingBroadcastId = bData.id;
             window.pendingBroadcastMarkSeen = markAsSeen;

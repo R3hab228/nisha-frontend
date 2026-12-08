@@ -40,7 +40,7 @@ let pendingBroadcastQueue = null;
  * @param {any} htmlText
  * @param {string} [btnText]
  * @param {(() => void) | null} [callback]
- * @param {{ persistent?: boolean }} [options={}]
+ * @param {{ persistent?: boolean, hideButton?: boolean }} [options={}]
  */
 function tryShowBroadcast(title, htmlText, btnText, callback, options = {}) {
     if (!htmlText || htmlText === 'null' || (typeof htmlText === 'string' && !htmlText.trim())) {
@@ -50,7 +50,8 @@ function tryShowBroadcast(title, htmlText, btnText, callback, options = {}) {
     const resolvedOptions = {
         persistent: (options && typeof options.persistent === 'boolean')
             ? options.persistent
-            : title === 'SYSTEM_BROADCAST.MSG'
+            : title === 'SYSTEM_BROADCAST.MSG',
+        hideButton: Boolean(options && options.hideButton)
     };
     const inFeed = isUserInProductFeed();
     if (inFeed) {
