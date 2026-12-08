@@ -603,6 +603,62 @@ html[data-theme="winter"] .broadcast-media-zoom-hint {
     color: #c9c0ff;
 }
 
+/* Опрос в рассылке: графитовые кнопки, лавандовая рамка выбора, полоса результата */
+html[data-theme="winter"] .broadcast-poll {
+    border-top-color: #2b2f36;
+}
+
+html[data-theme="winter"] .broadcast-poll-head {
+    color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-opt {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+    border-radius: 0;
+    color: #d6d9de;
+}
+
+@media (hover: hover) {
+    html[data-theme="winter"] .broadcast-poll-opt:hover:not(:disabled) {
+        border-color: #a99cf5;
+        background: #131318;
+        color: #fff;
+    }
+}
+
+html[data-theme="winter"] .broadcast-poll-opt:focus-visible {
+    outline-color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-pct {
+    color: #c9c0ff;
+}
+
+html[data-theme="winter"] .broadcast-poll-fill {
+    background: #1d1a33;
+}
+
+html[data-theme="winter"] .broadcast-poll-opt.is-mine {
+    border-color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-opt.is-mine .broadcast-poll-fill {
+    background: #332c5e;
+}
+
+html[data-theme="winter"] .broadcast-poll-opt.is-mine .broadcast-poll-pct {
+    color: #2fd59a;
+}
+
+html[data-theme="winter"] .broadcast-poll-status {
+    color: #8a8f98;
+}
+
+html[data-theme="winter"] .broadcast-poll-status.is-error {
+    color: #ff4d6d;
+}
+
 /* ---------- PWA «Установить приложение»: снеговик с телефоном вместо разделителя ---------- */
 html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider {
     display: block !important;

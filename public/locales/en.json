@@ -728,6 +728,13 @@
     },
     "screensaver": {
       "hint": "Move the mouse or press any key"
+    },
+    "broadcast_poll": {
+      "title": "POLL",
+      "voted": "Your vote is counted",
+      "total": "Total votes: {{count}}",
+      "error": "Could not send your vote. Please try again.",
+      "thanks": "Thanks for your vote :)"
     }
   }
 }
