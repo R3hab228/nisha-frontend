@@ -326,6 +326,12 @@ describe('Broadcast poll: звук, тост и плавное закрытие'
 describe('Broadcast poll: подключение к рассылке и темам', () => {
     const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
+    it('рассылка запрашивает allow_custom и откатывается на более старые запросы', () => {
+        const src = read('js/core/app-broadcast.js');
+        expect(src).toContain("'id, message_text, image_url, image_urls, poll_options, allow_custom'");
+        expect(src).toContain('poll_options|allow_custom');
+    });
+
     it('рассылка запрашивает poll_options и откатывается на старый запрос, пока нет миграции', () => {
         const src = read('js/core/app-broadcast.js');
         expect(src).toContain("'id, message_text, image_url, image_urls, poll_options'");
@@ -356,11 +362,195 @@ describe('Broadcast poll: подключение к рассылке и тема
         const winter = read('public/themes/winter.css');
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-opt');
         expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-opt.is-mine');
+        expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-custom-input');
+        expect(winter).toContain('html[data-theme="winter"] .broadcast-poll-custom-toggle::before');
+        expect(read('css/lazy-broadcast-poll.css')).toContain('.broadcast-poll-custom-input');
         for (const lang of ['ru', 'ua', 'en']) {
             const tr = JSON.parse(read(`locales/${lang}.json`)).translation.broadcast_poll;
-            expect(Object.keys(tr).toSorted()).toEqual(['error', 'thanks', 'title', 'total', 'voted']);
+            expect(Object.keys(tr).toSorted()).toEqual([
+                'custom_btn',
+                'custom_error',
+                'custom_placeholder',
+                'custom_send',
+                'custom_sent',
+                'error',
+                'hint',
+                'thanks',
+                'title',
+                'total',
+                'voted',
+            ]);
             expect(JSON.parse(read(`public/locales/${lang}.json`)).translation.broadcast_poll).toEqual(tr);
             expect(tr.thanks).toContain(':)');
         }
+    });
+});
+
+/** Фейковый элемент с обработчиками событий для «своего варианта» */
+function createCustomPoll() {
+    const poll = createPollRoot();
+    /** @type {Record<string, any>} */
+    const handlers = {};
+    const mk = () => {
+        const el = createFakeEl();
+        el.value = '';
+        el.hidden = true;
+        el.listeners = {};
+        el.addEventListener = (type, fn) => {
+            el.listeners[type] = fn;
+        };
+        el.focus = vi.fn();
+        return el;
+    };
+    const toggle = mk();
+    const form = mk();
+    const input = mk();
+    const send = mk();
+    const counter = mk();
+    send.disabled = true;
+    const map = {
+        '.broadcast-poll-custom-toggle': toggle,
+        '.broadcast-poll-custom-form': form,
+        '.broadcast-poll-custom-input': input,
+        '.broadcast-poll-custom-send': send,
+        '.broadcast-poll-custom-count': counter,
+    };
+    const baseQuery = poll.root.querySelector;
+    poll.root.querySelector = sel => map[sel] || baseQuery(sel);
+    Object.assign(handlers, map);
+    const type = text => {
+        input.value = text;
+        input.listeners.input?.();
+    };
+    const submit = () => form.listeners.submit?.({ preventDefault: vi.fn() });
+    return { ...poll, toggle, form, input, send, counter, type, submit };
+}
+
+describe('Broadcast poll: «свой вариант»', () => {
+    beforeEach(() => {
+        vi.resetModules();
+        vi.useFakeTimers();
+        vi.stubGlobal('document', { createElement: () => createFakeEl() });
+        vi.stubGlobal('clientFingerprint', 'fp_device_0001');
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('блок виден только при allow_custom и включённом локальном флаге', async () => {
+        const { buildPollHtml, isPollCustomEnabled, POLL_CUSTOM_FLAG_KEY } =
+            await import('../js/core/broadcast-poll.js');
+        const row = { id: 'abc-id', poll_options: ['Да', 'Нет'], allow_custom: true };
+
+        vi.stubGlobal('storage', { get: () => null, set: vi.fn(), remove: vi.fn() });
+        expect(isPollCustomEnabled()).toBe(false);
+        expect(buildPollHtml(row)).not.toContain('broadcast-poll-custom');
+
+        vi.stubGlobal('storage', {
+            get: k => (k === POLL_CUSTOM_FLAG_KEY ? '1' : null),
+            set: vi.fn(),
+            remove: vi.fn(),
+        });
+        expect(isPollCustomEnabled()).toBe(true);
+        const html = buildPollHtml(row);
+        expect(html).toContain('broadcast-poll-custom-toggle');
+        expect(html).toContain('maxlength="120"');
+        // Опрос без allow_custom не показывает блок даже с флагом
+        expect(buildPollHtml({ ...row, allow_custom: false })).not.toContain('broadcast-poll-custom');
+    });
+
+    it('ссылка ?pollCustom=1 включает флаг, ?pollCustom=0 выключает', async () => {
+        const { isPollCustomEnabled, POLL_CUSTOM_FLAG_KEY } = await import('../js/core/broadcast-poll.js');
+        const store = { get: vi.fn(() => null), set: vi.fn(), remove: vi.fn() };
+        vi.stubGlobal('storage', store);
+        vi.stubGlobal('location', { search: '?pollCustom=1' });
+        expect(isPollCustomEnabled()).toBe(true);
+        expect(store.set).toHaveBeenCalledWith(POLL_CUSTOM_FLAG_KEY, '1');
+        vi.stubGlobal('location', { search: '?pollCustom=0' });
+        expect(isPollCustomEnabled()).toBe(false);
+        expect(store.remove).toHaveBeenCalledWith(POLL_CUSTOM_FLAG_KEY);
+    });
+
+    it('кнопка раскрывает поле, отправка активна от 2 символов, счётчик считает', async () => {
+        vi.stubGlobal('apiClient', { get: vi.fn(async () => ({ success: true, counts: [0, 0, 0] })), post: vi.fn() });
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createCustomPoll();
+        mountBroadcastPolls(poll.container);
+        expect(poll.form.hidden).toBe(true);
+        poll.toggle.listeners.click();
+        expect(poll.form.hidden).toBe(false);
+        expect(poll.toggle.attrs['aria-expanded']).toBe('true');
+        expect(poll.input.focus).toHaveBeenCalled();
+        poll.type('а');
+        expect(poll.send.disabled).toBe(true);
+        poll.type('  Зелёный худи ');
+        expect(poll.send.disabled).toBe(false);
+        expect(poll.counter.textContent).toBe('15/120');
+    });
+
+    it('отправка шлёт чистый текст, показывает тост, звук и плавно закрывает окно', async () => {
+        const api = {
+            get: vi.fn(async () => ({ success: true, myVote: null, counts: [0, 0, 0], allowCustom: true })),
+            post: vi.fn(async () => ({
+                success: true,
+                counts: [1, 0, 0],
+                total: 1,
+                myVote: null,
+                allowCustom: true,
+                myCustom: true,
+            })),
+        };
+        vi.stubGlobal('apiClient', api);
+        const { registerActions } = await import('../js/core/action-registry.js');
+        const playSound = vi.fn();
+        const showToast = vi.fn();
+        registerActions({ playSound, showToast });
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createCustomPoll();
+        const overlay = { style: {}, firstElementChild: { style: {} }, isConnected: true, remove: vi.fn() };
+        overlay._nishaDismiss = vi.fn(() => {
+            overlay.isConnected = false;
+        });
+        poll.root.closest = sel => (sel === '.terminal-modal-overlay' ? overlay : null);
+        mountBroadcastPolls(poll.container);
+        poll.toggle.listeners.click();
+        poll.type('  Хочу   зелёный  ');
+        poll.submit();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(api.post).toHaveBeenCalledWith(
+            '/api/broadcast-poll/custom',
+            expect.objectContaining({ broadcastId: '3b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed', text: 'Хочу зелёный' }),
+            expect.anything()
+        );
+        expect(poll.root.classList.contains('is-voted')).toBe(true);
+        expect(poll.status.textContent).toContain('Твой ответ отправлен');
+        expect(playSound).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('Спасибо за голос'), 'success');
+        expect(overlay._nishaDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('при ошибке сервера показывает подсказку и даёт отправить снова', async () => {
+        const api = {
+            get: vi.fn(async () => ({ success: true, counts: [0, 0, 0], allowCustom: true })),
+            post: vi.fn(async () => {
+                throw new Error('400');
+            }),
+        };
+        vi.stubGlobal('apiClient', api);
+        const { mountBroadcastPolls } = await import('../js/core/broadcast-poll.js');
+        const poll = createCustomPoll();
+        mountBroadcastPolls(poll.container);
+        poll.toggle.listeners.click();
+        poll.type('нормальный ответ');
+        poll.submit();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(poll.root.classList.contains('is-voted')).toBe(false);
+        expect(poll.status.classList.contains('is-error')).toBe(true);
+        expect(poll.send.disabled).toBe(false);
+        poll.submit();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(api.post).toHaveBeenCalledTimes(2);
     });
 });

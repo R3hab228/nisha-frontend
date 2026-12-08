@@ -5,6 +5,7 @@
    ========================================== */
 
 .broadcast-poll {
+    text-align: left;
     margin-top: 16px;
     padding-top: 14px;
     border-top: 1px dashed #333;
@@ -17,6 +18,17 @@
     font-weight: bold;
     letter-spacing: 0.08em;
     color: var(--accent-green);
+}
+
+.broadcast-poll-hint {
+    margin: -4px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #888;
+}
+
+.broadcast-poll.is-voted .broadcast-poll-hint {
+    display: none;
 }
 
 .broadcast-poll-options {
@@ -35,9 +47,9 @@
     min-height: 46px;
     padding: 10px 12px;
     overflow: hidden;
-    background: #0a0a0a;
+    background: #111;
     color: #ddd;
-    border: 1px solid #444;
+    border: 1px solid #666;
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.3;
@@ -58,6 +70,36 @@
         color: #fff;
         background: rgba(0, 255, 0, 0.06);
     }
+}
+
+/* Маркер слева — тот же чекбокс-скобки, что в фильтрах: пустой → заливается на наведение/нажатие */
+.broadcast-poll-opt::before,
+.broadcast-poll-custom-toggle::before {
+    content: '';
+    flex: none;
+    position: relative;
+    /* Скобки чуть выше: центр скобок совпадает с центром заглавных букв, а не с серединой строки */
+    top: -2px;
+    z-index: 1;
+    width: 20px;
+    height: 16px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M5 1.5 L2 1.5 L2 14.5 L5 14.5' fill='none' stroke='%23777777' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M15 1.5 L18 1.5 L18 14.5 L15 14.5' fill='none' stroke='%23777777' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E")
+        no-repeat center / 20px 16px;
+}
+
+@media (hover: hover) {
+    .broadcast-poll-opt:hover:not(:disabled)::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M5 1.5 L2 1.5 L2 14.5 L5 14.5' fill='none' stroke='%23aaaaaa' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M15 1.5 L18 1.5 L18 14.5 L15 14.5' fill='none' stroke='%23aaaaaa' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E");
+    }
+}
+
+.broadcast-poll-opt:active:not(:disabled)::before,
+.broadcast-poll-custom-toggle::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M5 1.5 L2 1.5 L2 14.5 L5 14.5' fill='none' stroke='%23888888' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M15 1.5 L18 1.5 L18 14.5 L15 14.5' fill='none' stroke='%23888888' stroke-width='1.8' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Crect x='7' y='5' width='6' height='6' fill='%2300ff00' shape-rendering='crispEdges'/%3E%3C/svg%3E");
+}
+
+.broadcast-poll.is-voted .broadcast-poll-opt::before {
+    display: none;
 }
 
 .broadcast-poll-opt:active:not(:disabled) {
@@ -86,6 +128,7 @@
 }
 
 .broadcast-poll-label {
+    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -128,9 +171,130 @@
     color: var(--accent-red, #ff4d4d);
 }
 
+/* ---------- «Свой вариант»: кнопка раскрывает поле, ответ читает только админ ---------- */
+.broadcast-poll-custom {
+    margin-top: 10px;
+    transition: opacity 0.25s ease;
+}
+
+.broadcast-poll.is-voted .broadcast-poll-custom {
+    display: none;
+}
+
+.broadcast-poll-custom-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    background: #111;
+    color: #ddd;
+    border: 1px dashed #666;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+@media (hover: hover) {
+    .broadcast-poll-custom-toggle:hover {
+        border-color: var(--accent-green);
+        color: #fff;
+    }
+}
+
+.broadcast-poll.is-custom-open .broadcast-poll-custom-toggle {
+    border-style: solid;
+    border-color: var(--accent-green);
+    color: #fff;
+}
+
+.broadcast-poll-custom-toggle:focus-visible,
+.broadcast-poll-custom-send:focus-visible,
+.broadcast-poll-custom-input:focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+}
+
+.broadcast-poll-custom-form {
+    margin-top: 8px;
+}
+
+.broadcast-poll-custom-form[hidden] {
+    display: none;
+}
+
+.broadcast-poll-custom-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px;
+    resize: none;
+    background: #0a0a0a;
+    color: #eee;
+    border: 1px solid #444;
+    border-radius: 0;
+    /* 16px: iOS не приближает страницу при фокусе */
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+.broadcast-poll-custom-input::placeholder {
+    color: #777;
+}
+
+.broadcast-poll-custom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.broadcast-poll-custom-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #777;
+}
+
+.broadcast-poll-custom-send {
+    min-width: 140px;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.broadcast-poll-custom-send:disabled {
+    opacity: 0.35;
+    cursor: default;
+    filter: none;
+}
+
+.broadcast-poll.is-busy .broadcast-poll-custom {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .broadcast-poll-opt,
-    .broadcast-poll-fill {
+    .broadcast-poll-fill,
+    .broadcast-poll-custom,
+    .broadcast-poll-custom-toggle,
+    .broadcast-poll-custom-send {
         transition: none;
     }
 }

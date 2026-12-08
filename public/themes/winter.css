@@ -614,7 +614,7 @@ html[data-theme="winter"] .broadcast-poll-head {
 
 html[data-theme="winter"] .broadcast-poll-opt {
     background: #0b0b0d;
-    border-color: #2b2f36;
+    border-color: #3a3f48;
     border-radius: 0;
     color: #d6d9de;
 }
@@ -659,6 +659,68 @@ html[data-theme="winter"] .broadcast-poll-status.is-error {
     color: #ff4d6d;
 }
 
+/* «Свой вариант» в опросе: тот же графит и лаванда, что у кнопок вариантов */
+html[data-theme="winter"] .broadcast-poll-custom-toggle {
+    background: #0b0b0d;
+    border-color: #3a3f48;
+    border-radius: 0;
+    color: #d6d9de;
+}
+
+/* Маркер слева — чекбокс-скобки фильтров: пустой → со снежинкой на наведение/нажатие; у «Свой вариант» снежинка сразу */
+html[data-theme="winter"] .broadcast-poll-opt::before,
+html[data-theme="winter"] .broadcast-poll-custom-toggle::before {
+    top: -3.5px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%236b7280' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3C/svg%3E");
+}
+
+@media (hover: hover) {
+    html[data-theme="winter"] .broadcast-poll-opt:hover:not(:disabled)::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%239aa6b8' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3C/svg%3E");
+    }
+}
+
+html[data-theme="winter"] .broadcast-poll-opt:active:not(:disabled)::before,
+html[data-theme="winter"] .broadcast-poll-custom-toggle::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' shape-rendering='crispEdges'%3E%3Cpath fill='%238b919a' d='M1 1h4v1h-4zM16 1h4v1h-4zM1 2h4v1h-4zM16 2h4v1h-4zM1 3h2v1h-2zM18 3h2v1h-2zM1 4h2v1h-2zM18 4h2v1h-2zM1 5h2v1h-2zM18 5h2v1h-2zM1 6h2v1h-2zM18 6h2v1h-2zM1 7h2v1h-2zM18 7h2v1h-2zM1 8h2v1h-2zM18 8h2v1h-2zM1 9h2v1h-2zM18 9h2v1h-2zM1 10h2v1h-2zM18 10h2v1h-2zM1 11h2v1h-2zM18 11h2v1h-2zM1 12h2v1h-2zM18 12h2v1h-2zM1 13h2v1h-2zM18 13h2v1h-2zM1 14h4v1h-4zM16 14h4v1h-4zM1 15h4v1h-4zM16 15h4v1h-4z'/%3E%3Cpath fill='%232fd59a' d='M10 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM9 7h3v1h-3zM7 8h3v1h-3zM11 8h3v1h-3zM9 9h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM10 11h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M10 8h1v1h-1z'/%3E%3C/svg%3E");
+}
+
+html[data-theme="winter"] .broadcast-poll-hint {
+    color: #8a8f98;
+}
+
+@media (hover: hover) {
+    html[data-theme="winter"] .broadcast-poll-custom-toggle:hover {
+        border-color: #a99cf5;
+        color: #fff;
+    }
+}
+
+html[data-theme="winter"] .broadcast-poll.is-custom-open .broadcast-poll-custom-toggle {
+    border-color: #a99cf5;
+    color: #c9c0ff;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-toggle:focus-visible,
+html[data-theme="winter"] .broadcast-poll-custom-send:focus-visible,
+html[data-theme="winter"] .broadcast-poll-custom-input:focus-visible {
+    outline-color: #a99cf5;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-input {
+    background: #0b0b0d;
+    border-color: #2b2f36;
+    border-radius: 0;
+    color: #d6d9de;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-input::placeholder {
+    color: #5f6570;
+}
+
+html[data-theme="winter"] .broadcast-poll-custom-count {
+    color: #5f6570;
+}
 /* ---------- PWA «Установить приложение»: снеговик с телефоном вместо разделителя ---------- */
 html[data-theme="winter"] .pwa-broadcast-overlay .success-terminal-box > .success-divider {
     display: block !important;

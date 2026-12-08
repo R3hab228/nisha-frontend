@@ -121,7 +121,7 @@ describe('Theme switcher — КЛАСИКА / ЗИМА (js/core/theme.js)', () =
 
         expect(document.documentElement.getAttribute('data-theme')).toBe('winter');
         expect(localStorage.getItem('nisha_theme')).toBe('winter');
-        expect(document.getElementById('nishaThemeStylesheet')?.getAttribute('href')).toBe('/themes/winter.css?v=11');
+        expect(document.getElementById('nishaThemeStylesheet')?.getAttribute('href')).toBe('/themes/winter.css?v=15');
         expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#2a1b33');
         for (const id of ['profileThemeToggleBtn', 'modalProfileThemeToggleBtn']) {
             const btn = /** @type {HTMLElement} */ (document.getElementById(id));
@@ -310,7 +310,7 @@ describe('Theme wiring & isolation', () => {
     it('ранний скрипт применяет только разрешённую тему до отрисовки', () => {
         expect(earlyInit).toContain("localStorage.getItem('nisha_theme') === 'winter'");
         expect(earlyInit).toContain("setAttribute('blocking', 'render')");
-        expect(earlyInit).toContain("'/themes/winter.css?v=11'");
+        expect(earlyInit).toContain("'/themes/winter.css?v=15'");
     });
 });
 
