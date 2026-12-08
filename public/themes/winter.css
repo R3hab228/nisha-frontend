@@ -622,7 +622,7 @@ html[data-theme="winter"] .broadcast-poll-opt {
 @media (hover: hover) {
     html[data-theme="winter"] .broadcast-poll-opt:hover:not(:disabled) {
         border-color: #a99cf5;
-        background: rgba(169, 156, 245, 0.08);
+        background: #131318;
         color: #fff;
     }
 }
@@ -636,7 +636,7 @@ html[data-theme="winter"] .broadcast-poll-pct {
 }
 
 html[data-theme="winter"] .broadcast-poll-fill {
-    background: rgba(169, 156, 245, 0.16);
+    background: #1d1a33;
 }
 
 html[data-theme="winter"] .broadcast-poll-opt.is-mine {
@@ -644,7 +644,7 @@ html[data-theme="winter"] .broadcast-poll-opt.is-mine {
 }
 
 html[data-theme="winter"] .broadcast-poll-opt.is-mine .broadcast-poll-fill {
-    background: rgba(169, 156, 245, 0.32);
+    background: #332c5e;
 }
 
 html[data-theme="winter"] .broadcast-poll-opt.is-mine .broadcast-poll-pct {
