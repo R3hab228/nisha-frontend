@@ -735,6 +735,28 @@
       "total": "Total votes: {{count}}",
       "error": "Could not send your vote. Please try again.",
       "thanks": "Thanks for your vote :)"
+    },
+    "share_sheet": {
+      "title": "Save or send",
+      "story": "Story",
+      "story_hint": "Picture for Instagram and TikTok",
+      "save": "Save",
+      "saved": "Saved",
+      "copy": "Copy link",
+      "more": "More",
+      "sms": "SMS",
+      "close": "Close",
+      "back": "Back",
+      "insta": "Link copied — paste it into Direct",
+      "story_title": "Your story",
+      "story_share": "Share",
+      "story_download": "Save picture",
+      "story_loading": "Drawing your story…",
+      "story_error": "Couldn't make the picture. Check your connection and try again.",
+      "story_link": "Item link copied — add it with the “Link” sticker",
+      "story_downloaded": "Picture saved",
+      "story_alt": "Story preview",
+      "size": "Size"
     }
   }
 }

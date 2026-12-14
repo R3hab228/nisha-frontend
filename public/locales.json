@@ -736,6 +736,28 @@
         "total": "Усього голосів: {{count}}",
         "error": "Не вдалося надіслати голос. Спробуй ще раз.",
         "thanks": "Дякуємо за голос :)"
+      },
+      "share_sheet": {
+        "title": "Зберегти або відправити",
+        "story": "Сторіс",
+        "story_hint": "Картинка для Instagram і TikTok",
+        "save": "Зберегти",
+        "saved": "Збережено",
+        "copy": "Копіювати",
+        "more": "Ще",
+        "sms": "SMS",
+        "close": "Закрити",
+        "back": "Назад",
+        "insta": "Посилання скопійовано — встав його в Direct",
+        "story_title": "Твоя сторіс",
+        "story_share": "Поділитись",
+        "story_download": "Зберегти картинку",
+        "story_loading": "Малюємо сторіс…",
+        "story_error": "Не вдалося зробити картинку. Перевір інтернет і спробуй ще раз.",
+        "story_link": "Посилання на річ скопійовано — додай його стікером «Посилання»",
+        "story_downloaded": "Картинку збережено",
+        "story_alt": "Попередній перегляд сторіс",
+        "size": "Розмір"
       }
     }
   },
@@ -1476,6 +1498,28 @@
         "total": "Всего голосов: {{count}}",
         "error": "Не удалось отправить голос. Попробуй ещё раз.",
         "thanks": "Спасибо за голос :)"
+      },
+      "share_sheet": {
+        "title": "Сохранить или отправить",
+        "story": "Сторис",
+        "story_hint": "Картинка для Instagram и TikTok",
+        "save": "Сохранить",
+        "saved": "Сохранено",
+        "copy": "Копировать",
+        "more": "Ещё",
+        "sms": "SMS",
+        "close": "Закрыть",
+        "back": "Назад",
+        "insta": "Ссылка скопирована — вставь её в Direct",
+        "story_title": "Твоя сторис",
+        "story_share": "Поделиться",
+        "story_download": "Сохранить картинку",
+        "story_loading": "Рисуем сторис…",
+        "story_error": "Не получилось сделать картинку. Проверь интернет и попробуй ещё раз.",
+        "story_link": "Ссылка на вещь скопирована — добавь её стикером «Ссылка»",
+        "story_downloaded": "Картинка сохранена",
+        "story_alt": "Предпросмотр сторис",
+        "size": "Размер"
       }
     }
   },
@@ -2216,6 +2260,28 @@
         "total": "Total votes: {{count}}",
         "error": "Could not send your vote. Please try again.",
         "thanks": "Thanks for your vote :)"
+      },
+      "share_sheet": {
+        "title": "Save or send",
+        "story": "Story",
+        "story_hint": "Picture for Instagram and TikTok",
+        "save": "Save",
+        "saved": "Saved",
+        "copy": "Copy link",
+        "more": "More",
+        "sms": "SMS",
+        "close": "Close",
+        "back": "Back",
+        "insta": "Link copied — paste it into Direct",
+        "story_title": "Your story",
+        "story_share": "Share",
+        "story_download": "Save picture",
+        "story_loading": "Drawing your story…",
+        "story_error": "Couldn't make the picture. Check your connection and try again.",
+        "story_link": "Item link copied — add it with the “Link” sticker",
+        "story_downloaded": "Picture saved",
+        "story_alt": "Story preview",
+        "size": "Size"
       }
     }
   }

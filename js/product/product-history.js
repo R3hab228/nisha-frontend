@@ -18,6 +18,7 @@ import { hasAction, invokeAction, registerActions } from '../core/action-registr
 import { isItemBargainEnabled } from '../catalog/catalog-card-markup.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
 import { tSafe } from '../core/runtime-env.js';
+import { openShareSheet } from './product-share-sheet.js';
 
 const _preloadedSimilarUrls = new Set();
 /** @type {string[]} */
@@ -109,6 +110,8 @@ export function shareItem() {
     const successMsg = typeof i18next !== 'undefined'
         ? i18next.t('messages.link_copied', { defaultValue: 'Ссылка скопирована!' })
         : 'Ссылка скопирована!';
+
+    if (openShareSheet({ url: shareUrl, title: shareTitle, text: shareText, copiedMsg: successMsg })) return;
 
     if (hasAction('shareContent')) {
         invokeAction('shareContent', {
