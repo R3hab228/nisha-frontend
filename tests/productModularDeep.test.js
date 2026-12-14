@@ -464,7 +464,7 @@ describe('Modular Product, Gallery, History, Q&A & Bargain Deep Suite (js/produc
         expect(openSpy).toHaveBeenCalledWith(1);
     });
 
-    it('4. product-history.js manages 30-item cap, similar items with bargain prices & localized share links', () => {
+    it('4. product-history.js manages 30-item cap, similar items with bargain prices & localized share links', async () => {
         const histGrid = createFakeEl('div');
         const histSec = createFakeEl('div');
         const simMob = createFakeEl('div');
@@ -529,10 +529,26 @@ describe('Modular Product, Gallery, History, Q&A & Bargain Deep Suite (js/produc
         window.currentSiteLang = 'en';
         productMod.setActiveOpenedItem({ id: 'h-5', brand: 'Prada', name: 'Nylon Cap', size: 'OS' });
         productMod.shareItem();
+        // Opens the NISHA share sheet instead of the system menu right away
+        const sheet = document.body.children.find(c => c.id === 'shareSheet');
+        expect(sheet).toBeTruthy();
+        expect(sheet.innerHTML).toContain('Prada Nylon Cap');
+        expect(sheet.innerHTML).toContain('data-share-act="telegram"');
+        expect(sheet.innerHTML).toContain('data-share-act="fav"');
+        expect(sheet.innerHTML).not.toContain('Viber');
+        // «More» keeps the native share with the localized payload
+        sheet.dispatchEvent({ type: 'click', target: { closest: () => ({ getAttribute: () => 'more' }) } });
+        await Promise.resolve();
         expect(window.shareContent).toHaveBeenCalledWith(expect.objectContaining({
             url: 'https://www.nisha-store.shop/share/h-5?lang=en',
             title: 'NISHA | Prada - Nylon Cap'
         }));
+        // Telegram opens t.me share with the same link
+        const openSpy = vi.fn();
+        window.open = openSpy;
+        sheet.dispatchEvent({ type: 'click', target: { closest: () => ({ getAttribute: () => 'telegram' }) } });
+        await Promise.resolve();
+        expect(openSpy).toHaveBeenCalledWith(expect.stringContaining('https://t.me/share/url?url=https%3A%2F%2Fwww.nisha-store.shop%2Fshare%2Fh-5'), '_blank', 'noopener');
     });
 
     it('5. product-qa.js enforces auth/length/daily rate limit, sanitizes Q&A output & handles Realtime updates', async () => {

@@ -194,6 +194,12 @@
       "meas_rise": "Rise",
       "offer_disabled": "Bargaining is not available for this item!",
       "share_check_out": "Check out:",
+      "share_sheet_title": "SHARE.EXE",
+      "share_sheet_heading": "SAVE OR SEND THIS ITEM",
+      "share_sheet_close": "Close",
+      "share_copy_link": "Copy link",
+      "share_more": "More",
+      "share_instagram_hint": "Link copied — paste it in Instagram",
       "offer_declined_toast": "The seller declined your price offer.",
       "default_desc": "Authentic. Any legit checks welcome. Great condition. Extra measurements available on request."
     },

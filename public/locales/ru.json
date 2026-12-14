@@ -194,6 +194,12 @@
       "meas_rise": "Посадка",
       "offer_disabled": "Для этого товара торг не предусмотрен!",
       "share_check_out": "Зацени:",
+      "share_sheet_title": "ПОДЕЛИТЬСЯ.EXE",
+      "share_sheet_heading": "СОХРАНИТЬ ИЛИ ОТПРАВИТЬ ВЕЩЬ",
+      "share_sheet_close": "Закрыть",
+      "share_copy_link": "Копировать ссылку",
+      "share_more": "Ещё",
+      "share_instagram_hint": "Ссылка скопирована — вставь её в Instagram",
       "offer_declined_toast": "Продавец отклонил ваше предложение по цене.",
       "default_desc": "Оригинал. Любые проверки. Отличное состояние. Дополнительные замеры по запросу в ЛС."
     },

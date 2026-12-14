@@ -1440,3 +1440,58 @@ html[data-theme="winter"] header .garland-flake {
     100% { opacity: 0; }
 }
 
+
+/* ---------- Шторка «Поділитися»: сливовый заголовок со снегом, иней на фото, снежные шапочки на кнопках,
+   снежинка вместо звёздочки в «Обране» ---------- */
+html[data-theme="winter"] .share-sheet-header { background: linear-gradient(90deg, #3a2347 0%, #2a1b33 60%, #1d1325 100%); }
+html[data-theme="winter"] .share-sheet-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.85;
+    background-image:
+        radial-gradient(1.6px 1.6px at 20% 30%, #ffffff 50%, transparent 60%),
+        radial-gradient(2.8px 2.8px at 70% 60%, #f5ecdc 45%, transparent 70%),
+        radial-gradient(1.3px 1.3px at 45% 10%, #e4ecf3 50%, transparent 60%),
+        radial-gradient(2.3px 2.3px at 85% 40%, #ffffff 50%, transparent 65%),
+        radial-gradient(3.4px 3.4px at 35% 75%, rgba(255, 255, 255, 0.85) 35%, transparent 72%);
+    background-size: 110px 70px, 160px 90px, 90px 55px, 200px 110px, 240px 120px;
+    animation: nisha-winter-titlebar-snow 8s linear infinite;
+}
+html[data-theme="winter"].low-power-mode .share-sheet-header::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="winter"] .share-sheet-header::before { animation: none; } }
+html[data-theme="winter"] .share-sheet-card { border-color: #545a63 #000 #000 #545a63; }
+html[data-theme="winter"] .share-sheet-photo::before,
+html[data-theme="winter"] .share-sheet-photo::after {
+    content: ''; position: absolute; top: 0; z-index: 3; width: 40px; height: 40px; pointer-events: none; opacity: 0.8;
+    background: url('/themes/frost-corner.svg') no-repeat 0 0 / 40px 40px;
+}
+html[data-theme="winter"] .share-sheet-photo::before { left: 0; }
+html[data-theme="winter"] .share-sheet-photo::after { right: 0; transform: scaleX(-1); }
+html[data-theme="winter"] .share-sheet-logo { top: 12px; left: 12px; }
+html[data-theme="winter"] .share-sheet-sale { top: 12px; right: 12px; background: #e2e9f1; color: #c8102e; border-color: #f7fafc #7d8794 #7d8794 #f7fafc; }
+html[data-theme="winter"] .share-sheet-sale::before {
+    content: ''; position: absolute; top: -5px; left: 2px; right: 2px; height: 9px; pointer-events: none; image-rendering: pixelated;
+    background: url('/themes/badge-snow-mid.svg') repeat-x 0 0 / 37px 9px;
+}
+html[data-theme="winter"] .share-sheet-heading { color: #a99cf5; }
+html[data-theme="winter"] .share-sheet-ico { background: #16131b; border-color: #4a3560 #050506 #050506 #4a3560; box-shadow: inset 1px 1px 0 #2a1b33; }
+html[data-theme="winter"] .share-sheet-btn:active .share-sheet-ico { border-color: #050506 #4a3560 #4a3560 #050506; }
+html[data-theme="winter"] .share-sheet-ico::after {
+    content: ''; position: absolute; top: -5px; left: 1px; right: 1px; height: 9px; pointer-events: none; image-rendering: pixelated;
+    background: url('/themes/badge-snow-mid.svg') repeat-x 0 0 / 37px 9px;
+}
+html[data-theme="winter"] .share-sheet-btn:focus-visible .share-sheet-ico { outline-color: #2fd59a; }
+html[data-theme="winter"] .share-sheet-fav-icon {
+    position: relative; display: inline-block; width: 30px; height: 30px;
+    font-size: 0; color: transparent; text-shadow: none; line-height: 0; filter: drop-shadow(1px 1px 0 #000);
+}
+html[data-theme="winter"] .share-sheet-fav-icon::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+        radial-gradient(circle, #ff4d6d 0 50%, transparent 50%) no-repeat 50% 50% / 0% 0%,
+        #8b919a;
+    -webkit-mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+    mask: url('/themes/fav-snowflake.svg') no-repeat 50% 50% / 100% 100%;
+    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="winter"] .share-sheet-fav.active .share-sheet-fav-icon::before { background-size: 150% 150%, auto; }
+html[data-theme="winter"] .share-sheet-fav.active .share-sheet-label { color: #ff4d6d; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="winter"] .share-sheet-fav-icon::before { transition: none; } }

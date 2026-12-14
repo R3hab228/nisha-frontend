@@ -18,6 +18,7 @@ import { hasAction, invokeAction, registerActions } from '../core/action-registr
 import { isItemBargainEnabled } from '../catalog/catalog-card-markup.js';
 import { getAcceptedBargain } from '../core/bargain-storage.js';
 import { tSafe } from '../core/runtime-env.js';
+import { openShareSheet } from './product-share-sheet.js';
 
 const _preloadedSimilarUrls = new Set();
 /** @type {string[]} */
@@ -87,7 +88,7 @@ export function preloadSimilarItemsImages() {
 }
 
 /**
- * Shares currently opened product URL via native Web Share API or clipboard fallback.
+ * Opens the NISHA share sheet (favourite, Telegram, Instagram, copy link, native share) for the opened product.
  */
 export function shareItem() {
     const active = getActiveOpenedItem();
@@ -110,16 +111,7 @@ export function shareItem() {
         ? i18next.t('messages.link_copied', { defaultValue: 'Ссылка скопирована!' })
         : 'Ссылка скопирована!';
 
-    if (hasAction('shareContent')) {
-        invokeAction('shareContent', {
-            title: shareTitle,
-            text: shareText,
-            url: shareUrl,
-            fallbackMsg: successMsg
-        });
-    } else if (hasAction('copyToClipboard')) {
-        invokeAction('copyToClipboard', shareUrl, successMsg);
-    }
+    openShareSheet(active, { url: shareUrl, title: shareTitle, text: shareText, successMsg });
 }
 
 /**
