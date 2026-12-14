@@ -22,6 +22,7 @@ const PALETTES = {
         button: '#ffcc00',
         buttonText: '#000000',
         buttonLight: '#ffffff',
+        nav: { text: '#c0c0c0', reviews: '#ffcc00', orders: '#00aaff', profile: '#ff00ff' },
         light: '#6a6a6a',
         dark: '#2a2a2a',
         line: '#333333',
@@ -46,6 +47,7 @@ const PALETTES = {
         button: '#c2185b',
         buttonText: '#ffffff',
         buttonLight: '#f0a8c4',
+        nav: { text: '#e4ecf3', reviews: '#a99cf5', orders: '#4a80f5', profile: '#d946a8' },
         light: '#7a818c',
         dark: '#2b2f36',
         line: '#2b2f36',
@@ -63,6 +65,8 @@ const SANS = 'Tahoma, Verdana, sans-serif';
 // Зимние украшения — те же пиксельные картинки, что и на сайте
 const WINTER_DECOR = {
     garland: '/themes/garland-still.svg',
+    snow: '/themes/badge-snow-mid.svg',
+    snowman: '/themes/snowman-happy-still.svg',
     frost: '/themes/frost-corner.svg',
     flake: '/themes/fav-snowflake.svg',
 };
@@ -233,13 +237,43 @@ function drawPhoto(ctx, img, { x, y, w, h }) {
 }
 
 /**
- * Рисует сторис как страницу сайта: шапка, бегущая строка и большая карточка товара из каталога.
- * Важное держим в пределах y = 100…1720: сверху и снизу Instagram кладёт свои кнопки.
+ * Меню из шапки сайта: те же подписи и цвета. Шрифт уменьшается, пока всё не влезет в строку.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ text: string, kind: 'text'|'reviews'|'orders'|'profile' }[]} items
+ * @param {Record<'text'|'reviews'|'orders'|'profile', string>} colors
+ * @param {number} y
+ */
+function drawNav(ctx, items, colors, y) {
+    if (!items.length) return;
+    const gap = 36;
+    let size = 32;
+    let total = 0;
+    do {
+        ctx.font = `bold ${size}px ${SANS}`;
+        total = items.reduce((sum, item) => sum + ctx.measureText(item.text).width, gap * (items.length - 1));
+        size -= 1;
+    } while (total > STORY_WIDTH - 72 && size > 18);
+    ctx.textAlign = 'left';
+    let x = (STORY_WIDTH - total) / 2;
+    for (const item of items) {
+        ctx.fillStyle = colors[item.kind] || colors.text;
+        ctx.fillText(item.text, x, y);
+        x += ctx.measureText(item.text).width + gap;
+    }
+}
+
+/**
+ * Рисует сторис как страницу сайта: шапка с меню, бегущая строка, большая карточка товара и подвал.
+ * Название, цена и кнопка лежат в пределах y = 400…1750: по краям Instagram кладёт свои кнопки.
  * @param {{ photo: HTMLImageElement, name: string, price: string, size: string, sizeLabel: string,
- *           brand?: string, condition?: string, ticker?: string, theme: 'classic'|'winter', decor?: StoryDecor }} data
+ *           brand?: string, condition?: string, ticker?: string, copyright?: string,
+ *           nav?: { text: string, kind: 'text'|'reviews'|'orders'|'profile' }[],
+ *           theme: 'classic'|'winter', decor?: StoryDecor }} data
  * @returns {HTMLCanvasElement}
  */
-export function drawStory({ photo, name, price, size, sizeLabel, brand, condition, ticker, theme, decor = {} }) {
+export function drawStory(data) {
+    const { photo, name, price, size, sizeLabel, brand, condition, ticker, theme } = data;
+    const { nav = [], copyright = '', decor = {} } = data;
     const winter = theme === 'winter';
     const c = PALETTES[theme] || PALETTES.classic;
     const canvas = document.createElement('canvas');
@@ -261,41 +295,75 @@ export function drawStory({ photo, name, price, size, sizeLabel, brand, conditio
     };
     snow(90, STORY_HEIGHT);
 
-    // Шапка сайта с логотипом и мигающим курсором
-    const head = ctx.createLinearGradient(0, 0, 0, 250);
+    // Шапка сайта: логотип с курсором и меню
+    const head = ctx.createLinearGradient(0, 0, 0, 318);
     head.addColorStop(0, c.head[0]);
     head.addColorStop(1, c.head[1]);
     ctx.fillStyle = head;
-    ctx.fillRect(0, 0, STORY_WIDTH, 250);
-    snow(36, 240);
+    ctx.fillRect(0, 0, STORY_WIDTH, 318);
+    snow(44, 308);
     ctx.fillStyle = c.light;
-    ctx.fillRect(0, 250, STORY_WIDTH, 6);
+    ctx.fillRect(0, 318, STORY_WIDTH, 6);
     ctx.imageSmoothingEnabled = false;
     tile(ctx, decor.garland, 0, 0, STORY_WIDTH, 288, 48);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = `bold 104px ${MONO}`;
+    ctx.font = `bold 118px ${MONO}`;
     const logo = '[ NISHA ]';
-    const logoX = (STORY_WIDTH - ctx.measureText(logo).width - 44) / 2;
+    const logoWidth = ctx.measureText(logo).width;
+    const logoX = (STORY_WIDTH - logoWidth - 48) / 2;
     ctx.fillStyle = '#000000';
-    ctx.fillText(logo, logoX + 6, 162);
+    ctx.fillText(logo, logoX + 7, 165);
+    ctx.save();
+    ctx.shadowColor = c.green;
+    ctx.shadowBlur = 24;
     ctx.fillStyle = c.green;
-    ctx.fillText(logo, logoX, 156);
-    ctx.fillRect(logoX + ctx.measureText(logo).width + 16, 106, 28, 96);
+    ctx.fillText(logo, logoX, 158);
+    ctx.fillRect(logoX + logoWidth + 18, 102, 30, 108);
+    ctx.restore();
+    drawNav(ctx, nav, c.nav, 266);
 
     // Бегущая строка
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 256, STORY_WIDTH, 72);
+    ctx.fillRect(0, 324, STORY_WIDTH, 72);
     ctx.fillStyle = c.line;
-    ctx.fillRect(0, 328, STORY_WIDTH, 3);
+    ctx.fillRect(0, 396, STORY_WIDTH, 3);
     if (ticker) {
         ctx.font = `bold 34px ${MONO}`;
         ctx.fillStyle = c.ticker;
-        ctx.fillText(`${ticker}   ${ticker}`, 36, 293);
+        ctx.fillText(`${ticker}   ${ticker}`, 36, 361);
+    }
+
+    // Подвал сайта: контакты и копирайт
+    const foot = ctx.createLinearGradient(0, 1772, 0, STORY_HEIGHT);
+    foot.addColorStop(0, c.head[1]);
+    foot.addColorStop(1, c.head[0]);
+    ctx.fillStyle = foot;
+    ctx.fillRect(0, 1772, STORY_WIDTH, STORY_HEIGHT - 1772);
+    ctx.fillStyle = c.light;
+    ctx.fillRect(0, 1772, STORY_WIDTH, 6);
+    tile(ctx, decor.snow, 0, 1756, STORY_WIDTH, 148, 36);
+    ctx.font = `bold 40px ${MONO}`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = winter ? '#ff4d6d' : '#ff0000';
+    ctx.fillText('[ SUPPORT ]', STORY_WIDTH / 2 - 24, 1836);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#2aabee';
+    ctx.fillText('[ TELEGRAM ]', STORY_WIDTH / 2 + 24, 1836);
+    if (copyright) {
+        ctx.textAlign = 'center';
+        ctx.font = `30px ${MONO}`;
+        ctx.fillStyle = c.muted;
+        ctx.fillText(copyright, STORY_WIDTH / 2, 1890, 640);
+    }
+    if (decor.snowman) {
+        ctx.drawImage(decor.snowman, 24, 1776, 140, 140);
+        ctx.drawImage(decor.snowman, STORY_WIDTH - 164, 1776, 140, 140);
     }
 
     // Карточка товара, как в каталоге под курсором: акцентная рамка и свечение
-    const card = { x: 54, y: 372, w: 972, h: 1350 };
+    const card = { x: 54, y: 436, w: 972, h: 1296 };
     ctx.save();
     if (!winter) {
         ctx.shadowColor = 'rgba(0,255,0,0.35)';

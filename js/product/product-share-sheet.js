@@ -88,7 +88,6 @@ export function closeShareSheet({ fromBack = false, instant = false } = {}) {
         root.remove();
         return;
     }
-    sound('minimize');
     root.classList.add('is-closing');
     setTimeout(() => root.remove(), CLOSE_MS);
 }
@@ -102,6 +101,24 @@ async function copyLink(url, msg) {
 const isFavActive = () => Boolean(document.getElementById('modalFavStar')?.classList.contains('active'));
 /** @param {string} id */
 const textOf = id => document.getElementById(id)?.textContent?.trim() || '';
+
+/** Пункты меню из шапки сайта (на текущем языке) — для картинки сторис. */
+function siteNav() {
+    return Array.from(document.querySelectorAll('.top-nav a'), link => {
+        const action = link.getAttribute('data-action') || '';
+        /** @type {'text'|'reviews'|'orders'|'profile'} */
+        const kind =
+            action === 'open-reviews'
+                ? 'reviews'
+                : action === 'open-orders'
+                  ? 'orders'
+                  : action === 'open-profile'
+                    ? 'profile'
+                    : 'text';
+        const label = link.querySelector('[data-i18n]') || link;
+        return { kind, text: (label.textContent || '').trim().toUpperCase() };
+    }).filter(item => item.text);
+}
 
 /** Фото, которое сейчас открыто в галерее товара. */
 function currentPhotoSrc() {
@@ -191,6 +208,8 @@ async function showStory(/** @type {HTMLElement} */ root, /** @type {string} */ 
             condition: textOf('modalItemCond'),
             brand: textOf('modalItemBrand'),
             ticker: document.querySelector('.marquee-content')?.textContent?.trim() || '',
+            copyright: document.querySelector('[data-i18n="footer.copyright"]')?.textContent?.trim() || '',
+            nav: siteNav(),
             theme,
             decor,
         });
