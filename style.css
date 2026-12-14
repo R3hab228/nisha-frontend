@@ -2,6 +2,7 @@
    NISHA STORE — MODULAR CSS ENTRYPOINT
    Imports preserve exact cascade & specificity order for Vite/PostCSS.
    ========================================================================== */
+@import './css/00-fonts.css';
 @import './css/01-base-and-catalog.css';
 @import './css/02-modals-product-checkout.css';
 @import './css/03-orders-rules-overlays.css';

@@ -11,8 +11,8 @@
     --accent-yellow: #ffcc00;
     --border-color: #333333;
     --border-light: #555555;
-    --font-main: 'Tahoma', 'Verdana', sans-serif;
-    --font-mono: 'Courier New', Courier, monospace;
+    --font-main: 'IBM Plex Mono', 'Courier New', monospace;
+    --font-mono: 'IBM Plex Mono', 'Courier New', Courier, monospace;
 }
 
 /* ==========================================
