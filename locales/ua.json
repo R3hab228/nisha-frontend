@@ -194,6 +194,12 @@
       "meas_rise": "Посадка",
       "offer_disabled": "Для цього товару торг не передбачено!",
       "share_check_out": "Заціни:",
+      "share_sheet_title": "ПОДІЛИТИСЯ.EXE",
+      "share_sheet_heading": "ЗБЕРЕГТИ АБО НАДІСЛАТИ РІЧ",
+      "share_sheet_close": "Закрити",
+      "share_copy_link": "Копіювати посилання",
+      "share_more": "Ще",
+      "share_instagram_hint": "Посилання скопійовано — встав його в Instagram",
       "offer_declined_toast": "Продавець відхилив вашу пропозицію щодо ціни.",
       "default_desc": "Оригінал. Будь-які перевірки. Відмінний стан. Додаткові заміри за запитом у ЛС."
     },

@@ -727,3 +727,56 @@
     border-color: var(--accent-green);
     box-shadow: 0 0 8px rgba(0, 255, 0, 0.25);
 }
+
+/* ==========================================
+   ШТОРКА «ПОДІЛИТИСЯ» (js/product/product-share-sheet.js)
+   Окно Win95 выезжает снизу: превью карточки + кнопки Обране / Telegram / Instagram / ссылка / Ще.
+   ========================================== */
+.share-sheet-scrim { position: fixed; inset: 0; z-index: 99000; background: rgba(0, 0, 0, 0.62); opacity: 0; transition: opacity 0.2s ease; }
+.share-sheet-scrim.open { opacity: 1; }
+.share-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 99001;
+    margin: 0 auto; max-width: 480px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--bg-panel); color: var(--text-main); font-family: var(--font-main);
+    border-top: 2px solid var(--border-light); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+}
+.share-sheet.open { transform: translateY(0); }
+.share-sheet *, .share-sheet *::before, .share-sheet *::after { box-sizing: border-box; }
+@media (min-width: 481px) { .share-sheet { border-left: 2px solid var(--border-light); border-right: 2px solid var(--border-light); } }
+@media (prefers-reduced-motion: reduce) { .share-sheet, .share-sheet-scrim { transition: none; } }
+.share-sheet-grip { height: 18px; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.share-sheet-grip i { width: 44px; height: 6px; border-top: 2px solid var(--border-light); border-bottom: 2px solid var(--border-light); }
+.share-sheet-header { background: #002244; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 2px inset var(--border-light); position: relative; isolation: isolate; overflow: hidden; touch-action: none; }
+.share-sheet-title { color: #fff; font-family: var(--font-mono); font-weight: bold; font-size: 15px; letter-spacing: 1px; }
+.share-sheet-title::after { content: ''; display: inline-block; width: 10px; height: 16px; margin-left: 2px; vertical-align: -3px; background: var(--accent-green); }
+.share-sheet .share-sheet-close { padding: 2px 9px; font-size: 13px; }
+.share-sheet-body { padding: 14px 16px 0; }
+.share-sheet-card { position: relative; width: min(214px, 60vw); margin: 0 auto; padding: 6px; background: var(--bg-card); border: 2px solid; border-color: var(--border-light) #000 #000 var(--border-light); }
+.share-sheet-photo { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid #000; background: #1a1a1a; }
+.share-sheet-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.share-sheet-logo { position: absolute; top: 7px; left: 7px; z-index: 4; padding: 2px 5px; background: #000; color: var(--accent-green); border: 1px solid var(--accent-green); font-family: var(--font-mono); font-weight: bold; font-size: 11px; letter-spacing: 1px; }
+.share-sheet-sale { position: absolute; top: 7px; right: 7px; z-index: 4; padding: 2px 5px; background: var(--text-main); color: var(--accent-red); border: 2px outset #eee; font-family: var(--font-mono); font-weight: bold; font-size: 11px; }
+.share-sheet-link { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 18px 8px 7px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); color: #fff; font-family: var(--font-mono); font-size: 12px; }
+.share-sheet-link svg { width: 13px; height: 13px; }
+.share-sheet-name { padding: 7px 2px 0; color: #fff; font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share-sheet-price { padding: 2px 2px 1px; color: var(--accent-green); font-family: var(--font-mono); font-weight: bold; font-size: 15px; }
+.share-sheet-price s { margin-right: 6px; color: var(--text-muted); font-size: 11px; font-weight: normal; }
+.share-sheet-heading { margin: 14px 0 10px; color: var(--accent-yellow); font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.5px; }
+.share-sheet-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 6px; }
+.share-sheet-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; border: 0; color: var(--text-main); font-family: var(--font-main); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.share-sheet-ico { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; max-width: 100%; background: #1a1a1a; border: 2px solid; border-color: #6a6a6a #000 #000 #6a6a6a; box-shadow: inset 1px 1px 0 #2e2e2e; color: var(--text-main); }
+.share-sheet-btn:active .share-sheet-ico { border-color: #000 #6a6a6a #6a6a6a #000; }
+.share-sheet-btn:focus-visible { outline: none; }
+.share-sheet-btn:focus-visible .share-sheet-ico { outline: 2px dotted var(--accent-green); outline-offset: 2px; }
+.share-sheet-ico svg { display: block; width: 30px; height: 30px; }
+.share-sheet-label { font-size: 11px; line-height: 1.2; text-align: center; }
+.share-sheet-fav-icon { font-size: 30px; line-height: 1; color: #444; text-shadow: 1px 1px 0 #000; }
+.share-sheet-fav.active .share-sheet-fav-icon { color: var(--accent-red); text-shadow: 0 0 10px var(--accent-red); }
+.share-sheet-fav.active .share-sheet-label { color: var(--accent-red); }
+@media (hover: hover) {
+    .share-sheet-btn:hover .share-sheet-ico { border-color: #fff #000 #000 #fff; }
+    .share-sheet-fav:hover .share-sheet-fav-icon { color: var(--accent-red); }
+}
