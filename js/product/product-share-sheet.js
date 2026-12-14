@@ -189,7 +189,8 @@ async function showStory(/** @type {HTMLElement} */ root, /** @type {string} */ 
             size: textOf('modalItemSizeDesc'),
             sizeLabel: t('size'),
             condition: textOf('modalItemCond'),
-            conditionLabel: document.querySelector('[data-i18n="product.condition"]')?.textContent?.trim() || '',
+            brand: textOf('modalItemBrand'),
+            ticker: document.querySelector('.marquee-content')?.textContent?.trim() || '',
             theme,
             decor,
         });

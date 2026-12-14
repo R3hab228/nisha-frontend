@@ -13,7 +13,15 @@ const PALETTES = {
         dot: 'rgba(255,255,255,0.07)',
         panel: '#111111',
         card: '#0a0a0a',
-        head: ['#002244', '#002244'],
+        head: ['#002244', '#000a1a'],
+        title: '#c0c0c0',
+        ticker: '#ffcc00',
+        sizeBg: '#222222',
+        sizeText: '#aaaaaa',
+        sizeLine: '#444444',
+        button: '#ffcc00',
+        buttonText: '#000000',
+        buttonLight: '#ffffff',
         light: '#6a6a6a',
         dark: '#2a2a2a',
         line: '#333333',
@@ -29,7 +37,15 @@ const PALETTES = {
         dot: 'rgba(228,236,243,0.06)',
         panel: '#111216',
         card: '#0b0b0d',
-        head: ['#3a2347', '#1d1325'],
+        head: ['#2a1b33', '#0d0910'],
+        title: '#e4ecf3',
+        ticker: '#a99cf5',
+        sizeBg: '#2a1b33',
+        sizeText: '#c9c0ff',
+        sizeLine: '#4a3560',
+        button: '#c2185b',
+        buttonText: '#ffffff',
+        buttonLight: '#f0a8c4',
         light: '#7a818c',
         dark: '#2b2f36',
         line: '#2b2f36',
@@ -47,7 +63,6 @@ const SANS = 'Tahoma, Verdana, sans-serif';
 // Зимние украшения — те же пиксельные картинки, что и на сайте
 const WINTER_DECOR = {
     garland: '/themes/garland-still.svg',
-    snow: '/themes/badge-snow-mid.svg',
     frost: '/themes/frost-corner.svg',
     flake: '/themes/fav-snowflake.svg',
 };
@@ -134,23 +149,6 @@ export function wrapText(ctx, text, maxWidth, maxLines) {
 }
 
 /**
- * Прямоугольник с объёмной рамкой в стиле Win95 (outset — выпуклый, inset — вдавленный).
- * @param {CanvasRenderingContext2D} ctx
- * @param {{ x: number, y: number, w: number, h: number }} box
- * @param {{ fill: string, light: string, dark: string, width?: number, inset?: boolean }} style
- */
-function bevel(ctx, { x, y, w, h }, { fill, light, dark, width = 6, inset = false }) {
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = inset ? dark : light;
-    ctx.fillRect(x, y, w, width);
-    ctx.fillRect(x, y, width, h);
-    ctx.fillStyle = inset ? light : dark;
-    ctx.fillRect(x, y + h - width, w, width);
-    ctx.fillRect(x + w - width, y, width, h);
-}
-
-/**
  * Повторяет картинку по горизонтали (гирлянда, снежная шапка).
  * @param {CanvasRenderingContext2D} ctx @param {HTMLImageElement | undefined} img
  * @param {number} x @param {number} y @param {number} width @param {number} tileW @param {number} tileH
@@ -198,12 +196,50 @@ function favMark(ctx, flake, winter, cx, cy) {
 }
 
 /**
- * Рисует сторис как окно сайта. Важное держим в пределах y = 140…1700: сверху и снизу Instagram кладёт свои кнопки.
+ * Фото на всю ширину карточки без чёрных полос: если пропорции близки — обрезаем по краям,
+ * иначе вещь целиком, а поля заполняет то же фото, размытое и затемнённое.
+ * (Размытие через уменьшенную копию: ctx.filter есть не во всех Safari.)
+ * @param {CanvasRenderingContext2D} ctx @param {HTMLImageElement} img
+ * @param {{ x: number, y: number, w: number, h: number }} box
+ */
+function drawPhoto(ctx, img, { x, y, w, h }) {
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const cover = Math.max(w / iw, h / ih);
+    const contain = Math.min(w / iw, h / ih);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    /** @param {CanvasImageSource} source @param {number} sw @param {number} sh @param {number} scale */
+    const put = (source, sw, sh, scale) =>
+        ctx.drawImage(source, x + (w - sw * scale) / 2, y + (h - sh * scale) / 2, sw * scale, sh * scale);
+    if (contain / cover > 0.86) put(img, iw, ih, cover);
+    else {
+        const small = document.createElement('canvas');
+        small.width = 24;
+        small.height = Math.max(1, Math.round((24 * ih) / iw));
+        const g = small.getContext('2d');
+        if (g) {
+            g.drawImage(img, 0, 0, small.width, small.height);
+            put(small, small.width, small.height, Math.max(w / small.width, h / small.height));
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillRect(x, y, w, h);
+        put(img, iw, ih, contain);
+    }
+    ctx.restore();
+}
+
+/**
+ * Рисует сторис как страницу сайта: шапка, бегущая строка и большая карточка товара из каталога.
+ * Важное держим в пределах y = 100…1720: сверху и снизу Instagram кладёт свои кнопки.
  * @param {{ photo: HTMLImageElement, name: string, price: string, size: string, sizeLabel: string,
- *           condition?: string, conditionLabel?: string, theme: 'classic'|'winter', decor?: StoryDecor }} data
+ *           brand?: string, condition?: string, ticker?: string, theme: 'classic'|'winter', decor?: StoryDecor }} data
  * @returns {HTMLCanvasElement}
  */
-export function drawStory({ photo, name, price, size, sizeLabel, condition, conditionLabel, theme, decor = {} }) {
+export function drawStory({ photo, name, price, size, sizeLabel, brand, condition, ticker, theme, decor = {} }) {
     const winter = theme === 'winter';
     const c = PALETTES[theme] || PALETTES.classic;
     const canvas = document.createElement('canvas');
@@ -217,117 +253,128 @@ export function drawStory({ photo, name, price, size, sizeLabel, condition, cond
     ctx.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
     ctx.fillStyle = c.dot;
     for (let y = 0; y < STORY_HEIGHT; y += 12) for (let x = 0; x < STORY_WIDTH; x += 12) ctx.fillRect(x, y, 4, 4);
-    if (winter) {
+    const snow = (/** @type {number} */ count, /** @type {number} */ height) => {
+        if (!winter) return;
         ctx.fillStyle = 'rgba(228,236,243,0.55)';
-        for (let i = 0; i < 90; i++)
-            ctx.fillRect((i * 397 + 61) % STORY_WIDTH, (i * 683 + 29) % STORY_HEIGHT, 4 + (i % 3) * 2, 4 + (i % 3) * 2);
-    }
+        for (let i = 0; i < count; i++)
+            ctx.fillRect((i * 397 + 61) % STORY_WIDTH, (i * 683 + 29) % height, 4 + (i % 3) * 2, 4 + (i % 3) * 2);
+    };
+    snow(90, STORY_HEIGHT);
 
-    // Шапка сайта
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `bold 92px ${MONO}`;
-    // Логотип как в шапке сайта: акцентный цвет темы с чёрной тенью
-    ctx.fillStyle = '#000000';
-    ctx.fillText('[ NISHA ]', STORY_WIDTH / 2 + 5, 195);
-    ctx.fillStyle = c.green;
-    ctx.fillText('[ NISHA ]', STORY_WIDTH / 2, 190);
-    ctx.imageSmoothingEnabled = false;
-    tile(ctx, decor.garland, 0, 0, STORY_WIDTH, 288, 48);
-
-    // Окно ITEM_INFO.EXE
-    const win = { x: 54, y: 270, w: 972, h: 1430 };
-    bevel(ctx, win, { fill: c.panel, light: c.light, dark: c.dark });
-    const head = ctx.createLinearGradient(win.x, 0, win.x + win.w, 0);
+    // Шапка сайта с логотипом и мигающим курсором
+    const head = ctx.createLinearGradient(0, 0, 0, 250);
     head.addColorStop(0, c.head[0]);
     head.addColorStop(1, c.head[1]);
     ctx.fillStyle = head;
-    ctx.fillRect(win.x + 6, win.y + 6, win.w - 12, 108);
-    bevel(ctx, { x: win.x + 6, y: win.y + 114, w: win.w - 12, h: 6 }, { fill: c.light, light: c.light, dark: c.light });
-    if (winter) {
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        for (let i = 0; i < 40; i++)
-            ctx.fillRect(win.x + 20 + ((i * 233) % 800), win.y + 14 + ((i * 47) % 90), 3 + (i % 3), 3 + (i % 3));
-    }
+    ctx.fillRect(0, 0, STORY_WIDTH, 250);
+    snow(36, 240);
+    ctx.fillStyle = c.light;
+    ctx.fillRect(0, 250, STORY_WIDTH, 6);
+    ctx.imageSmoothingEnabled = false;
+    tile(ctx, decor.garland, 0, 0, STORY_WIDTH, 288, 48);
+    ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.font = `bold 46px ${MONO}`;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('ITEM_INFO.EXE', win.x + 38, win.y + 62);
-    const close = { x: win.x + win.w - 118, y: win.y + 24, w: 88, h: 74 };
-    bevel(ctx, close, { fill: c.closeBg, light: c.closeLight, dark: '#555555' });
-    ctx.textAlign = 'center';
-    ctx.font = `bold 44px ${SANS}`;
-    ctx.fillStyle = c.closeText;
-    ctx.fillText('X', close.x + close.w / 2, close.y + close.h / 2 + 2);
-    tile(ctx, decor.snow, win.x, win.y - 22, win.w, 148, 36);
-
-    // Снизу вверх: кнопка, состояние, цена, название — фото занимает всё оставшееся место
-    const left = win.x + 36;
-    const width = win.w - 72;
-    const buttonBox = { x: left, y: win.y + win.h - 152, w: width, h: 116 };
-    bevel(ctx, buttonBox, { fill: c.green, light: '#ffffff', dark: '#8a8a8a' });
-    ctx.font = `bold 48px ${SANS}`;
+    ctx.font = `bold 104px ${MONO}`;
+    const logo = '[ NISHA ]';
+    const logoX = (STORY_WIDTH - ctx.measureText(logo).width - 44) / 2;
     ctx.fillStyle = '#000000';
-    ctx.fillText('NISHA-STORE.SHOP', STORY_WIDTH / 2, buttonBox.y + buttonBox.h / 2 + 2);
+    ctx.fillText(logo, logoX + 6, 162);
+    ctx.fillStyle = c.green;
+    ctx.fillText(logo, logoX, 156);
+    ctx.fillRect(logoX + ctx.measureText(logo).width + 16, 106, 28, 96);
 
-    let bottom = buttonBox.y - 40;
-    ctx.textBaseline = 'alphabetic';
-    const score = Number.parseInt(String(condition || '').match(/\d+/)?.[0] || '', 10);
-    if (score > 0) {
-        const barY = bottom - 26;
-        ctx.fillStyle = c.card;
-        ctx.fillRect(left, barY, width, 26);
-        const cell = width / 10;
-        ctx.fillStyle = c.green;
-        for (let i = 0; i < Math.min(score, 10); i++) ctx.fillRect(left + i * cell + 3, barY + 4, cell - 6, 18);
+    // Бегущая строка
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 256, STORY_WIDTH, 72);
+    ctx.fillStyle = c.line;
+    ctx.fillRect(0, 328, STORY_WIDTH, 3);
+    if (ticker) {
         ctx.font = `bold 34px ${MONO}`;
-        ctx.textAlign = 'right';
-        ctx.fillText(String(condition), left + width, barY - 20);
-        ctx.textAlign = 'left';
+        ctx.fillStyle = c.ticker;
+        ctx.fillText(`${ticker}   ${ticker}`, 36, 293);
+    }
+
+    // Карточка товара, как в каталоге под курсором: акцентная рамка и свечение
+    const card = { x: 54, y: 372, w: 972, h: 1350 };
+    ctx.save();
+    if (!winter) {
+        ctx.shadowColor = 'rgba(0,255,0,0.35)';
+        ctx.shadowBlur = 50;
+    }
+    ctx.fillStyle = c.green;
+    ctx.fillRect(card.x, card.y, card.w, card.h);
+    ctx.restore();
+    ctx.fillStyle = c.card;
+    ctx.fillRect(card.x + 4, card.y + 4, card.w - 8, card.h - 8);
+
+    const left = card.x + 40;
+    const width = card.w - 80;
+
+    // Снизу вверх: кнопка, бренд и состояние, размер, цена, название — фото занимает всё оставшееся место
+    const button = { x: card.x + 24, y: card.y + card.h - 144, w: card.w - 48, h: 120 };
+    ctx.fillStyle = c.buttonLight;
+    ctx.fillRect(button.x, button.y, button.w, button.h);
+    ctx.fillStyle = '#8a8a8a';
+    ctx.fillRect(button.x + 6, button.y + 6, button.w - 6, button.h - 6);
+    ctx.fillStyle = c.button;
+    ctx.fillRect(button.x + 6, button.y + 6, button.w - 12, button.h - 12);
+    ctx.textAlign = 'center';
+    ctx.font = `bold 48px ${SANS}`;
+    ctx.fillStyle = c.buttonText;
+    ctx.fillText('NISHA-STORE.SHOP', STORY_WIDTH / 2, button.y + button.h / 2 + 2);
+
+    let bottom = button.y - 36;
+    ctx.textBaseline = 'alphabetic';
+    if (brand || condition) {
+        ctx.font = `bold 36px ${MONO}`;
         ctx.fillStyle = c.muted;
-        ctx.fillText(String(conditionLabel || '').toUpperCase(), left, barY - 20, width - 220);
-        bottom = barY - 82;
+        ctx.textAlign = 'left';
+        ctx.fillText(String(brand || '').toUpperCase(), left, bottom, width - 260);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(condition || ''), left + width, bottom, 240);
+        ctx.fillStyle = c.line;
+        for (let x = left; x < left + width; x += 20) ctx.fillRect(x, bottom - 62, 11, 3);
+        bottom -= 98;
     }
 
     ctx.textAlign = 'left';
-    ctx.font = `bold 96px ${MONO}`;
-    ctx.fillStyle = c.green;
-    ctx.fillText(price, left, bottom, 540);
     if (size) {
         const label = `${sizeLabel}: ${size}`.toUpperCase();
-        ctx.font = `bold 40px ${MONO}`;
-        const boxW = Math.min(ctx.measureText(label).width + 48, 340);
-        const badge = { x: left + width - boxW, y: bottom - 66, w: boxW, h: 78 };
-        bevel(ctx, badge, { fill: c.card, light: c.line, dark: c.line, width: 4 });
-        ctx.fillStyle = c.green;
-        ctx.fillText(label, badge.x + 24, bottom - 13, boxW - 48);
+        ctx.font = `bold 40px ${SANS}`;
+        const boxW = Math.min(ctx.measureText(label).width + 48, width);
+        ctx.fillStyle = c.sizeLine;
+        ctx.fillRect(left, bottom - 70, boxW, 70);
+        ctx.fillStyle = c.sizeBg;
+        ctx.fillRect(left + 3, bottom - 67, boxW - 6, 64);
+        ctx.fillStyle = c.sizeText;
+        ctx.fillText(label, left + 24, bottom - 20, boxW - 48);
+        bottom -= 106;
     }
-    bottom -= 122;
 
-    ctx.font = `bold 54px ${MONO}`;
-    ctx.fillStyle = c.text;
+    ctx.font = `bold 100px ${MONO}`;
+    ctx.fillStyle = c.green;
+    ctx.fillText(price, left, bottom, width);
+    bottom -= 112;
+
+    ctx.font = `bold 56px ${MONO}`;
+    ctx.fillStyle = c.title;
     const lines = wrapText(ctx, name, width, 2);
-    lines.forEach((line, i) => ctx.fillText(line, left, bottom - (lines.length - 1 - i) * 62));
-    bottom -= lines.length * 62 + 10;
+    lines.forEach((line, i) => ctx.fillText(line, left, bottom - (lines.length - 1 - i) * 66));
+    bottom -= lines.length * 66 + 8;
 
-    // Фото целиком, без обрезки, во вдавленной рамке
-    const box = { x: left, y: win.y + 150, w: width, h: bottom - (win.y + 150) };
-    bevel(ctx, box, { fill: '#000000', light: c.light, dark: c.dark, inset: true });
-    const scale = Math.min((box.w - 12) / photo.naturalWidth, (box.h - 12) / photo.naturalHeight);
-    const w = photo.naturalWidth * scale;
-    const h = photo.naturalHeight * scale;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(photo, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
+    const box = { x: card.x + 4, y: card.y + 4, w: card.w - 8, h: bottom - card.y - 4 };
+    drawPhoto(ctx, photo, box);
     ctx.imageSmoothingEnabled = false;
     if (decor.frost) {
-        ctx.drawImage(decor.frost, box.x + 6, box.y + 6, 160, 160);
+        ctx.drawImage(decor.frost, box.x, box.y, 160, 160);
         ctx.save();
-        ctx.translate(box.x + box.w - 6, box.y + 6);
+        ctx.translate(box.x + box.w, box.y);
         ctx.scale(-1, 1);
         ctx.drawImage(decor.frost, 0, 0, 160, 160);
         ctx.restore();
     }
-    favMark(ctx, decor.flake, winter, box.x + box.w - 70, box.y + 72);
+    ctx.textBaseline = 'middle';
+    favMark(ctx, decor.flake, winter, box.x + box.w - 72, box.y + 76);
 
     return canvas;
 }
