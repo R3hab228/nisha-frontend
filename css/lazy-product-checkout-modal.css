@@ -732,8 +732,9 @@
    Окно, шапка и кнопки берутся из общих классов сайта (.modal-window, .modal-header, .close-btn,
    .buy-tg-btn, .accept-btn): темы и мобильные правила применяются сами. Здесь только раскладка. */
 .share-sheet-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; background: rgba(0,0,0,0.85); backdrop-filter: blur(3px); overscroll-behavior: contain; animation: fadeInOverlay 0.19s cubic-bezier(0.16, 1, 0.3, 1); }
-.share-sheet-overlay.is-closing { opacity: 0; pointer-events: none; transition: opacity 0.2s ease-in; }
-.modal-window.share-sheet { max-width: 440px; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.share-sheet-overlay.is-closing { pointer-events: none; backdrop-filter: none; animation: fadeOutOverlay 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.modal-window.share-sheet { max-width: 440px; animation: modalPopDesktop 0.19s cubic-bezier(0.16, 1, 0.3, 1); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-window.share-sheet:focus { outline: none; }
 .share-sheet [hidden] { display: none !important; }
 .share-sheet-tools { display: flex; gap: 8px; }
 .share-sheet-body { padding: 15px; }
@@ -755,10 +756,8 @@
 .share-sheet-btn[data-share="telegram"] .share-sheet-icon { color: #2aabee; }
 .share-sheet-btn[data-share="instagram"] .share-sheet-icon { color: #e1306c; }
 .share-sheet-btn[data-share="sms"] .share-sheet-icon { color: #4c8bf5; }
-.share-sheet-star { font-size: 30px; line-height: 1; color: var(--accent-yellow); }
-.share-sheet-flake { display: none; line-height: 0; color: #e4ecf3; }
-.accept-btn.share-sheet-btn.is-active { border-style: inset; border-color: var(--accent-red); }
-.share-sheet-btn.is-active .share-sheet-star, .share-sheet-btn.is-active .share-sheet-flake { color: var(--accent-red); }
+.share-sheet .share-sheet-star { font-family: var(--font-main); font-size: 34px; }
+.share-sheet .share-sheet-star::after { content: none; }
 .share-story-status { min-height: 40px; margin: 24px 0; text-align: center; color: var(--text-main); font-family: var(--font-mono); font-size: 13px; }
 .share-story-stage canvas { display: block; margin: 0 auto 12px; width: auto; height: auto; max-width: 100%; max-height: 52vh; max-height: 52dvh; border: 2px inset var(--border-light); }
 .share-story-actions { display: flex; flex-direction: column; gap: 8px; }
@@ -768,11 +767,14 @@
 /* Телефон: то же окно снизу, что и у остальных модалок (скругление и анимация — из 06-mobile.css) */
 @media (max-width: 900px) {
     .share-sheet-overlay { align-items: flex-end; padding: 0; }
+    .modal-window.share-sheet { animation: slideUpMobile 0.19s cubic-bezier(0.16, 1, 0.3, 1); }
 }
-.share-sheet-overlay.is-closing .modal-window.share-sheet { animation: none !important; transform: translateY(100%) !important; transition: transform 0.2s ease-in !important; }
+/* Закрытие как у окон сайта: на ПК растворяется, на телефоне плавно уезжает вниз */
+.share-sheet-overlay.is-closing .modal-window.share-sheet { animation: modalPopOutDesktop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+@media (max-width: 900px) {
+    .share-sheet-overlay.is-closing .modal-window.share-sheet { animation: slideDownMobile 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+}
 @media (hover: hover) and (pointer: fine) { .share-sheet-btn[data-share="sms"] { display: none; } }
 @media (max-height: 640px) { .share-sheet-preview img { flex-basis: 60px; width: 60px; height: 70px; } .accept-btn.share-sheet-btn { min-height: 60px; } }
 
-html[data-theme="winter"] .share-sheet-star { display: none; }
-html[data-theme="winter"] .share-sheet-flake { display: block; }
 @media (prefers-reduced-motion: reduce) { .share-sheet-overlay, .modal-window.share-sheet { animation: none !important; transition: none !important; } }

@@ -10,10 +10,7 @@ import { drawStory, loadStoryPhoto, storyToBlob } from './product-story.js';
 
 const SHEET_ID = 'nishaShareSheet';
 const LAYER_KEY = 'share-sheet';
-const CLOSE_MS = 220;
-// Та же пиксельная снежинка, что и в переключателе темы (js/core/theme.js)
-const SNOWFLAKE =
-    '<svg viewBox="0 0 9 9" width="28" height="28" fill="currentColor" shape-rendering="crispEdges" focusable="false"><path d="M4 0h1v9H4zM0 4h9v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM5 3h1v1H5zM6 2h1v1H6zM7 1h1v1H7zM1 7h1v1H1zM2 6h1v1H2zM3 5h1v1H3zM5 5h1v1H5zM6 6h1v1H6zM7 7h1v1H7z"/></svg>';
+const CLOSE_MS = 200;
 
 const FALLBACK = {
     title: 'Зберегти або відправити',
@@ -46,7 +43,8 @@ const svg = body =>
     `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">${body}</svg>`;
 
 const ICONS = {
-    save: `<span class="share-sheet-star" aria-hidden="true">★</span><span class="share-sheet-flake" aria-hidden="true">${SNOWFLAKE}</span>`,
+    // Тот же значок избранного, что в карточке товара: серый, при сохранении красный; зимой — снежинка
+    save: '<span class="fav-star-modal share-sheet-star" aria-hidden="true">★</span>',
     story: svg(
         '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 9v6M9 12h6"/></g>'
     ),
@@ -72,7 +70,10 @@ let keyHandler = null;
 /** @type {HTMLElement | null} */
 let returnFocus = null;
 
-/** Закрывает шторку с плавным уходом вниз. */
+/** Звук интерфейса сайта (выключается общим переключателем звуков в профиле). */
+const sound = (/** @type {string} */ name) => invokeAction('playSound', name, { kind: 'ui' });
+
+/** Закрывает шторку той же анимацией, что и остальные окна сайта. */
 export function closeShareSheet({ fromBack = false, instant = false } = {}) {
     const root = document.getElementById(SHEET_ID);
     if (!root) return;
@@ -87,6 +88,7 @@ export function closeShareSheet({ fromBack = false, instant = false } = {}) {
         root.remove();
         return;
     }
+    sound('minimize');
     root.classList.add('is-closing');
     setTimeout(() => root.remove(), CLOSE_MS);
 }
@@ -143,8 +145,13 @@ function bindDrag(panel) {
         if (!armed) return;
         armed = false;
         panel.style.transition = '';
-        if (shift > 90) return closeShareSheet();
-        panel.style.transform = '';
+        if (shift <= 90) {
+            panel.style.transform = '';
+            return;
+        }
+        // Доезжает вниз с того места, где отпустили палец, а не прыгает обратно
+        panel.style.transform = 'translateY(100%)';
+        closeShareSheet();
     };
     panel.addEventListener('touchend', release, { passive: true });
     panel.addEventListener('touchcancel', release, { passive: true });
@@ -221,7 +228,7 @@ function showMain(/** @type {HTMLElement} */ root) {
     find('[data-view="story"]').hidden = true;
     find('[data-view="main"]').hidden = false;
     find('.share-sheet-back').hidden = true;
-    find('[data-share="story"]').focus({ preventScroll: true });
+    find('.share-sheet').focus({ preventScroll: true });
 }
 
 /**
@@ -251,7 +258,7 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
     root.className = 'share-sheet-overlay';
     root.setAttribute('data-lenis-prevent', '');
     root.innerHTML = `
-        <div class="modal-window share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
+        <div class="modal-window share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle" tabindex="-1">
             <div class="modal-header share-sheet-header">
                 <span class="modal-title">SHARE.EXE</span>
                 <div class="share-sheet-tools">
@@ -301,7 +308,7 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
     const saveBtn = find('[data-share="save"]');
     const syncSave = () => {
         const active = isFavActive();
-        saveBtn.classList.toggle('is-active', active);
+        find('.share-sheet-star').classList.toggle('active', active);
         saveBtn.setAttribute('aria-pressed', String(active));
         find('[data-share="save"] .share-sheet-label').textContent = active ? t('saved') : t('save');
     };
@@ -314,6 +321,7 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
         const key = target.closest('[data-share]')?.getAttribute('data-share');
         if (!key || key.startsWith('story-')) return;
 
+        if (['save', 'story', 'back', 'telegram', 'sms'].includes(key)) sound('menu');
         if (key === 'save') {
             await invokeAction('toggleFavFromModal', event);
             syncSave();
@@ -366,6 +374,7 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
     returnFocus = /** @type {HTMLElement | null} */ (document.activeElement);
     document.body.appendChild(root);
     pushBackLayer({ key: LAYER_KEY, type: 'modal', onBackClose: () => closeShareSheet({ fromBack: true }) });
-    find('[data-share="close"]').focus({ preventScroll: true });
+    find('.share-sheet').focus({ preventScroll: true });
+    sound('start');
     return true;
 }
