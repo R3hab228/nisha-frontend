@@ -6,7 +6,7 @@
 import { hasAction, invokeAction } from '../core/action-registry.js';
 import { tSafe } from '../core/runtime-env.js';
 import { pushBackLayer, removeBackLayerFromUI } from '../ui/back-gesture.js';
-import { drawStory, loadStoryPhoto, storyToBlob } from './product-story.js';
+import { drawStory, loadStoryDecor, loadStoryPhoto, storyToBlob } from './product-story.js';
 
 const SHEET_ID = 'nishaShareSheet';
 const LAYER_KEY = 'share-sheet';
@@ -180,14 +180,18 @@ async function showStory(/** @type {HTMLElement} */ root, /** @type {string} */ 
     saveBtn.disabled = true;
 
     try {
-        const photo = await loadStoryPhoto(currentPhotoSrc());
+        const theme = document.documentElement.getAttribute('data-theme') === 'winter' ? 'winter' : 'classic';
+        const [photo, decor] = await Promise.all([loadStoryPhoto(currentPhotoSrc()), loadStoryDecor(theme)]);
         const canvas = drawStory({
             photo,
             name: textOf('modalItemTitle'),
             price: textOf('modalItemPrice'),
             size: textOf('modalItemSizeDesc'),
             sizeLabel: t('size'),
-            theme: document.documentElement.getAttribute('data-theme') === 'winter' ? 'winter' : 'classic',
+            condition: textOf('modalItemCond'),
+            conditionLabel: document.querySelector('[data-i18n="product.condition"]')?.textContent?.trim() || '',
+            theme,
+            decor,
         });
         const blob = await storyToBlob(canvas);
         const file = new File([blob], 'nisha-story.jpg', { type: 'image/jpeg' });
