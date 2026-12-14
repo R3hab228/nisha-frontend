@@ -31,16 +31,16 @@
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.65.2",
-    "@sentry/vite-plugin": "^11.23.0",
+    "@playwright/test": "^1.66.0",
+    "@sentry/vite-plugin": "^11.26.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
-    "knip": "^6.53.0",
+    "knip": "^6.55.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.0.5"
   },
   "dependencies": {
