@@ -63,7 +63,7 @@ const ICONS = {
         '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9.5 14.5l5-5"/><path d="M11 7l2.5-2.5a4.2 4.2 0 0 1 6 6L17 13"/><path d="M13 17l-2.5 2.5a4.2 4.2 0 0 1-6-6L7 11"/></g>'
     ),
     more: svg(
-        '<g fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></g>'
+        '<g fill="currentColor"><rect x="3" y="10" width="4" height="4"/><rect x="10" y="10" width="4" height="4"/><rect x="17" y="10" width="4" height="4"/></g>'
     ),
 };
 
@@ -133,6 +133,7 @@ function bindDrag(panel) {
             shift = Math.max(0, e.touches[0].clientY - startY);
             if (!shift) return;
             if (e.cancelable) e.preventDefault();
+            panel.style.animation = 'none';
             panel.style.transition = 'none';
             panel.style.transform = `translateY(${shift}px)`;
         },
@@ -160,7 +161,6 @@ async function showStory(/** @type {HTMLElement} */ root, /** @type {string} */ 
     main.hidden = true;
     view.hidden = false;
     find('.share-sheet-back').hidden = false;
-    find('.share-sheet-heading').textContent = t('story_title');
 
     const status = find('.share-story-status');
     const stage = find('.share-story-stage');
@@ -193,7 +193,6 @@ async function showStory(/** @type {HTMLElement} */ root, /** @type {string} */ 
         shareBtn.hidden = !canSend;
         shareBtn.disabled = !canSend;
         saveBtn.disabled = false;
-        saveBtn.classList.toggle('is-primary', !canSend);
 
         shareBtn.onclick = () => {
             // Без await перед share(): иначе браузер потеряет «жест пользователя»
@@ -222,7 +221,6 @@ function showMain(/** @type {HTMLElement} */ root) {
     find('[data-view="story"]').hidden = true;
     find('[data-view="main"]').hidden = false;
     find('.share-sheet-back').hidden = true;
-    find('.share-sheet-heading').textContent = t('title');
     find('[data-share="story"]').focus({ preventScroll: true });
 }
 
@@ -246,26 +244,28 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
      * @param {string} label
      */
     const button = (key, label) =>
-        `<button type="button" class="share-sheet-btn" data-share="${key}"><span class="share-sheet-icon">${ICONS[key]}</span><span class="share-sheet-label">${label}</span></button>`;
+        `<button type="button" class="accept-btn share-sheet-btn" data-share="${key}"><span class="share-sheet-icon">${ICONS[key]}</span><span class="share-sheet-label">${label}</span></button>`;
 
     const root = document.createElement('div');
     root.id = SHEET_ID;
     root.className = 'share-sheet-overlay';
     root.setAttribute('data-lenis-prevent', '');
     root.innerHTML = `
-        <div class="share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
-            <div class="share-sheet-grip" aria-hidden="true"></div>
-            <div class="share-sheet-header">
-                <button type="button" class="share-sheet-round share-sheet-back" data-share="back" hidden>←</button>
-                <h3 id="shareSheetTitle" class="share-sheet-heading">${t('title')}</h3>
-                <button type="button" class="share-sheet-round" data-share="close">✕</button>
+        <div class="modal-window share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle">
+            <div class="modal-header share-sheet-header">
+                <span class="modal-title">SHARE.EXE</span>
+                <div class="share-sheet-tools">
+                    <button type="button" class="close-btn share-sheet-back" data-share="back" hidden>&lt;</button>
+                    <button type="button" class="close-btn" data-share="close">X</button>
+                </div>
             </div>
             <div class="share-sheet-body" data-view="main">
+                <h3 id="shareSheetTitle" class="share-sheet-heading">[ ${t('title')} ]</h3>
                 <figure class="share-sheet-preview">
                     <img alt="">
                     <figcaption><span class="share-sheet-name"></span><span class="share-sheet-price"></span><span class="share-sheet-domain">nisha-store.shop</span></figcaption>
                 </figure>
-                <button type="button" class="share-sheet-story" data-share="story">
+                <button type="button" class="buy-tg-btn share-sheet-story" data-share="story">
                     <span class="share-sheet-icon">${ICONS.story}</span>
                     <span><b>${t('story')}</b><small>${t('story_hint')}</small></span>
                 </button>
@@ -275,11 +275,12 @@ export function openShareSheet({ url, title, text, copiedMsg }) {
                 </div>
             </div>
             <div class="share-sheet-body" data-view="story" hidden>
+                <h3 class="share-sheet-heading">[ ${t('story_title')} ]</h3>
                 <p class="share-story-status" role="status"></p>
                 <div class="share-story-stage"></div>
                 <div class="share-story-actions">
-                    <button type="button" class="share-story-btn is-primary" data-share="story-send">${t('story_share')}</button>
-                    <button type="button" class="share-story-btn" data-share="story-download">${t('story_download')}</button>
+                    <button type="button" class="buy-tg-btn share-story-btn is-primary" data-share="story-send">${t('story_share')}</button>
+                    <button type="button" class="accept-btn share-story-btn" data-share="story-download">${t('story_download')}</button>
                 </div>
             </div>
         </div>`;

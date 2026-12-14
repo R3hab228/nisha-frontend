@@ -728,63 +728,51 @@
     box-shadow: 0 0 8px rgba(0, 255, 0, 0.25);
 }
 
-/* ---------- Шторка «Зберегти або відправити» и экран «Сторіс» ---------- */
-.share-sheet-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.78); overscroll-behavior: contain; animation: shareSheetFade 0.22s ease-out; }
-.share-sheet-overlay.is-closing { opacity: 0; pointer-events: none; transition: opacity 0.22s ease-in; }
-.share-sheet-overlay.is-closing .share-sheet { transform: translateY(100%) !important; transition: transform 0.22s ease-in !important; }
-.share-sheet { width: 100%; max-width: 440px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: #111; border: 1px solid var(--border-light); border-bottom: 0; border-radius: 22px 22px 0 0; font-family: var(--font-mono); box-shadow: 0 -10px 40px rgba(0,0,0,0.7); animation: shareSheetUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-@keyframes shareSheetUp { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes shareSheetFade { from { opacity: 0; } to { opacity: 1; } }
+/* ---------- Шторка «Зберегти або відправити» и экран «Сторіс» ----------
+   Окно, шапка и кнопки берутся из общих классов сайта (.modal-window, .modal-header, .close-btn,
+   .buy-tg-btn, .accept-btn): темы и мобильные правила применяются сами. Здесь только раскладка. */
+.share-sheet-overlay { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; background: rgba(0,0,0,0.85); backdrop-filter: blur(3px); overscroll-behavior: contain; animation: fadeInOverlay 0.19s cubic-bezier(0.16, 1, 0.3, 1); }
+.share-sheet-overlay.is-closing { opacity: 0; pointer-events: none; transition: opacity 0.2s ease-in; }
+.modal-window.share-sheet { max-width: 440px; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .share-sheet [hidden] { display: none !important; }
-.share-sheet-grip { width: 44px; height: 5px; margin: 8px auto 2px; border-radius: 99px; background: var(--border-light); }
-.share-sheet-header { display: flex; align-items: center; gap: 10px; padding: 4px 12px 8px 16px; touch-action: none; }
-.share-sheet-heading { flex: 1; margin: 0; color: var(--accent-yellow); font-size: 14px; text-transform: uppercase; }
-.share-sheet-round { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-light); background: #0a0a0a; color: var(--text-main); font-size: 17px; cursor: pointer; }
-.share-sheet-body { padding: 4px 14px calc(16px + env(safe-area-inset-bottom, 0px)); }
-.share-sheet-preview { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 8px; border: 1px solid var(--border-color); border-radius: 16px; background: #000; }
-.share-sheet-preview img { flex: 0 0 84px; width: 84px; height: 104px; object-fit: cover; border-radius: 10px; }
-.share-sheet-preview figcaption { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; }
-.share-sheet-name { color: #fff; font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
-.share-sheet-price { color: var(--accent-green); font-weight: 700; font-size: 16px; }
+.share-sheet-tools { display: flex; gap: 8px; }
+.share-sheet-body { padding: 15px; }
+.share-sheet-heading { margin: 0 0 10px; color: var(--accent-yellow); font-family: var(--font-mono); font-size: 14px; text-transform: uppercase; }
+.share-sheet-preview { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; background: #0a0a0a; border: 1px solid #222; border-left: 3px solid var(--accent-green); }
+.share-sheet-preview img { flex: 0 0 78px; width: 78px; height: 98px; object-fit: cover; border: 2px inset var(--border-light); }
+.share-sheet-preview figcaption { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-family: var(--font-mono); font-size: 12px; }
+.share-sheet-name { color: #fff; font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.share-sheet-price { color: var(--accent-green); font-weight: 700; font-size: 17px; }
 .share-sheet-domain { color: var(--text-muted); }
-.share-sheet-story { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-bottom: 10px; padding: 10px 16px; border: 2px solid var(--accent-green); border-radius: 16px; background: #0a0a0a; color: var(--accent-green); font-family: var(--font-mono); text-align: left; cursor: pointer; }
-.share-sheet-story b { display: block; font-size: 15px; text-transform: uppercase; }
-.share-sheet-story small { display: block; color: var(--text-main); font-size: 11px; }
-.share-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.share-sheet-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; padding: 8px 4px; background: #0a0a0a; color: var(--text-main); border: 1px solid #3a3a3a; border-radius: 16px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
-.share-sheet-btn, .share-sheet-story, .share-story-btn, .share-sheet-round { touch-action: manipulation; transition: transform 0.12s, border-color 0.2s, background-color 0.2s; }
-.share-sheet-btn:active, .share-sheet-story:active, .share-story-btn:active, .share-sheet-round:active { transform: scale(0.96); }
+.buy-tg-btn.share-sheet-story { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; flex: none; margin-bottom: 10px; padding: 10px 15px; }
+.share-sheet-story b { display: block; }
+.share-sheet-story small { display: block; font-family: var(--font-mono); font-size: 11px; text-transform: none; }
+.share-sheet-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.accept-btn.share-sheet-btn { flex: 1 1 30%; width: auto; min-width: 0; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; color: var(--text-main); font-size: 12px; overflow-wrap: anywhere; }
+.share-sheet button { touch-action: manipulation; }
 .share-sheet button:focus-visible { outline: 2px solid var(--accent-green); outline-offset: 2px; }
-@media (hover: hover) { .share-sheet-btn:hover { border-color: var(--accent-green); color: #fff; } }
-.share-sheet-icon { display: flex; align-items: center; justify-content: center; height: 30px; }
+.share-sheet-icon { display: flex; align-items: center; justify-content: center; height: 28px; }
 .share-sheet-btn[data-share="telegram"] .share-sheet-icon { color: #2aabee; }
 .share-sheet-btn[data-share="instagram"] .share-sheet-icon { color: #e1306c; }
 .share-sheet-btn[data-share="sms"] .share-sheet-icon { color: #4c8bf5; }
-.share-sheet-star { font-size: 32px; line-height: 1; color: var(--accent-yellow); }
-.share-sheet-flake { display: none; font-size: 28px; line-height: 0; color: #e4ecf3; }
-.share-sheet-btn.is-active { border-color: var(--accent-red); }
+.share-sheet-star { font-size: 30px; line-height: 1; color: var(--accent-yellow); }
+.share-sheet-flake { display: none; line-height: 0; color: #e4ecf3; }
+.accept-btn.share-sheet-btn.is-active { border-style: inset; border-color: var(--accent-red); }
 .share-sheet-btn.is-active .share-sheet-star, .share-sheet-btn.is-active .share-sheet-flake { color: var(--accent-red); }
-.share-story-status { min-height: 40px; margin: 24px 0; text-align: center; color: var(--text-main); font-size: 13px; }
-.share-story-stage canvas { display: block; margin: 0 auto 12px; width: auto; height: auto; max-width: 100%; max-height: 56vh; max-height: 56dvh; border-radius: 18px; border: 1px solid var(--border-color); }
+.share-story-status { min-height: 40px; margin: 24px 0; text-align: center; color: var(--text-main); font-family: var(--font-mono); font-size: 13px; }
+.share-story-stage canvas { display: block; margin: 0 auto 12px; width: auto; height: auto; max-width: 100%; max-height: 52vh; max-height: 52dvh; border: 2px inset var(--border-light); }
 .share-story-actions { display: flex; flex-direction: column; gap: 8px; }
-.share-story-btn { min-height: 50px; border-radius: 16px; border: 1px solid var(--border-light); background: #0a0a0a; color: var(--text-main); font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
-.share-story-btn.is-primary { background: var(--accent-green); border-color: var(--accent-green); color: #000; }
+.buy-tg-btn.share-story-btn { flex: none; width: 100%; }
 .share-story-btn:disabled { opacity: 0.4; cursor: default; }
 
-/* Компьютер: окно по центру; SMS там не открывается */
-@media (min-width: 700px) {
-    .share-sheet-overlay { align-items: center; }
-    .share-sheet { border-bottom: 1px solid var(--border-light); border-radius: 22px; }
-    .share-sheet-grip { visibility: hidden; }
+/* Телефон: то же окно снизу, что и у остальных модалок (скругление и анимация — из 06-mobile.css) */
+@media (max-width: 900px) {
+    .share-sheet-overlay { align-items: flex-end; padding: 0; }
 }
+.share-sheet-overlay.is-closing .modal-window.share-sheet { animation: none !important; transform: translateY(100%) !important; transition: transform 0.2s ease-in !important; }
 @media (hover: hover) and (pointer: fine) { .share-sheet-btn[data-share="sms"] { display: none; } }
-/* Низкий экран (телефон боком) */
-@media (max-height: 640px) { .share-sheet-preview img { height: 70px; flex-basis: 64px; width: 64px; } .share-sheet-btn { min-height: 62px; } }
+@media (max-height: 640px) { .share-sheet-preview img { flex-basis: 60px; width: 60px; height: 70px; } .accept-btn.share-sheet-btn { min-height: 60px; } }
 
 html[data-theme="winter"] .share-sheet-star { display: none; }
 html[data-theme="winter"] .share-sheet-flake { display: block; }
-html[data-theme="winter"] .share-sheet { background: var(--bg-panel); }
-html[data-theme="winter"] .share-sheet-btn { border-color: var(--border-color); }
-html[data-theme="winter"] .share-sheet-btn.is-active { border-color: var(--accent-red); }
-@media (hover: hover) { html[data-theme="winter"] .share-sheet-btn:hover { border-color: var(--accent-green); } }
-@media (prefers-reduced-motion: reduce) { .share-sheet, .share-sheet-overlay { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .share-sheet-overlay, .modal-window.share-sheet { animation: none !important; transition: none !important; } }
