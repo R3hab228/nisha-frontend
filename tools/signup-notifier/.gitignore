@@ -1,0 +1,5 @@
+.env
+state.json
+notifier.log*
+__pycache__/
+*.pyc
