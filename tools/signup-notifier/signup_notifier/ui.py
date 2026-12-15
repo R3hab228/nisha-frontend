@@ -40,8 +40,15 @@ class Popup:
         x.pack(side="right", padx=2, pady=2)
         x.bind("<Button-1>", lambda e: self.close())
 
-        self.badge = tk.Label(frame, text="★ NEW ★", bg=BG, fg=YELLOW, font=FONT, anchor="w")
-        self.badge.pack(fill="x", padx=10, pady=(6, 0))
+        head = tk.Frame(frame, bg=BG)
+        head.pack(fill="x", padx=10, pady=(6, 0))
+        self.badge = tk.Label(head, text="★ NEW ★", bg=BG, fg=YELLOW, font=FONT, anchor="w")
+        self.badge.pack(side="left")
+        if notice.stamp:
+            self.clock = tk.Label(head, text=f"[ {notice.stamp} ]", bg=BG, fg=GREEN, font=FONT)
+            self.clock.pack(side="right")
+            self.clock.bind("<Button-1>", lambda e: self.close())
+        head.bind("<Button-1>", lambda e: self.close())
         self.text = tk.Label(frame, text="", bg=BG, fg=GREEN, font=FONT, anchor="nw", justify="left")
         self.text.pack(fill="both", expand=True, padx=10)
         self.progress = tk.Canvas(frame, height=12, bg=BG, highlightthickness=0)
