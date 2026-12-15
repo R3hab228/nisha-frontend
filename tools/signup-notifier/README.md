@@ -17,9 +17,9 @@
 2. В папке `tools/signup-notifier` выполнить `python notifier.py --make-token`. Скрипт напечатает токен и SQL с его хэшем.
 3. Выполнить напечатанный SQL с хэшем в SQL Editor (сам токен в базу и в чат не отправлять).
 4. Скопировать `.env.example` в `.env` и заполнить:
-   - `SUPABASE_URL` уже подставлен;
-   - `SUPABASE_ANON_KEY`: Supabase → Project Settings → API → `anon` / publishable key (он публичный, такой же как в сайте);
-   - `NOTIFIER_TOKEN` из шага 2.
+    - `SUPABASE_URL` уже подставлен;
+    - `SUPABASE_ANON_KEY`: Supabase → Project Settings → API → `anon` / publishable key (он публичный, такой же как в сайте);
+    - `NOTIFIER_TOKEN` из шага 2.
 5. Проверка: `python notifier.py --check` (должно быть `OK`) и `python notifier.py --test` (покажет демо-окно и звук без сети).
 6. Запуск: `python notifier.py` (на Windows можно `pythonw notifier.py`, без чёрного окна).
 
@@ -27,12 +27,12 @@ Linux: если пишет «Не найден tkinter», выполните `su
 
 ## Настройки (`.env`)
 
-| Переменная | По умолчанию | Что делает |
-|---|---|---|
-| `POLL_SECONDS` | 5 | как часто спрашивать базу (2–300) |
-| `DISPLAY_SECONDS` | 10 | сколько висит окно (3–120) |
-| `SOUND_FILE` | пусто | свой звук (wav; на macOS/Linux любой формат плеера). Пусто = встроенный перезвон |
-| `MUTE` | 0 | `1` = без звука |
+| Переменная        | По умолчанию | Что делает                                                                       |
+| ----------------- | ------------ | -------------------------------------------------------------------------------- |
+| `POLL_SECONDS`    | 5            | как часто спрашивать базу (2–300)                                                |
+| `DISPLAY_SECONDS` | 10           | сколько висит окно (3–120)                                                       |
+| `SOUND_FILE`      | пусто        | свой звук (wav; на macOS/Linux любой формат плеера). Пусто = встроенный перезвон |
+| `MUTE`            | 0            | `1` = без звука                                                                  |
 
 ## Поведение
 
