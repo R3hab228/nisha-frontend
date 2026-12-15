@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime
 import secrets
 import hashlib
 from dataclasses import dataclass
@@ -126,11 +127,23 @@ def parse_response(payload: Any) -> tuple[int, list[SignupEvent]]:
     return latest, events
 
 
+def local_hhmm(iso: str) -> str:
+    """'2026-12-15T09:52:03.5+00:00' -> '11:52' в часовом поясе ноутбука; при мусоре пустая строка."""
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            return ""
+        return dt.astimezone().strftime("%H:%M")
+    except (ValueError, AttributeError, OverflowError, OSError):
+        return ""
+
+
 @dataclass(frozen=True)
 class Notice:
     title: str
     lines: tuple[str, ...]
     count: int = 1
+    stamp: str = ""  # время регистрации HH:MM, показывается в правом верхнем углу тела окна
 
 
 def plan_notices(events: list[SignupEvent]) -> list[Notice]:
@@ -142,11 +155,12 @@ def plan_notices(events: list[SignupEvent]) -> list[Notice]:
             Notice(
                 title="NEW_USER.EXE",
                 lines=tuple(l for l in (f"> {e.username}", f"  {e.email_mask}" if e.email_mask else "", f"  via {e.provider}") if l),
+                stamp=local_hhmm(e.created_at),
             )
             for e in events
         ]
     names = ", ".join(e.username for e in events[:3])
-    return [Notice("NEW_USERS.EXE", (f"> +{len(events)} регистраций!", f"  {names}…"), count=len(events))]
+    return [Notice("NEW_USERS.EXE", (f"> +{len(events)} регистраций!", f"  {names}…"), count=len(events), stamp=local_hhmm(events[-1].created_at))]
 
 
 class Backoff:

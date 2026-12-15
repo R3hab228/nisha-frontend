@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from signup_notifier import api
 from signup_notifier.core import (Backoff, Config, ConfigError, SignupEvent, StateStore, hash_token, load_config,
-                                  make_token, parse_env_text, parse_response, plan_notices)
+                                  local_hhmm, make_token, parse_env_text, parse_response, plan_notices)
 from signup_notifier.poller import Poller
 from signup_notifier.sound import generate_chime
 
@@ -62,6 +62,24 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(len(plan_notices([ev(1), ev(2), ev(3)])), 3)
         s = plan_notices([ev(i) for i in range(1, 8)])
         self.assertEqual((len(s), s[0].count), (1, 7))
+
+
+class TimeTests(unittest.TestCase):
+    def test_local_hhmm(self):
+        import datetime as d
+        iso = "2026-12-15T09:52:03.5+00:00"
+        expect = d.datetime(2026, 12, 15, 9, 52, tzinfo=d.timezone.utc).astimezone().strftime("%H:%M")
+        self.assertEqual(local_hhmm(iso), expect)
+        self.assertEqual(local_hhmm(iso.replace("+00:00", "Z")), expect)
+
+    def test_local_hhmm_garbage(self):
+        for bad in ("", "nonsense", "2026-12-15T09:52:03", None):
+            self.assertEqual(local_hhmm(bad), "")
+
+    def test_notice_has_stamp(self):
+        e = SignupEvent(1, "u", "", "email", "2026-12-15T09:52:03+00:00")
+        self.assertRegex(plan_notices([e])[0].stamp, r"^\d\d:\d\d$")
+        self.assertEqual(plan_notices([ev(1)])[0].stamp, "")
 
 
 class PollerTests(unittest.TestCase):
