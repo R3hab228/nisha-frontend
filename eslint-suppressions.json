@@ -1,0 +1,170 @@
+{
+  "js/auth/auth-otp-flow.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/auth/auth.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/cart/cart-ui.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/cart/checkout-promo.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/cart/checkout-submit.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/cart/novaposhta-delivery.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/catalog/catalog-card-markup.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/catalog/catalog-filter-chips.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/catalog/catalog-filters.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/catalog/catalog-grid.js": {
+    "no-unsanitized/method": {
+      "count": 1
+    },
+    "no-unsanitized/property": {
+      "count": 5
+    }
+  },
+  "js/catalog/catalog-pagination.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/catalog/catalog-sync.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/catalog/live-search.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/chat/chat.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/core/helpers-terminal-modals.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/core/helpers-toasts-modals.js": {
+    "no-unsanitized/property": {
+      "count": 5
+    }
+  },
+  "js/core/i18n.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/core/pwa-lifecycle.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/core/theme.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/drop/drop-bargain.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/orders/orders-fetch.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/orders/orders-render.js": {
+    "no-unsanitized/property": {
+      "count": 8
+    }
+  },
+  "js/orders/orders-tracking.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/product/product-bargain.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/product/product-gallery.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/product/product-history.js": {
+    "no-unsanitized/property": {
+      "count": 5
+    }
+  },
+  "js/product/product-modal.js": {
+    "no-unsanitized/property": {
+      "count": 6
+    }
+  },
+  "js/product/product-qa.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/profile/profile-auth.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/profile/profile-contacts.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "js/reviews/review-detail.js": {
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  },
+  "js/reviews/reviews.js": {
+    "no-unsanitized/property": {
+      "count": 4
+    }
+  },
+  "js/ui/system-features.js": {
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  }
+}

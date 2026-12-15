@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import prettierConfig from 'eslint-config-prettier';
+import noUnsanitized from 'eslint-plugin-no-unsanitized';
 
 export default [
     {
@@ -55,6 +56,17 @@ export default [
             'no-debugger': 'warn',
             'no-prototype-builtins': 'off',
             'no-useless-escape': 'off',
+        },
+    },
+    {
+        // XSS guard: innerHTML / outerHTML / insertAdjacentHTML / document.write etc. must receive
+        // sanitized values. Violations that existed when the rule was added are frozen in
+        // eslint-suppressions.json (ESLint bulk suppressions), so only NEW ones fail the lint.
+        files: ['js/**/*.js', 'src/**/*.js', 'api/**/*.js'],
+        plugins: { 'no-unsanitized': noUnsanitized },
+        rules: {
+            'no-unsanitized/method': 'error',
+            'no-unsanitized/property': 'error',
         },
     },
     {
