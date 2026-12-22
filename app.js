@@ -76,10 +76,13 @@ function resetToMain() {
     document.querySelectorAll('.size-cb').forEach((cb) => {
         /** @type {HTMLInputElement} */ (cb).checked = false;
     });
-    ['onlySaleCb', 'onlyBargainCb', 'hideUnavailableCb'].forEach((id) => {
+    ['onlySaleCb', 'onlyBargainCb'].forEach((id) => {
         const cb = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
         if (cb) cb.checked = false;
     });
+    // «Скрыть проданное/бронь» — включено по умолчанию
+    const hideUnavailableCb = /** @type {HTMLInputElement | null} */ (document.getElementById('hideUnavailableCb'));
+    if (hideUnavailableCb) hideUnavailableCb.checked = true;
 
     const minInput = /** @type {HTMLInputElement | null} */ (document.getElementById('priceMin'));
     const maxInput = /** @type {HTMLInputElement | null} */ (document.getElementById('priceMax'));

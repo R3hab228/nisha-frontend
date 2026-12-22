@@ -73,6 +73,9 @@ describe('Smart Filter URLs (js/catalog/catalog-url-sync.js)', () => {
         expect(hasExplicitFilterParams(new URLSearchParams('utm_source=tg&item=123'))).toBe(false);
         expect(hasExplicitFilterParams(new URLSearchParams('brand=Carhartt'))).toBe(true);
         expect(hasExplicitFilterParams(new URLSearchParams('size=M'))).toBe(true);
+        // stock=0 is just opting out of the default-on «hide sold», not a filter
+        expect(hasExplicitFilterParams(new URLSearchParams('stock=0'))).toBe(false);
+        expect(hasExplicitFilterParams(new URLSearchParams('stock=1'))).toBe(true);
     });
 
     it('parses full smart URL into structured filter state', () => {
@@ -119,7 +122,7 @@ describe('Smart Filter URLs (js/catalog/catalog-url-sync.js)', () => {
         expect(next.searchParams.has('max')).toBe(false);
         expect(next.searchParams.get('sale')).toBe('1');
         expect(next.searchParams.has('bargain')).toBe(false);
-        expect(next.searchParams.get('stock')).toBe('1');
+        expect(next.searchParams.has('stock')).toBe(false); // on by default → no param
         expect(next.searchParams.get('sort')).toBe('cheap');
         // Legacy aliases cleaned up
         expect(next.searchParams.has('search')).toBe(false);
@@ -139,7 +142,7 @@ describe('Smart Filter URLs (js/catalog/catalog-url-sync.js)', () => {
             sort: 'new',
             onlyFavs: false
         });
-        expect(clean.search).toBe('?utm_source=ig&item=abc-1');
+        expect(clean.search).toBe('?utm_source=ig&item=abc-1&stock=0');
     });
 
     describe('DOM hydration, URL replaceState sync, and share link helper', () => {

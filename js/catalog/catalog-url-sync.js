@@ -258,8 +258,40 @@ export function hasExplicitFilterParams(urlParams) {
     return FILTER_URL_KEYS.some((key) => {
         if (!urlParams.has(key)) return false;
         const val = String(urlParams.get(key) || '').trim();
+        // `stock=0` — лишь отказ от дефолтной галочки «Скрыть проданное», не отдельный фильтр
+        if (key === 'stock' && isFalsyParam(val)) return false;
         return val.length > 0;
     });
+}
+
+/**
+ * Явное «выключено» в URL (`0`, `false`, `no`, `off`).
+ * @param {string | null} raw
+ * @returns {boolean}
+ */
+function isFalsyParam(raw) {
+    if (!raw) return false;
+    const v = String(raw).trim().toLowerCase();
+    return v === '0' || v === 'false' || v === 'no' || v === 'off';
+}
+
+/** localStorage-ключ выбора пользователя по галочке «Скрыть проданное» (`'0'` = снял). */
+const HIDE_UNAVAILABLE_PREF_KEY = 'nisha_hide_unavailable';
+
+/**
+ * Состояние галочки «Скрыть проданное/бронь» при загрузке: по умолчанию включена;
+ * выключает только явный `stock=0` в URL или сохранённый отказ пользователя.
+ * @param {URLSearchParams} urlParams
+ * @param {boolean} parsedOn
+ * @returns {boolean}
+ */
+function resolveHideUnavailableDefault(urlParams, parsedOn) {
+    if (parsedOn) return true;
+    if (isFalsyParam(urlParams.get('stock'))) return false;
+    try {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem(HIDE_UNAVAILABLE_PREF_KEY) === '0') return false;
+    } catch {}
+    return true;
 }
 
 /**
@@ -413,9 +445,9 @@ export function hydrateCatalogFiltersFromUrl(urlParams) {
         const bargainCb = /** @type {HTMLInputElement | null} */ (document.getElementById('onlyBargainCb'));
         if (bargainCb) bargainCb.checked = true;
     }
-    if (parsed.hideUnavailable) {
+    {
         const stockCb = /** @type {HTMLInputElement | null} */ (document.getElementById('hideUnavailableCb'));
-        if (stockCb) stockCb.checked = true;
+        if (stockCb) stockCb.checked = resolveHideUnavailableDefault(urlParams, parsed.hideUnavailable);
     }
 
     // Ценовой диапазон
@@ -526,7 +558,7 @@ export function buildCatalogFilterUrl(currentHref, state) {
 
     if (state.onlySale) params.set('sale', '1'); else params.delete('sale');
     if (state.onlyBargain) params.set('bargain', '1'); else params.delete('bargain');
-    if (state.hideUnavailable) params.set('stock', '1'); else params.delete('stock');
+    if (state.hideUnavailable === false) params.set('stock', '0'); else params.delete('stock');
     if (state.sort === 'cheap') params.set('sort', 'cheap'); else params.delete('sort');
 
     return url;
@@ -543,6 +575,10 @@ export function syncCatalogFiltersToUrl(state) {
     }
     try {
         const prevHref = String(window.location.href || window.location);
+        try {
+            if (state.hideUnavailable === false) localStorage.setItem(HIDE_UNAVAILABLE_PREF_KEY, '0');
+            else localStorage.removeItem(HIDE_UNAVAILABLE_PREF_KEY);
+        } catch {}
         const nextUrl = buildCatalogFilterUrl(prevHref, state);
         if (nextUrl.href === prevHref) {
             return false;
